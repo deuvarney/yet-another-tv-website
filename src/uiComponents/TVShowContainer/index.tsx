@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type JSX } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
@@ -23,7 +23,7 @@ import useTheMovieDB from '@/hooks/useTheMovieDB';
 
 interface SideNavProps {
     fullWidth?: boolean;
-    seasonsList: JSX.Element[]; // or whatever type seasonsList is
+    seasonsList: JSX.Element[];
 }
 
 

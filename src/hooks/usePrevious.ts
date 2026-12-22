@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
  * @returns {T | undefined} The previous value of `value`, or `undefined` if it is the first time the hook is ran.
  */
 function usePrevious<T>(value: T): T | undefined {
-  const ref = useRef<T>();
+  const ref = useRef<T | undefined>(undefined);
 
   useEffect(() => {
     ref.current = value;
