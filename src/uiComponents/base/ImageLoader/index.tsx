@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import PersonSVG from '../PlaceholderPersonSVG';
 import PlaceHolderPersonLoadingSVG from '../PlaceHolderPersonLoadingSVG';
 
@@ -45,33 +45,43 @@ const ImageLoader = (props: ImageLoaderProps) => {
     } = props;
     const [imageLoaded, setImageLoaded] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const containerRef = useRef<HTMLDivElement>(null);
+    // Without IntersectionObserver (very old browsers) just load everything straight away
+    const [isNearViewport, setIsNearViewport] = useState(typeof IntersectionObserver === 'undefined');
+
+    // Lazy loading: don't request the image until its placeholder is close to the viewport
+    useEffect(() => {
+        const el = containerRef.current;
+        if (isNearViewport || !el) return;
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                setIsNearViewport(true);
+                observer.disconnect();
+            }
+        }, { rootMargin: '400px 0px' });
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, [isNearViewport]);
 
     useEffect(() => {
+        if (!isNearViewport) return;
+        let cancelled = false;
         const img = new Image();
-        img.src = src;
+        img.decoding = 'async';
         img.onload = () => {
-            const callbackFn = () => {
-                setImageLoaded(true); 
-                setIsLoading(false);
-            }
-
-            setTimeout(() => {
-                if(window.requestIdleCallback){
-                    window.requestIdleCallback(function() {
-                        callbackFn()
-                      }, { timeout: 5000 });
-                } else {
-                    // Fallback for Safari
-                    callbackFn();
-                }
-            }, 1000);
-        }
+            if (cancelled) return;
+            setImageLoaded(true);
+            setIsLoading(false);
+        };
         img.onerror = () => {
             // Fallback if image fails to load
-            setImageLoaded(false); 
+            if (cancelled) return;
+            setImageLoaded(false);
             setIsLoading(false);
-        } 
-    }, [src]);
+        };
+        img.src = src;
+        return () => { cancelled = true; };
+    }, [src, isNearViewport]);
 
     // Default fallback if no SVG provided
     const DefaultPlaceholder = (
@@ -80,7 +90,8 @@ const ImageLoader = (props: ImageLoaderProps) => {
     );
 
     return (
-        <div 
+        <div
+            ref={containerRef}
             style={{ 
                 position: 'relative',
                 ...(aspectRatio && {aspectRatio})
@@ -90,6 +101,7 @@ const ImageLoader = (props: ImageLoaderProps) => {
                 <img
                     src={src}
                     alt={alt}
+                    decoding="async"
                     style={{
                         top: 0,
                         left: 0,

@@ -4,6 +4,7 @@ import { getCustomTMDB, MovieDb } from '@/services/theMovieDbApi';
 import { getTVGenreMapping } from '@/services/theMovieDbApi';
 import { GenresResponse } from '@/modules/moviedb-promise-main/src';
 import { selectAPIKey } from '@/uiComponents/AppContainer/selectors';
+import { cacheTvInfo } from '@/services/cacheTvInfo';
 
 interface UtilFns {
     getTVGenreMapping: () => Promise<GenresResponse> | Promise<object>;
@@ -22,7 +23,7 @@ const useTheMovieDB = (): [MovieDb | null, UtilFns] => {
         if(cachedMovieDBInstances[apiKey]) {
             setClient(cachedMovieDBInstances[apiKey]);
         } else if (apiKey) {
-            const client = getCustomTMDB(apiKey);
+            const client = cacheTvInfo(getCustomTMDB(apiKey));
             cachedMovieDBInstances[apiKey] = client;
             setClient(client);
         }
