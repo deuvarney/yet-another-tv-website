@@ -135,8 +135,8 @@ export default function Settings() {
                 <DialogTrigger asChild>
                     {/* px sizes: the app's 10px root font-size shrinks rem-based Tailwind sizes (h-12 renders 30px) */}
                     <Button variant='outline' title={existingAPIKey ? 'Open Settings' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
-                        className='relative inline-flex float-right m-2 mb-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
-                        <Settings2 />
+                        className='group relative inline-flex m-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
+                        <Settings2 className="transition-transform duration-500 ease-out group-hover:rotate-90" />
                         {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute top-[-4px] right-[-4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
                     </Button>
                 </DialogTrigger>

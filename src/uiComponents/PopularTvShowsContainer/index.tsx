@@ -1,8 +1,8 @@
 
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, type CSSProperties } from 'react';
+import { Flame, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
 import { Helmet } from 'react-helmet-async';
 
 import { useDynamicScrollExec } from '@/hooks/useScrollPosition';
@@ -34,16 +34,19 @@ function ShowsGridView(props: ShowsGridViewProps) {
     return (
         <div className="tv-series">
             <div className="tv-series-filters">
-                <Button variant={props.isPopularSelected ? 'default' : 'secondary'} aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}>Popular</Button>
-                <Button variant={props.isTrendingSelected ? 'default' : 'secondary'} aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}>Trending</Button>
+                <div className="show-type-switch" role="group" aria-label="Show list" data-selected={props.isTrendingSelected ? 'trending' : 'popular'}>
+                    <span className="show-type-switch-thumb" aria-hidden="true" />
+                    <button type="button" aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}><Sparkles aria-hidden="true" />Popular</button>
+                    <button type="button" aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}><Flame aria-hidden="true" />Trending</button>
+                </div>
             </div>
 
             {!!props.showHomeFilters && <ShowListFilters />}
 
             <div className="popular-tv-shows">
                 {
-                    props.shows.map((currentTvShow) => (
-                        <Link className='movie-item-link' key={currentTvShow.id} to={`/show/${currentTvShow.id}`}>
+                    props.shows.map((currentTvShow, idx) => (
+                        <Link className='movie-item-link' key={currentTvShow.id} to={`/show/${currentTvShow.id}`} style={{ '--i': idx % 20 } as CSSProperties}>
                             <MovieItem {...currentTvShow} />
                         </Link>
                     ))

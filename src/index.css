@@ -170,3 +170,47 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ---- Motion foundations -------------------------------------------------------------------------------------------
+   Shared keyframes used by the SCSS and Tailwind classes. Everything animated in the app goes through these so it can be
+   switched off in one place (see the reduced-motion block below). */
+@keyframes yatw-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes yatw-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes yatw-pop-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes yatw-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+/* Loading placeholder: a soft highlight sweeping across the surface colour */
+.skeleton {
+  background-color: #3a3e4c;
+  background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%);
+  background-size: 200% 100%;
+  animation: yatw-shimmer 1.5s linear infinite;
+}
+
+/* Respect the OS "reduce motion" setting: keep every state change but drop the movement */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

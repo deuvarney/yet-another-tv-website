@@ -107,16 +107,16 @@ function AppContainerContent(props: AppContainerContentProps) {
 
     return (
         <div className="AppContainer">
-            <header className="header flex justify-between items-center">
-                <Link aria-label="Home" className='ml-2' to="/"><YATWLogo className='h-12 pt-1' /></Link>
-                <Settings />
+            <header className="app-header">
+                <Link aria-label="Home" className='app-header-logo' to="/"><YATWLogo className='h-12 pt-1' /></Link>
+                {
+                    !!showSearchBar &&
+                    <nav className="app-header-search">
+                        <SearchMovieContainer enabled={!!apiKey} />
+                    </nav>
+                }
+                <div className="app-header-actions"><Settings /></div>
             </header>
-            {
-                !!showSearchBar &&
-                <nav className="nav">
-                    <SearchMovieContainer enabled={!!apiKey} />
-                </nav>
-            }
 
             <main className="main">
                 <HelmetProvider>

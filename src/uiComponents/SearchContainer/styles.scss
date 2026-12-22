@@ -22,16 +22,43 @@ $container-width: 200px;
 
 
 
+// Pill-shaped search field with a glow while focused
 .search-input-wrapper {
-  border-radius: 6px;
-  padding: 0 12px;
+  border-radius: 999px;
+  padding: 0 1.6rem;
   position: relative;
   outline: none;
-  background: #414348;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   margin: 4px 0;
   display: flex;
   align-items: center;
   interpolate-size: allow-keywords;
+  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.11);
+  }
+
+  &:focus-within {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(90, 169, 245, 0.85);
+    box-shadow: 0 0 0 4px rgba(90, 169, 245, 0.2), 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+}
+
+.search-input-icon {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 1rem;
+  color: #aeb4c4;
+  transition: color 0.25s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  .search-input-wrapper:focus-within > & {
+    color: #5aa9f5;
+    transform: scale(1.12);
+  }
 }
 
 .search-close-btn-cont {
@@ -80,26 +107,34 @@ $container-width: 200px;
 
 
 .search-tv-show-input {
-  height: 36px;
-  width: 98%;
+  height: 40px;
+  flex: 1;
+  min-width: 0;
   color: white;
-  font-size: 24px; 
+  font-size: 18px;
   background: transparent;
   border: none;
   outline: none;
 
-  &::before {
-    font-size: 24px;
+  &::placeholder {
+    color: #aeb4c4;
   }
 }
 
 .searched-tv-show-list {
   position: absolute;
-  background-color: Colors.$nav-bar-color;
+  margin-top: 8px;
+  background-color: rgba(30, 32, 40, 0.94);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
   width: 100%;
   list-style-type: none;
   padding: 0;
-  box-shadow: 0 0 6px rgba($color: #fff, $alpha: .4);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  animation: yatw-pop-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  transform-origin: top center;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -117,12 +152,19 @@ $container-width: 200px;
 .searched-tv-show-list-item {
 
   width: 100%;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+  animation: yatw-fade-up 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 35ms);
 
-  &:nth-child(even){
-    background: rgba($color: #fff, $alpha: .1)
-  }
-  &:nth-child(odd){
-    background: rgba($color: #fff, $alpha: .05)
+  &:hover,
+  &:focus-within {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(90, 169, 245, 0.45);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
   }
 
   &-name {
@@ -150,6 +192,8 @@ $container-width: 200px;
     height: 10rem;
     overflow: hidden;
     flex-shrink: 0;
+    border-radius: 8px;
+    background: #3a3e4c;
   }
 
   &-overview {

@@ -54,6 +54,17 @@ $left-bar-width: 20%;
 
 
     &-item {
+      transition: background-color 0.2s, padding-left 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.07);
+        padding-left: 30px;
+      }
+
+      &-active:hover {
+        padding-left: 6px;
+      }
+
       padding: .6rem 0;
       padding-left: 24px; // Space holder for the active dot
       border-color: rgba(113, 113, 122, .6);
@@ -67,7 +78,8 @@ $left-bar-width: 20%;
         padding-left: 0;
 
         &-icon {
-          color: #1890ff;
+          color: #5aa9f5;
+          animation: nav-dot-pulse 2.4s ease-in-out infinite;
         }
       }
 
@@ -76,3 +88,9 @@ $left-bar-width: 20%;
       }
     }
   }
+
+
+@keyframes nav-dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.6; }
+}

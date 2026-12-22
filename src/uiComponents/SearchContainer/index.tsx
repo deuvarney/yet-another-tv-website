@@ -15,7 +15,7 @@ import { selectSearchedTvShows, selectSearchQuery } from './selectors';
 import { copySearchResultsToSearchListPageResults, updateSearchQuery } from './actionCreators';
 import { Dialog, DialogContentInline, DialogOverlay, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ArrowBigLeftDash } from 'lucide-react';
+import { ArrowBigLeftDash, Search } from 'lucide-react';
 import ImageLoader from '../base/ImageLoader';
 
 interface SearchImagePosterProps {
@@ -142,6 +142,7 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
             <div className='search-close-btn-cont inline-block'>
                 <Button className='text-3xl font-bold py-4 h-12' onClick={props.onBackBtnClick} disabled={backButtonDisabled} aria-hidden={backButtonDisabled}><ArrowBigLeftDash />Back</Button>
             </div>
+            <Search aria-hidden="true" className="search-input-icon" />
             <input
                 defaultValue={props.searchQuery}
                 disabled={!props.enabled} type="search" ref={searchInputRef} className={(props.searchedTvShows.length ? 'has-content focusable' : '') + " search-tv-show-input"} tabIndex={0}
@@ -315,8 +316,8 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                                 !!searchedTvShows.length && (
                                     <ul className="searched-tv-show-list">
                                         {
-                                            searchedTvShows.slice(0, 6).map((tvShow) => (
-                                                <li key={tvShow.id} className="searched-tv-show-list-item">
+                                            searchedTvShows.slice(0, 6).map((tvShow, idx) => (
+                                                <li key={tvShow.id} className="searched-tv-show-list-item" style={{ '--i': idx } as React.CSSProperties}>
                                                     <SearchedBarItem tvShow={tvShow} onShowClicked={onShowClicked} />
                                                 </li>
                                             ))
