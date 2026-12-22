@@ -137,7 +137,7 @@ export default function Settings() {
                     <Button variant='outline' title={existingAPIKey ? 'Open Settings' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
                         className='relative inline-flex float-right m-2 mb-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
                         <Settings2 />
-                        {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute -top-[4px] -right-[4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
+                        {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute top-[-4px] right-[-4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
                     </Button>
                 </DialogTrigger>
                 <DialogContent className='w-5/6 min-h-96 max-w-none md:max-w-fit shadow-inner text-xl' onInteractOutside={onInteractOutside}>
@@ -159,7 +159,7 @@ export default function Settings() {
                             <p>You can find instructions on how to get one <a className='underline text-primary' target="_blank" rel="noopener noreferrer" href="https://developer.themoviedb.org/v4/docs/getting-started">here</a>.</p>
                             <p className='text-lg text-muted-foreground'>Note: Your key is not sent to the server and will persist in your browser. For detailed information, please read the usage policy <Link className='underline text-primary' to="/tos" onClick={toggleSettingsDialog}>here</Link></p>
                         </div>
-                        <form className="flex w-full max-w-lg items-center space-x-2" onSubmit={onSubmitClick}>
+                        <form className="flex w-full max-w-lg items-center gap-2" onSubmit={onSubmitClick}>
                             <Label htmlFor={apiKeyInputId} className='sr-only'>TMDB API Key</Label>
                             <Input id={apiKeyInputId} name="tmdbApiKey" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? `${apiKeyInputId}-status` : undefined} onDoubleClick={onAPIKeyInputDoubleClick} disabled={!!isLocallySaved} type="password" placeholder={isLocallySaved ? '(Unchanged)' : "TMDB API Key"} />
                             <Button type="submit" disabled={isLoading || !!isLocallySaved}>Submit

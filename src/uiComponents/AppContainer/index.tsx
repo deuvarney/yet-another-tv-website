@@ -58,7 +58,7 @@ function NoAPIKeyMessage() {
         <div className='w-full h-full fixed top-0 content-center shadow-xl pointer-events-none'>
             <Card role="region" aria-labelledby="no-api-key-title" className="m-auto w-[90%] md:w-[640px] pointer-events-auto text-[17px] leading-relaxed">
                 <CardHeader>
-                    <CardTitle id="no-api-key-title" role="heading" aria-level={1} className='text-[28px] !leading-tight'>TMDB API Key Not Found</CardTitle>
+                    <CardTitle id="no-api-key-title" role="heading" aria-level={1} className='text-[28px] leading-tight!'>TMDB API Key Not Found</CardTitle>
                     <CardDescription className='text-[18px]'>In order to use this application, you must provide a TMDB API key in the settings menu.</CardDescription>
                 </CardHeader>
                 <CardContent>

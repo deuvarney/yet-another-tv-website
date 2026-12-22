@@ -94,12 +94,12 @@ function PopoverContentListFilter(props: ListFilterContentProps) {
     }
 
     return (
-        <PopoverContent className="flex flex-col bg-gray-800 w-[36rem] max-h-[75dvh]" onInteractOutside={resetLocalUpdatedActiveItems}>
+        <PopoverContent className="flex flex-col bg-gray-800 w-xl max-h-[75dvh]" onInteractOutside={resetLocalUpdatedActiveItems}>
             <h3 className="text-4xl text-neutral-100">{props.title}</h3>
             <ul ref={filtersListCont} className="overflow-y-auto bg-gray-700 px-2 rounded-lg my-4">
                 {!!props.listSet?.size && Array.from(props.listSet).map((item, idx, arr) => (
                     <Fragment key={item}>
-                        <li className="flex items-center space-x-2 content-center py-3">
+                        <li className="flex items-center gap-2 content-center py-3">
                             <UpdatedCheckbox id={`terms-${item}`} defaultChecked={props.activeItems?.has(item)} onCheckedChange={(evt) => handleCheckboxChange(evt, item)} />
                             <Label className="ml-0 mt-0 text-neutral-50 text-xl grow pl-3" htmlFor={`terms-${item}`}>{item}</Label>
                         </li>
