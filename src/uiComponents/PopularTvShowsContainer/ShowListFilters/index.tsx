@@ -20,7 +20,7 @@ import {
     selectSetGenresFilter
 } from '../selectors';
 import { Button } from "@/components/ui/button";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { updateOriginalLanguagesFilter, updateOriginCountriesFilter, updateGenresFilter } from "../actionCreators";
 import { genreIdMapping } from "@/constants/tvGenreMappings";
 import { Filter } from "lucide-react";
@@ -98,13 +98,13 @@ function PopoverContentListFilter(props: ListFilterContentProps) {
             <h3 className="text-4xl text-neutral-100">{props.title}</h3>
             <ul ref={filtersListCont} className="overflow-y-auto bg-gray-700 px-2 rounded-lg my-4">
                 {!!props.listSet?.size && Array.from(props.listSet).map((item, idx, arr) => (
-                    <>
+                    <Fragment key={item}>
                         <li className="flex items-center space-x-2 content-center py-3">
                             <UpdatedCheckbox id={`terms-${item}`} defaultChecked={props.activeItems?.has(item)} onCheckedChange={(evt) => handleCheckboxChange(evt, item)} />
                             <Label className="ml-0 mt-0 text-neutral-50 text-xl grow pl-3" htmlFor={`terms-${item}`}>{item}</Label>
                         </li>
                         {idx !== arr.length - 1 && <hr />}
-                    </>
+                    </Fragment>
                 ))}
             </ul>
             <div>

@@ -100,6 +100,8 @@ interface InputAreaProps {
 interface InputAreaHandle {
     clearInputValue: () => void;
     focusOnInput: () => void;
+    // Radix's DialogTrigger (asChild) treats this handle as the trigger element and calls focus() on it when the dialog closes
+    focus: () => void;
     current?: HTMLInputElement | null | undefined;
 }
 
@@ -120,6 +122,9 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
             if (searchInputRef.current?.focus) {
                 searchInputRef.current.focus();
             }
+        },
+        focus: () => {
+            searchInputRef.current?.focus();
         }
 
     }) as InputAreaHandle, [searchInputRef])
