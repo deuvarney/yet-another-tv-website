@@ -8,7 +8,8 @@ export default {
 	// 	},
 	//   ],
 	darkMode: ["class"],
-	content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
+	// Exclude the vendored moviedb module (and its node_modules): scanning it only slows builds down
+	content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}", "!./src/modules/**"],
 	theme: {
 		extend: {
 			borderRadius: {

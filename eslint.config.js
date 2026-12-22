@@ -27,4 +27,11 @@ export default tseslint.config(
             "@typescript-eslint/no-unused-vars": "warn",
         },
     },
+    {
+        // shadcn/ui components are generated upstream code (e.g. carousel syncs embla state in an effect)
+        files: ['src/components/ui/**/*.{ts,tsx}'],
+        rules: {
+            'react-hooks/set-state-in-effect': 'off',
+        },
+    },
 )

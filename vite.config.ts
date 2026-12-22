@@ -1,6 +1,6 @@
 import path from "path"
 import { defineConfig, loadEnv } from 'vite'
-import reactPlugin from '@vitejs/plugin-react-swc'
+import reactPlugin from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
 export default defineConfig((config) => {
@@ -16,7 +16,7 @@ export default defineConfig((config) => {
         name: 'add-github-redirect-logic',
         apply: 'build', // Only run this plugin in 'build' mode not when dev serving
         closeBundle() {
-          import('./scripts/generate404Redirect').then(({ postBuildSteps }) => {
+          import('./scripts/generate404Redirect.ts').then(({ postBuildSteps }) => {
             postBuildSteps(env)
           })
         }
@@ -38,7 +38,7 @@ export default defineConfig((config) => {
     },
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(import.meta.dirname, "./src"),
       },
     },
   }
