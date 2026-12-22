@@ -12,9 +12,8 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
-    "noEmit": false,
+    "noEmit": true,
     "jsx": "react-jsx",
-    "emitDeclarationOnly": true,
 
     /* Linting */
     "strict": true,
@@ -22,9 +21,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
-
-    "composite": true,
-    // "emit": true,
 
     "baseUrl": ".",
     "paths": {

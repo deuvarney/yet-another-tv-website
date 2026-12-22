@@ -16,14 +16,9 @@ export interface CreatedBy {
     profile_path: string;
   }
 
-export interface Crew extends MovieDBCrew {
+export type Crew = MovieDBCrew;
 
-}
-
-export interface GuestStar extends MovieDBGuestStar {
-    // gender: number;
-    // original_name: string;
-}
+export type GuestStar = MovieDBGuestStar;
 
 interface Network {
     id: number;
