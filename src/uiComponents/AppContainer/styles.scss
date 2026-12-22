@@ -49,7 +49,11 @@ body {
   }
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+// Global element defaults live in the base layer so Tailwind utilities (underline, text-primary...) can override them.
+// Unlayered CSS beats every layered utility regardless of specificity.
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
