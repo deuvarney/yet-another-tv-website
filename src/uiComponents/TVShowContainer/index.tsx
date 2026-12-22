@@ -51,7 +51,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
         if (tmdbInstance) {
             dispatch(getCurrentShowInfo({ showId, tmdbInstance }));
         }
-    }, [showId, tmdbInstance]);
+    }, [dispatch, showId, tmdbInstance]);
 
     const {
         backdrop_path: backdropPath,

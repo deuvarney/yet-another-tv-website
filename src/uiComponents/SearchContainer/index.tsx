@@ -100,6 +100,8 @@ interface InputAreaProps {
 interface InputAreaHandle {
     clearInputValue: () => void;
     focusOnInput: () => void;
+    // Radix's DialogTrigger (asChild) treats this handle as the trigger element and calls focus() on it when the dialog closes
+    focus: () => void;
     current?: HTMLInputElement | null | undefined;
 }
 
@@ -108,6 +110,7 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
 
     const backButtonDisabled = !props.onBackBtnClick;
     const searchInputRef = useRef<HTMLInputElement | null>(null);
+    const initialInputInfo = useRef(props.inputInfo); // only used to restore the caret on first render
 
     useImperativeHandle(ref, () => ({
         clearInputValue: () => {
@@ -119,14 +122,17 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
             if (searchInputRef.current?.focus) {
                 searchInputRef.current.focus();
             }
+        },
+        focus: () => {
+            searchInputRef.current?.focus();
         }
 
     }) as InputAreaHandle, [searchInputRef])
 
     useEffect(() => {
         // Set the selection area when first rendered
-        if (props.inputInfo) {
-            const { selectionStart = 0, selectionEnd = 0 } = props.inputInfo;
+        if (initialInputInfo.current) {
+            const { selectionStart = 0, selectionEnd = 0 } = initialInputInfo.current;
             searchInputRef.current?.setSelectionRange(selectionStart || 0, selectionEnd || 0);
         }
     }, [])
@@ -163,8 +169,9 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const [backBtnAnimationStatus, setBackBtnAnimationStatus] = useState('initial');
     const [isDialogOpen, setDialogOpen] = useState(!!searchedTvShows.length);
 
+    // Open the dropdown when results arrive. (Reading isDialogOpen here would re-open it right after the user closes it.)
     useEffect(() => {
-        if (!isDialogOpen && !!searchedTvShows.length) {
+        if (searchedTvShows.length) {
             setDialogOpen(true);
         }
     }, [searchedTvShows]);
@@ -181,7 +188,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
         if (movieDbApi) {
             dispatch(updateSearchQuery({ tmdbInstance: movieDbApi, searchQuery: searchString }));
         }
-    }, [dispatch, movieDbApi]);
+    }, [dispatch, movieDbApi, onSearchInputSelect]);
 
 
     const onSearchTVBlur = useCallback((evt: React.FocusEvent) => {

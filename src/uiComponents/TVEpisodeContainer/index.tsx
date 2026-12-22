@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 
 import { Link } from 'react-router-dom';
@@ -125,6 +125,12 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const isVideoFeatureEnabled = useAppSelector(selectIsYoutubeEnabled);
     const prevIsVideoFeatureEnabled = usePrevious(isVideoFeatureEnabled);
 
+    // Effects below must not re-fetch when the episode changes, but do need the latest episode numbers when they run
+    const episodeNumberRef = useRef(episodeNumberPropValue);
+    episodeNumberRef.current = episodeNumberPropValue;
+    const selectedEpisodeNumberRef = useRef(selectedEpisode?.episode_number);
+    selectedEpisodeNumberRef.current = selectedEpisode?.episode_number;
+
     if (!!prevIsVideoFeatureEnabled && !isVideoFeatureEnabled && !!episodeVideos.length) {
         setEpisodeVideos([]);
     }
@@ -146,7 +152,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                 setEpisodes(season.episodes || []);
                 setSeasonName(season.name || '');
 
-                const curEpisode = season.episodes?.find((episode: Episode) => episode.episode_number === episodeNumberPropValue);
+                const curEpisode = season.episodes?.find((episode: Episode) => episode.episode_number === episodeNumberRef.current);
                 if (curEpisode || season.episodes?.[0]) {
                     setSelectedEpisode(curEpisode || (season.episodes as Episode[])[0]);
                 }
@@ -162,7 +168,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     useEffect(() => {
         const currEpisodeNum =
             episodeNumberPropValue
-            || selectedEpisode?.episode_number
+            || selectedEpisodeNumberRef.current
             // || tvShow?.seasons?.[seasonNumber]?.episodes?.[0]?.episode_number
             || 1;
         // movieDbApi.episodeImages({ id: showId, season_number: seasonNumber, episode_number: currEpisodeNum }).then((resp) => {

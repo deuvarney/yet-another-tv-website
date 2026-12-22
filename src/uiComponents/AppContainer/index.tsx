@@ -139,7 +139,7 @@ function App() {
 
     useEffect(() => {
         dispatch(loadApplicationSettings());
-    }, []);
+    }, [dispatch]);
 
     return (
         <Router basename={basePath()}>

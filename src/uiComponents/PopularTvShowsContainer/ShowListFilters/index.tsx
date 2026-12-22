@@ -20,7 +20,7 @@ import {
     selectSetGenresFilter
 } from '../selectors';
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import { updateOriginalLanguagesFilter, updateOriginCountriesFilter, updateGenresFilter } from "../actionCreators";
 import { genreIdMapping } from "@/constants/tvGenreMappings";
 import { Filter } from "lucide-react";
@@ -50,30 +50,9 @@ function PopoverContentListFilter(props: ListFilterContentProps) {
 
     const [updatedActiveItems, setUpdatedActiveItems] = useState(new Set<string>(props.activeItems));
     const filtersListCont = useRef(null);
-    const [clearDisabled, setClearDisabled] = useState(props.activeItems?.size === 0);
-    const [isApplyDisabled, setApplyDisabled] = useState(true);
-
-
-     useEffect(() => {
-        if (areSetsEqual(updatedActiveItems, props.activeItems || new Set())) {
-            if(!isApplyDisabled) {
-                setApplyDisabled(true);
-            }
-        } else {
-            if(isApplyDisabled) {
-                setApplyDisabled(false);
-            }
-        }
-    }, [updatedActiveItems, props.activeItems]);
-
-    useEffect(() => {
-        // console.log('processing clear shiz')
-        if (updatedActiveItems.size && clearDisabled) {
-            setClearDisabled(false);
-        } else if (!updatedActiveItems.size && !clearDisabled) {
-            setClearDisabled(true);
-        }
-    }, [updatedActiveItems]);
+    // Derived from the current selection, so no state/effect is needed to keep them in sync
+    const isApplyDisabled = areSetsEqual(updatedActiveItems, props.activeItems || new Set());
+    const clearDisabled = updatedActiveItems.size === 0;
 
 
     function handleCheckboxChange(isChecked: boolean|string, item: string) {
@@ -89,7 +68,6 @@ function PopoverContentListFilter(props: ListFilterContentProps) {
     }
 
     function onApply() {
-        console.log('##On apply clicked', updatedActiveItems)
         props.onApply(updatedActiveItems);
         // setApplyDisabled(true);
     }
@@ -120,13 +98,13 @@ function PopoverContentListFilter(props: ListFilterContentProps) {
             <h3 className="text-4xl text-neutral-100">{props.title}</h3>
             <ul ref={filtersListCont} className="overflow-y-auto bg-gray-700 px-2 rounded-lg my-4">
                 {!!props.listSet?.size && Array.from(props.listSet).map((item, idx, arr) => (
-                    <>
+                    <Fragment key={item}>
                         <li className="flex items-center space-x-2 content-center py-3">
                             <UpdatedCheckbox id={`terms-${item}`} defaultChecked={props.activeItems?.has(item)} onCheckedChange={(evt) => handleCheckboxChange(evt, item)} />
                             <Label className="ml-0 mt-0 text-neutral-50 text-xl grow pl-3" htmlFor={`terms-${item}`}>{item}</Label>
                         </li>
                         {idx !== arr.length - 1 && <hr />}
-                    </>
+                    </Fragment>
                 ))}
             </ul>
             <div>
