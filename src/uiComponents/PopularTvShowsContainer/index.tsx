@@ -1,6 +1,6 @@
 
 
-import { useCallback, useEffect, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { Flame, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -30,7 +30,22 @@ type ShowsGridViewProps = {
     showHomeFilters: boolean;
 }
 
+// Posters in the same row/column cascade by this much when revealed together
+const REVEAL_STAGGER_MS = 55;
+const REVEAL_COLUMNS = 6;
+
 function ShowsGridView(props: ShowsGridViewProps) {
+    // Posters arrive in whatever order the network delivers them. Reveal cards strictly in grid order instead: a card is
+    // shown only once it and every card before it are ready, so a poster further down never appears before the ones above it.
+    const [settledIds, setSettledIds] = useState<ReadonlySet<number>>(() => new Set());
+    const markSettled = useCallback((id: number) => {
+        setSettledIds((previous) => previous.has(id) ? previous : new Set(previous).add(id));
+    }, []);
+    let revealedCount = 0;
+    while (revealedCount < props.shows.length && settledIds.has(props.shows[revealedCount].id)) {
+        revealedCount++;
+    }
+
     return (
         <div className="tv-series">
             <div className="tv-series-filters">
@@ -47,7 +62,7 @@ function ShowsGridView(props: ShowsGridViewProps) {
                 {
                     props.shows.map((currentTvShow, idx) => (
                         <Link className='movie-item-link' key={currentTvShow.id} to={`/show/${currentTvShow.id}`} style={{ '--i': idx % 20 } as CSSProperties}>
-                            <MovieItem {...currentTvShow} />
+                            <MovieItem {...currentTvShow} isRevealed={idx < revealedCount} revealDelayMs={(idx % REVEAL_COLUMNS) * REVEAL_STAGGER_MS} onSettled={markSettled} />
                         </Link>
                     ))
                 }
@@ -101,7 +116,7 @@ function PopularTvShowsContainer(/*props*/) {
         <>
 
             <Helmet>
-                <title>{pageName} TV Shows - YATW</title>
+                <title>{`${pageName} TV Shows - YATW`}</title>
             </Helmet>
             <ShowsGridView
                 shows={popularTvShows}
