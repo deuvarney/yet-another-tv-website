@@ -20,7 +20,7 @@
 # IDE and editor files
 /.vscode
 /.idea
-/.DS_Store
+.DS_Store
 
 # OS files
 Thumbs.db

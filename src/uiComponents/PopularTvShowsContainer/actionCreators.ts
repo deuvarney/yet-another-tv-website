@@ -4,6 +4,11 @@ import {fetchPopularShows, fetchPopularShowsSuccess, fetchTrendingShows, fetchTr
 import type {DispatchThunk} from '@/hooks/redux';
 import { MovieDb } from '@/services/theMovieDbApi';
 
+// Some API endpoints (e.g. a custom proxy) return the bare array instead of `{ results: [] }`
+function extractResults<T>(response: { results?: T[] } | T[] | undefined): T[] {
+    return (Array.isArray(response) ? response : response?.results) ?? [];
+}
+
 export const updateSelectedShowType: DispatchThunk<{selectedShowType:SHOW_FILTER_TYPE, tmdbInstance: MovieDb}> = ({selectedShowType, tmdbInstance}) => (
     (dispatch, getState) => {
         const currentShowType = selectCurrentShowType(getState());
@@ -36,7 +41,7 @@ export const getPopularShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) =
 
         tmdbInstance.tvPopular({page: loadedPagesCount+1, language: 'en-US'}).then((result) => {
             const loadedPopularShows = selectPopularShows(getState());
-            const newShows = result.results?.filter((newTrendingShow)=> {
+            const newShows = extractResults(result).filter((newTrendingShow)=> {
                 const showAlreadyLoaded = loadedPopularShows.find((loadedShow) => {
                     return loadedShow.id === newTrendingShow.id
                 })
@@ -63,7 +68,7 @@ export const getTrendingShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) 
             languagxe: 'en-US',
         }).then((result) => {
             const loadedTrendingPages = selectTrendingShows(getState());
-            const newShows = result.results?.filter((newTrendingShow)=> {
+            const newShows = extractResults(result).filter((newTrendingShow)=> {
                 const showAlreadyLoaded = loadedTrendingPages.find((loadedShow) => {
                     return loadedShow.id === newTrendingShow.id
                 })

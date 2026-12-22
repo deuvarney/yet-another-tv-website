@@ -25,6 +25,19 @@ $text-background-color: rgb(0 0 0 / 6%);
     padding: 4px 20px;
   }
 
+  // Title, tagline and status share one wrapping row instead of floating apart
+  &-Header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 2.4rem;
+    margin-bottom: 1.2rem;
+
+    > * {
+      margin: 0;
+    }
+  }
+
   &-Name {
     font-size: 3.6rem;
     display: inline-block;
@@ -37,23 +50,29 @@ $text-background-color: rgb(0 0 0 / 6%);
   }
 
   &-Status {
-    display: inline-block;
-    margin-bottom: 1rem;
-    font-size: 1.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.3rem;
+    padding: 0.4rem 1.2rem;
+    border-radius: 999px;
+    background: rgb(90 169 245 / 16%);
 
     &-label {
+      color: #aeb4c4;
     }
 
     &-value {
-      font-size: 80%;
-      color: #a9b2ba;
-      font-size: 1.2rem;
+      color: #cfe5fb;
+      font-weight: 600;
     }
   }
 
   &-TagLine {
     display: inline-block;
-    font-size: 1.4rem
+    font-size: 1.5rem;
+    font-style: italic;
+    color: #c9cedb;
   }
 
   &-misc {

@@ -49,7 +49,9 @@ function RecentEpisodeTabContent(props: RecentEpisodeTabContentProps) {
                 </IconWithText>
                 <div className='RecentEpisodeTabContent-mainCont'>
                     <RecentEpisodeImage still_path={episode.still_path} name={episode.name} />
-                    <p className='RecentEpisodeTabContent-overview'>{episode.overview}</p>
+                    <p className={`RecentEpisodeTabContent-overview${episode.overview ? '' : ' RecentEpisodeTabContent-overview-empty'}`}>
+                        {episode.overview || 'No description available yet.'}
+                    </p>
                 </div>
             </Link>
         </div>

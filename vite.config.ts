@@ -22,6 +22,20 @@ export default defineConfig((config) => {
         }
       }
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          // Third-party code changes rarely, so keep it in stable chunks the browser can cache across deploys
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined
+            if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'vendor-react'
+            if (/node_modules\/(@radix-ui|lucide-react|embla-carousel|embla-carousel-react|@floating-ui|react-remove-scroll|aria-hidden)/.test(id)) return 'vendor-ui'
+            if (/node_modules\/(@reduxjs|redux|react-redux|immer|reselect|redux-thunk)\//.test(id)) return 'vendor-state'
+            return undefined
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         "@": path.resolve(__dirname, "./src"),

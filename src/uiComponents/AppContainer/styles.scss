@@ -41,6 +41,12 @@ body {
 .footer {
   background-color: #292B34;
   font-size: 1.2em;
+
+  &-text {
+    padding: 1.2rem 1.6rem;
+    text-align: center;
+    color: #aeb4c4;
+  }
 }
 
 a {

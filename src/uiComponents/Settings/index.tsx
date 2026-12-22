@@ -1,7 +1,7 @@
 import { Bug, KeySquare, LoaderCircle, MessageCircleQuestion, Settings2, Youtube } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { getCustomTMDB } from '@/services/theMovieDbApi';
 
@@ -29,6 +29,8 @@ export default function Settings() {
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<Error|null>(null);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const apiKeyInputId = useId();
     const [isLocallySaved, setIsLocallySaved] = useState(!!existingAPIKey);
 
 
@@ -93,6 +95,8 @@ export default function Settings() {
                 localStorage.setItem('tmdbApiKey', apiKeyValue);
                 dispatch(updateAPIKey([apiKeyValue]));
                 setIsSuccess(true);
+                // Give the user a moment to see the confirmation, then get out of the way
+                setTimeout(() => setIsOpen(false), 1200);
             })
             .catch((err) => {
                 setError(err);
@@ -108,6 +112,22 @@ export default function Settings() {
         }
     }
 
+    function onOpenChange(open: boolean) {
+        setIsOpen(open);
+        if (!open) {
+            setIsSuccess(false);
+            setError(null);
+        }
+    }
+
+    function getErrorMessage(err: unknown) {
+        const message = err instanceof Error ? err.message : '';
+        if (/\b(401|403)\b/.test(message)) {
+            return 'TMDB rejected that key. Double-check it and try again.';
+        }
+        return 'Could not reach TMDB. Check your connection and try again.';
+    }
+
     const onYoutubeEnabledChanged = useCallback((isChecked: boolean) => {
         dispatch(updateIsYoutubeEnabled([isChecked]));
     }, [dispatch]);
@@ -119,42 +139,48 @@ export default function Settings() {
     return (
         <TooltipProvider delayDuration={250}>
 
-            <Dialog>
+            <Dialog open={isOpen} onOpenChange={onOpenChange}>
                 <DialogTrigger asChild>
-                    <Button title='Open Settings' aria-label='Open Settings' ref={settingsButtonRef} className='inline float-right m-2 [&_svg]:w-6 [&_svg]:h-6 mb-0 h-12' >
-                        <Settings2 className='' />
+                    {/* px sizes: the app's 10px root font-size shrinks rem-based Tailwind sizes (h-12 renders 30px) */}
+                    <Button variant='outline' title={existingAPIKey ? 'Open Settings' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
+                        className='relative inline-flex float-right m-2 mb-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
+                        <Settings2 />
+                        {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute -top-[4px] -right-[4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
                     </Button>
                 </DialogTrigger>
                 <DialogContent className='w-5/6 min-h-96 max-w-none md:max-w-fit shadow-inner text-xl' onInteractOutside={onInteractOutside}>
                     <DialogHeader>
-                        <DialogTitle className='text-3xl text-slate-800 font-bold'>Settings
+                        <DialogTitle className='text-3xl text-foreground font-bold'>Settings
 
                         </DialogTitle>
-                        {/* <DialogDescription>
-                                    Holds the Various Settings for the Application
-                                </DialogDescription> */}
+                        <DialogDescription className='sr-only'>
+                            Manage your TMDB API key and optional features
+                        </DialogDescription>
                     </DialogHeader>
-                    <section className='bg-slate-100 p-4 shadow-md text-slate-800'>
+                    <section className='bg-muted p-4 shadow-md text-foreground'>
                         <div className='flex'>
                             <KeySquare />
                             <h2 className='ml-2 inline text-2xl pb-4'>TMDB API Key</h2>
                         </div>
                         <div className='mb-4'>
                             <p>In order to use this application, you must have a valid TMDB API Key.</p>
-                            <p>You can find instructions on how to get one <a className='underline' target="_blank" rel="noopener noreferrer" href="https://developer.themoviedb.org/v4/docs/getting-started">here</a>.</p>
-                            <p className='text-lg text-muted-foreground'>Note: Your key is not sent to the server and will persist in your browser. For detailed information, please read the usage policy <Link className='underline' to="/tos" onClick={toggleSettingsDialog}>here</Link></p>
+                            <p>You can find instructions on how to get one <a className='underline text-primary' target="_blank" rel="noopener noreferrer" href="https://developer.themoviedb.org/v4/docs/getting-started">here</a>.</p>
+                            <p className='text-lg text-muted-foreground'>Note: Your key is not sent to the server and will persist in your browser. For detailed information, please read the usage policy <Link className='underline text-primary' to="/tos" onClick={toggleSettingsDialog}>here</Link></p>
                         </div>
                         <form className="flex w-full max-w-lg items-center space-x-2" onSubmit={onSubmitClick}>
-                            <Input onDoubleClick={onAPIKeyInputDoubleClick} disabled={!!isLocallySaved} type="password" placeholder={isLocallySaved ? '(Unchanged)' : "TMDB API Key"} />
-                            {error && <p className='text-red-600'>Error occurred: {error.message}</p>}
-                            {isSuccess && <p className='text-green-600'>Success!</p>}
+                            <Label htmlFor={apiKeyInputId} className='sr-only'>TMDB API Key</Label>
+                            <Input id={apiKeyInputId} name="tmdbApiKey" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? `${apiKeyInputId}-status` : undefined} onDoubleClick={onAPIKeyInputDoubleClick} disabled={!!isLocallySaved} type="password" placeholder={isLocallySaved ? '(Unchanged)' : "TMDB API Key"} />
                             <Button type="submit" disabled={isLoading || !!isLocallySaved}>Submit
                                 {isLoading && <LoaderCircle className='animate-spin' />}
                             </Button>
-                            <Button variant="destructive" disabled={!isLocallySaved} onClick={onClearClick}>Remove</Button>
+                            <Button type="button" variant="destructive" disabled={!isLocallySaved} onClick={onClearClick}>Remove</Button>
                         </form>
+                        <div id={`${apiKeyInputId}-status`} role="status" aria-live="polite" className='mt-2'>
+                            {error && <p className='text-red-600'>{getErrorMessage(error)}</p>}
+                            {isSuccess && <p className='text-green-600'>Success! Your key has been saved.</p>}
+                        </div>
                     </section>
-                    <section className='bg-slate-100 p-4 shadow-md text-slate-800'>
+                    <section className='bg-muted p-4 shadow-md text-foreground'>
                         <div className='flex'>
 
                             <Youtube />
@@ -177,7 +203,7 @@ export default function Settings() {
                         </div>
                     </section>
 
-                    <section className='bg-slate-300 p-4 shadow-md text-slate-800'>
+                    <section className='bg-background p-4 shadow-md text-foreground'>
                         <div className='flex'>
 
                             <Bug />

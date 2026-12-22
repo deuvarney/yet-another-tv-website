@@ -285,7 +285,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                     <div className="TVSeasonOverviewContent-overview-main-cont">
                         <div className='TVSeasonOverviewContent-overview-details-cont'>
                             <ContentContainerLabel>
-                                Status: <ContentContainerLabelValue>[{statusText}]</ContentContainerLabelValue>
+                                Status: <ContentContainerLabelValue>{statusText}</ContentContainerLabelValue>
                             </ContentContainerLabel>
 
                             <ContentContainerLabel>
@@ -297,7 +297,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                             </ContentContainerLabel>
 
                             <ContentContainerLabel>
-                                Rating: <ContentContainerLabelValue>[{season?.vote_average || 0}]</ContentContainerLabelValue>
+                                Rating: <ContentContainerLabelValue>{season?.vote_average ? season.vote_average.toFixed(1) : 'Not rated'}</ContentContainerLabelValue>
                             </ContentContainerLabel>
                             {!!seasonOverview &&
                                 <ContentContainerLabel>
@@ -313,7 +313,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                                             .filter((image) => image.iso_639_1 === 'en')
                                             .map((image, idx, arr) => {
                                                 return (
-                                                    <CarouselItem className='TVSeasonOverviewContent-overview-seasonImages-img-cont'>
+                                                    <CarouselItem key={image.file_path ?? idx} className='TVSeasonOverviewContent-overview-seasonImages-img-cont'>
                                                         {image.file_path ?
                                                             <ImageLoader
                                                                 src={`https://image.tmdb.org/t/p/w300${image.file_path}`}

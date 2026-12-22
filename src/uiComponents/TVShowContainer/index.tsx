@@ -101,41 +101,43 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
             <TVContentMainContainer>
                 <ContentContainer className='TVSeasonsContentz-MainCont'>
-                    {
-                        isMobileView ? (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger style={{ background: 'none' }}>
-                                    <IconWithText>
-                                        <ContextContainerText_H1 className="TVSeasonsContentz-Name">{name}</ContextContainerText_H1>
-                                        <ChevronDownIcon className='bouncing-element' size={24} style={{ paddingLeft: '.8rem' }} />
-                                    </IconWithText>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align='start' style={{ zIndex: 1 }}>
-                                    {
-                                        !!isMobileView && (
-                                            <SideNav
-                                                fullWidth
-                                                seasonsList={seasonsList}
-                                            />
-                                        )
-                                    }
+                    <div className="TVSeasonsContentz-Header">
+                        {
+                            isMobileView ? (
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger style={{ background: 'none' }}>
+                                        <IconWithText>
+                                            <ContextContainerText_H1 className="TVSeasonsContentz-Name">{name}</ContextContainerText_H1>
+                                            <ChevronDownIcon className='bouncing-element' size={24} style={{ paddingLeft: '.8rem' }} />
+                                        </IconWithText>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align='start' style={{ zIndex: 1 }}>
+                                        {
+                                            !!isMobileView && (
+                                                <SideNav
+                                                    fullWidth
+                                                    seasonsList={seasonsList}
+                                                />
+                                            )
+                                        }
 
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        ) : (
-                            <ContextContainerText_H1 className="TVSeasonsContentz-Name">{name}</ContextContainerText_H1>
-                        )
-                    }
-                    {tagline ? <h2 className="TVSeasonsContentz-TagLine">{tagline}</h2> : null}
-                    {status ?
-                        (
-                            <div className="TVSeasonsContentz-Status">
-                                <span className="TVSeasonsContentz-Status-label">Status</span>
-                                <span className='TVSeasonsContentz-Status-value'>[{status}]</span>
-                            </div>
-                        )
-                        : null
-                    }
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                            ) : (
+                                <ContextContainerText_H1 className="TVSeasonsContentz-Name">{name}</ContextContainerText_H1>
+                            )
+                        }
+                        {tagline ? <h2 className="TVSeasonsContentz-TagLine">{tagline}</h2> : null}
+                        {status ?
+                            (
+                                <div className="TVSeasonsContentz-Status">
+                                    <span className="TVSeasonsContentz-Status-label">Status</span>
+                                    <span className='TVSeasonsContentz-Status-value'>{status}</span>
+                                </div>
+                            )
+                            : null
+                        }
+                    </div>
                     <p className="TVSeasonsContentz-OverView">{overview}</p>
                 </ContentContainer>
 

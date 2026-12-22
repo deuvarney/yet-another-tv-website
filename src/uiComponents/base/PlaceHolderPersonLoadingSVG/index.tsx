@@ -4,7 +4,7 @@ export default function PlaceHolderPersonLoadingSVG(props: React.SVGProps<SVGSVG
             <rect width="9" height="16" fill="#f0f0f0" />
             <g transform="translate(4.5 5)">
                 <circle cx="0" cy="0" r="2.5" fill="#b0b0b0" />
-                <circle cx="0" cy="0" r="2" fill="none" stroke="#f0f0f0" stroke-width="0.2" stroke-dasharray="0.5 0.5">
+                <circle cx="0" cy="0" r="2" fill="none" stroke="#f0f0f0" strokeWidth="0.2" strokeDasharray="0.5 0.5">
                     <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="3s" repeatCount="indefinite" />
                     <animate
                         attributeName="opacity"

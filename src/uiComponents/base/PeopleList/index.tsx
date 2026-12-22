@@ -29,10 +29,11 @@ export function PeopleCarousel(props: PeopleListProps) {
             <Carousel opts={{dragFree: false, skipSnaps: true}}>
                 <CarouselContent >
                     {
-                        props.peopleList.map((personItem) => {
+                        props.peopleList.map((personItem, index) => {
                             return (
-                                <CarouselItem className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 text-center">
-                                    <div key={personItem.id} className='PeopleList-createdBy-item flex aspect-square items-center justify-center p-6'>
+                                // Crew members can appear more than once (one entry per job), so the id alone isn't a unique key
+                                <CarouselItem key={`${personItem.id}-${index}`} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 text-center">
+                                    <div className='PeopleList-createdBy-item flex aspect-square items-center justify-center p-6'>
                                         {getProfileImageJSX(personItem)}
                                         <p className='PeopleList-createdBy-name'>{personItem.name}</p>
 
