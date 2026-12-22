@@ -26,7 +26,7 @@ interface SearchImagePosterProps {
 function SearchImagePoster(props: SearchImagePosterProps) {
     return props.poster_path ? (
         <ImageLoader
-            src={`https://image.tmdb.org/t/p/w300${props.poster_path}`}
+            src={`https://image.tmdb.org/t/p/w154${props.poster_path}`}
             alt={`Poster image of ${props.name}`}
             aspectRatio='2/3'
             placeholderComp={<PlaceholderPosterImageSVG className='animate-pulse' />}
@@ -139,7 +139,7 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
             <input
                 defaultValue={props.searchQuery}
                 disabled={!props.enabled} type="search" ref={searchInputRef} className={(props.searchedTvShows.length ? 'has-content focusable' : '') + " search-tv-show-input"} tabIndex={0}
-                onChange={props.onSearchInputChange} onKeyDown={props.onSearchInputKeydown} placeholder="Search for a tv show!"
+                onChange={props.onSearchInputChange} onKeyDown={props.onSearchInputKeydown} placeholder={props.enabled ? "Search for a tv show!" : "Add a TMDB API key to search"} aria-label="Search for a tv show"
                 onSelect={props.onSearchInputSelect}
             />
         </div>

@@ -1,20 +1,30 @@
 import { BrowserRouter as Router, Route, Routes, Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
-import PopularTvShowsContainer from '../PopularTvShowsContainer';
-import TVSeasonsContainer from '../TVShowContainer';
-import TVSeasonContainer from '../TVEpisodeContainer';
 import SearchMovieContainer from '../SearchContainer';
 import './styles.scss';
-import TVSeasonOverviewContainer from '../TVSeasonOverviewContainer';
 import Settings from '../Settings';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { toggleSettingsDialog } from '@/utils/actionsHander';
-import SearchListContainer from '../SearchListContainer';
-import TermsOfServiceContainer from '../TermsOfServiceContainer';
+// Each page is its own chunk so the first visit only downloads the page it lands on
+const PopularTvShowsContainer = lazy(() => import('../PopularTvShowsContainer'));
+const TVSeasonsContainer = lazy(() => import('../TVShowContainer'));
+const TVSeasonContainer = lazy(() => import('../TVEpisodeContainer'));
+const TVSeasonOverviewContainer = lazy(() => import('../TVSeasonOverviewContainer'));
+const SearchListContainer = lazy(() => import('../SearchListContainer'));
+const TermsOfServiceContainer = lazy(() => import('../TermsOfServiceContainer'));
+
+function PageLoading() {
+    return (
+        <div role="status" aria-live="polite" className="w-full py-24 text-center text-[18px] text-muted-foreground">
+            Loading…
+        </div>
+    );
+}
+
 import YATWLogo from '@/assets/yatwLogo';
 import { loadApplicationSettings } from './actionCreators';
 import { selectAPIKey } from './selectors';
@@ -37,24 +47,25 @@ const WrappedTVSeasonContainer = (/* props*/) => {
 };
 
 const WrappedSearchShowContainer = (/* props */) => {
-    const [paramsz, _fn] = useSearchParams();
+    const [paramsz] = useSearchParams();
     return <SearchListContainer query={paramsz.get('q') || ''} />
 }
 
 
+// Sizes use px because the app sets `html { font-size: 10px }`, which shrinks Tailwind's rem-based text sizes
 function NoAPIKeyMessage() {
     return (
-        <div className='w-full h-full fixed text-lg top-0 content-center shadow-xl pointer-events-none'>
-            <Card className="m-auto w-[80%] md:w-[45rem] pointer-events-auto">
+        <div className='w-full h-full fixed top-0 content-center shadow-xl pointer-events-none'>
+            <Card role="region" aria-labelledby="no-api-key-title" className="m-auto w-[90%] md:w-[640px] pointer-events-auto text-[17px] leading-relaxed">
                 <CardHeader>
-                    <CardTitle className='text-3xl'>TMDB API Key Not Found</CardTitle>
-                    <CardDescription className='text-xl'>In order to use this application, you must provide a TMDB API key in the settings menu.</CardDescription>
+                    <CardTitle id="no-api-key-title" role="heading" aria-level={1} className='text-[28px] !leading-tight'>TMDB API Key Not Found</CardTitle>
+                    <CardDescription className='text-[18px]'>In order to use this application, you must provide a TMDB API key in the settings menu.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p>Note: This key is not shared to the server and is only used to make requests to the TMDB API through your browser. For detailed information, take a look at the detailed usage page <Link className="underline" to='/tos'>here</Link>.</p>
+                    <p>Note: This key is not shared to the server and is only used to make requests to the TMDB API through your browser. For details, read the <Link className="underline" to='/tos'>usage policy</Link>.</p>
                 </CardContent>
                 <CardFooter className="flex justify-center">
-                    <Button className='font-bold text-xl' onClick={() => { toggleSettingsDialog() }}>Open Settings</Button>
+                    <Button className='font-bold text-[18px] h-11 px-6' onClick={() => { toggleSettingsDialog() }}>Add API Key</Button>
                 </CardFooter>
             </Card>
         </div>
@@ -109,11 +120,13 @@ function AppContainerContent(props: AppContainerContentProps) {
 
             <main className="main">
                 <HelmetProvider>
-                    {apiKey ? <AppRoutes /> : <NoAPIKeyMessageRoutes />}
+                    <Suspense fallback={<PageLoading />}>
+                        {apiKey ? <AppRoutes /> : <NoAPIKeyMessageRoutes />}
+                    </Suspense>
                 </HelmetProvider>
             </main>
             <footer className="footer">
-                <p>Last but not least, an awesome footer</p>
+                <p className="footer-text">This product uses the TMDB API but is not endorsed or certified by <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">TMDB</a>.</p>
             </footer>
         </div>
     );

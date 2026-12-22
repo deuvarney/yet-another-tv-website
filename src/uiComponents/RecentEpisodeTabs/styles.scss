@@ -55,6 +55,11 @@
         height: auto;
     }
 
+    &-overview-empty {
+        font-style: italic;
+        color: #aeb4c4;
+    }
+
     &-overview {
         font-size: 1.6rem;
         grid-column: 2;

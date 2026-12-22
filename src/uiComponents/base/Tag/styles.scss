@@ -77,9 +77,9 @@
     }
 
     &.light-gray {
-        background-color: #a5a5a5;
-        color: #666;
-        border-color: #ddd;
+        background-color: rgb(255 255 255 / 8%);
+        color: #d6dae6; // ~9:1 on the dark surfaces
+        border-color: rgb(255 255 255 / 20%);
     }
 
     .close-icon {

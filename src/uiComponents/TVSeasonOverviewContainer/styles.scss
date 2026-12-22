@@ -25,6 +25,29 @@
                   width: 100%;
             }
 
+            // Details read as a top-aligned label/value list rather than floating mid-panel
+            &-details-cont {
+                  align-self: start;
+                  margin: 0;
+
+                  .content-container-label {
+                        display: flex;
+                        flex-wrap: wrap;
+                        align-items: baseline;
+                        gap: 0 1.2rem;
+                        font-size: 1.8rem;
+                        padding: 1rem 0;
+                        color: #aeb4c4;
+                        border-bottom: 1px solid rgb(255 255 255 / 10%);
+                  }
+
+                  .content-container-label-value {
+                        font-size: 100%;
+                        font-weight: 500;
+                        color: #f4f5f8;
+                  }
+            }
+
             @container (max-width: 600px) {
                   &-main-cont {
                         grid-auto-flow: row;

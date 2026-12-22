@@ -22,8 +22,8 @@ import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { selectIsHomeFiltersEnabled } from '../AppContainer/selectors';
 
 type ShowsGridViewProps = {
-    isPoplularBtnDisabled?: boolean;
-    isTrendingBtnDisabled?: boolean;
+    isPopularSelected: boolean;
+    isTrendingSelected: boolean;
     onPopularClicked: () => void;
     onTrendingClicked: () => void;
     shows: Show[];
@@ -34,8 +34,8 @@ function ShowsGridView(props: ShowsGridViewProps) {
     return (
         <div className="tv-series">
             <div className="tv-series-filters">
-                <Button disabled={props.isPoplularBtnDisabled} onClick={props.onPopularClicked}>Popular</Button>
-                <Button disabled={props.isTrendingBtnDisabled} onClick={props.onTrendingClicked}>Trending</Button>
+                <Button variant={props.isPopularSelected ? 'default' : 'secondary'} aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}>Popular</Button>
+                <Button variant={props.isTrendingSelected ? 'default' : 'secondary'} aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}>Trending</Button>
             </div>
 
             {!!props.showHomeFilters && <ShowListFilters />}
@@ -90,8 +90,8 @@ function PopularTvShowsContainer(/*props*/) {
         }));
     }, [dispatch, theMovieDB]);
 
-    const isTrendingBtnDisabled = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
-    const isPoplularBtnDisabled = !isTrendingBtnDisabled;
+    const isTrendingSelected = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
+    const isPopularSelected = !isTrendingSelected;
     const pageName = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING ? 'Trending' : 'Popular';
 
     return (
@@ -104,8 +104,8 @@ function PopularTvShowsContainer(/*props*/) {
                 shows={popularTvShows}
                 onPopularClicked={onPopularClicked}
                 onTrendingClicked={onTrendingClicked}
-                isPoplularBtnDisabled={isPoplularBtnDisabled}
-                isTrendingBtnDisabled={isTrendingBtnDisabled}
+                isPopularSelected={isPopularSelected}
+                isTrendingSelected={isTrendingSelected}
                 showHomeFilters={showHomeFilters}
             />
         </>

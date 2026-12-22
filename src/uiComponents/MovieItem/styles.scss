@@ -20,6 +20,16 @@ $movie-item-width: 22rem;
     width: $movie-item-width;
   }
 
+  // Phones: let cards share the row (two per row) instead of a fixed 220px column
+  @media (max-width: 640px) {
+    width: 100%;
+    height: auto;
+
+    &-link {
+      width: 100%;
+    }
+  }
+
 }
 
 .movie-image {
@@ -28,6 +38,11 @@ $movie-item-width: 22rem;
   width: 100%;
   height: 100%;
   aspect-ratio: 2/3;
+
+  @media (max-width: 640px) {
+    max-height: none;
+    height: auto;
+  }
 }
 .movie-name {
   font-size: 1.6em;
