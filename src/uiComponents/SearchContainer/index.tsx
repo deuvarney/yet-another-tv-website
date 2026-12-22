@@ -12,10 +12,10 @@ import { genreIdMapping } from '@/constants/tvGenreMappings';
 import { TvResult } from '@/modules/moviedb-promise-main/src';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { selectSearchedTvShows, selectSearchQuery } from './selectors';
-import { copySearchResultsToSearchListPageResults, updateSearchQuery } from './actionCreators';
+import { copySearchResultsToSearchListPageResults, resetSearchListResults, updateSearchQuery } from './actionCreators';
 import { Dialog, DialogContentInline, DialogOverlay, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ArrowBigLeftDash, Search } from 'lucide-react';
+import { ChevronLeft, Search } from 'lucide-react';
 import ImageLoader from '../base/ImageLoader';
 
 interface SearchImagePosterProps {
@@ -140,7 +140,13 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
     return (
         <div className={`first-line:icon-search search-input-wrapper ${props.className}`}>
             <div className='search-close-btn-cont inline-block'>
-                <Button className='text-3xl font-bold py-4 h-12' onClick={props.onBackBtnClick} disabled={backButtonDisabled} aria-hidden={backButtonDisabled}><ArrowBigLeftDash />Back</Button>
+                <Button
+                    type="button" variant="ghost" size="icon" className='search-back-btn'
+                    onClick={props.onBackBtnClick} disabled={backButtonDisabled} aria-hidden={backButtonDisabled} tabIndex={backButtonDisabled ? -1 : 0}
+                    aria-label="Close search results" title="Close search results (Esc)"
+                >
+                    <ChevronLeft aria-hidden="true" />
+                </Button>
             </div>
             <Search aria-hidden="true" className="search-input-icon" />
             <input
@@ -157,6 +163,9 @@ interface SearchTVContainerProps {
     enabled: boolean;
 }
 
+// How long to wait after the last keystroke before searching, so people can finish typing first
+const SEARCH_DEBOUNCE_MS = 350;
+
 function SearchTVContainer(props: SearchTVContainerProps) {
     const searchTVContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<InputAreaHandle>(null);
@@ -169,6 +178,15 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const searchInputInfoRef = useRef<{ selectionStart: number | null, selectionEnd: number | null }>({ selectionStart: 0, selectionEnd: 0 });
     const [backBtnAnimationStatus, setBackBtnAnimationStatus] = useState('initial');
     const [isDialogOpen, setDialogOpen] = useState(!!searchedTvShows.length);
+    // What is actually in the input. The store only learns about it once typing pauses, but when the dropdown
+    // opens the input is re-created, so it must start from the latest text rather than the last searched query.
+    const [typedQuery, setTypedQuery] = useState(searchQuery);
+    const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const cancelPendingSearch = useCallback(() => {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = undefined;
+    }, []);
+    useEffect(() => cancelPendingSearch, [cancelPendingSearch]);
 
     // Open the dropdown whenever new results arrive. Done while rendering (not in an effect) and without
     // reading isDialogOpen, so closing it manually doesn't immediately re-open it.
@@ -189,10 +207,15 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const onSearchInputChange = useCallback((evt: React.ChangeEvent) => {
         const searchString = (evt.target as HTMLInputElement).value;
         onSearchInputSelect(evt)
+        setTypedQuery(searchString);
+        cancelPendingSearch();
         if (movieDbApi) {
-            dispatch(updateSearchQuery({ tmdbInstance: movieDbApi, searchQuery: searchString }));
+            debounceTimerRef.current = setTimeout(() => {
+                debounceTimerRef.current = undefined;
+                dispatch(updateSearchQuery({ tmdbInstance: movieDbApi, searchQuery: searchString }));
+            }, SEARCH_DEBOUNCE_MS);
         }
-    }, [dispatch, movieDbApi, onSearchInputSelect]);
+    }, [cancelPendingSearch, dispatch, movieDbApi, onSearchInputSelect]);
 
 
     const onSearchTVBlur = useCallback((evt: React.FocusEvent) => {
@@ -209,13 +232,15 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const onSearchTvContainerKeyDown = useCallback((evt: React.KeyboardEvent) => {
         // TODO: Use centralized key-code
         if (evt.key === 'Escape' && searchedTvShows.length) {
+            cancelPendingSearch();
+            setTypedQuery('');
             setDialogOpen(false);
 
             if (inputRef.current) {
                 inputRef.current.clearInputValue();
             }
         }
-    }, [searchedTvShows.length]);
+    }, [cancelPendingSearch, searchedTvShows.length]);
 
     const onSearchWrapperFocus = useCallback((evt: React.FocusEvent) => {
         evt.stopPropagation();
@@ -229,12 +254,19 @@ function SearchTVContainer(props: SearchTVContainerProps) {
             const queryString = (event.target as HTMLInputElement).value;
             const params = new URLSearchParams({ q: queryString });
 
-            dispatch(copySearchResultsToSearchListPageResults());
+            // Enter shouldn't wait for the debounce. If the dropdown results are for an older query than what was just typed,
+            // don't hand them to the results page: start it empty so it loads the right page itself.
+            cancelPendingSearch();
+            if (queryString.trim() && queryString.trim() !== searchQuery.trim()) {
+                dispatch(resetSearchListResults({ searchQuery: queryString.trim() }));
+            } else {
+                dispatch(copySearchResultsToSearchListPageResults());
+            }
             // TODO: Check if the current path is equal to the new path and do not allow the navigation
             navigate(`/search?${params.toString()}`, /*{state: {query: event.currentTarget.value}, viewTransition: true}*/);
             onShowClicked();// TODO: Centralize logic in the state
         }
-    }, [dispatch, navigate, onShowClicked]);
+    }, [cancelPendingSearch, dispatch, navigate, onShowClicked, searchQuery]);
 
     const onOpenChange = useCallback((isOpen: boolean) => {
         if (!isOpen && backBtnAnimationStatus !== "not-initial") {
@@ -279,7 +311,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                         {
                             !isDialogOpen &&
                             <InputArea key={"Constant_SEARCH_INPUT_KEY"} className={backBtnAnimationStatus}
-                                searchQuery={searchQuery}
+                                searchQuery={typedQuery}
                                 inputInfoRef={searchInputInfoRef}
                                 onSearchWrapperFocus={onSearchWrapperFocus}
                                 enabled={enabled}
@@ -300,7 +332,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                         <>
                             {!!isDialogOpen &&
                                 <InputArea key={"Constant_SEARCH_INPUT_KEY"} onBackBtnClick={onBackButtonClick}
-                                    searchQuery={searchQuery}
+                                    searchQuery={typedQuery}
                                     inputInfoRef={searchInputInfoRef}
                                     onSearchWrapperFocus={onSearchWrapperFocus}
                                     enabled={enabled}

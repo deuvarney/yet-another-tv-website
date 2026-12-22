@@ -18,6 +18,8 @@ export const updateSearchQuery: DispatchThunk<{ tmdbInstance: MovieDb, searchQue
             dispatch(fetchSearchShowsRequest({searchQuery: updatedSearchQuery}));
             tmdbInstance?.searchTv({ query: updatedSearchQuery })
                 .then((res) => {
+                    // A slower response for an older query must not overwrite the results of the current one
+                    if (selectSearchQuery(getState()).trim() !== updatedSearchQuery) { return; }
                     if (res?.results) {
                         dispatch(fetchSearchShowsSuccess({
                             results: res.results,
@@ -79,3 +81,10 @@ export const copySearchResultsToSearchListPageResults: DispatchThunk = () => (
         }
     }
 )
+
+/** Empty the results page for a new query, so that page loads the first page for it itself */
+export const resetSearchListResults: DispatchThunk<{ searchQuery: string }> = ({ searchQuery }) => (
+    (dispatch) => {
+        dispatch(setSearchedTvShowsListResults({ results: [], totalPages: 0, loadedPagesCount: 0, searchQuery }));
+    }
+);

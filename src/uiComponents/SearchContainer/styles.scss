@@ -62,17 +62,50 @@ $container-width: 200px;
 }
 
 .search-close-btn-cont {
-  & > button {
-    width: fit-content;
-
-  }
   transition: width .5s, padding-right .5s;
   overflow: hidden;
+  flex-shrink: 0;
+}
+
+// Round chevron button that closes the results dropdown
+.search-back-btn {
+  width: 3.2rem;
+  height: 3.2rem;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e6e9f2;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+
+  svg {
+    width: 2rem;
+    height: 2rem;
+    transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  &:hover {
+    background: rgba(90, 169, 245, 0.3);
+    color: #fff;
+
+    svg {
+      transform: translateX(-2px);
+    }
+  }
+
+  &:active {
+    transform: scale(0.92);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #5aa9f5;
+    outline-offset: 2px;
+  }
 }
 
 [role="dialog"][data-state="open"] > .search-input-wrapper > .search-close-btn-cont {
-  width: auto;
-  padding-right: 2rem;
+  width: 3.2rem;
+  padding-right: 0.8rem;
+  box-sizing: content-box;
 
   @starting-style {
     width: 0;
@@ -94,11 +127,10 @@ $container-width: 200px;
     opacity: .5;
     transition: opacity .75s;
   }
-  
 
   @starting-style {
-    width: auto;
-    padding-right: 2rem;
+    width: 3.2rem;
+    padding-right: 0.8rem;
     & button {
       opacity: 1;
     }
