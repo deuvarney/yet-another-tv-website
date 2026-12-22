@@ -1,4 +1,5 @@
 import { useEffect, type JSX } from 'react';
+import { SeasonBadge } from '../base/AirStatus';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
@@ -76,14 +77,15 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
             <TvSeasonsNavBarListItem key={season.id}>
                 <Link className='TVSeasonsNavBarList-item-link' key={season.id} to={`/show/${showId}/season/${season.season_number}`}>
                     <p className="season-name">{season.name}</p>
-                    {hasAired && nextToAir?.season_number === season.season_number && <p className="season-info">[In Progress]</p>}
-                    {!hasAired && <p className="season-info">[Scheduled]</p>}
+                    {hasAired && nextToAir?.season_number === season.season_number && <SeasonBadge state="airing" />}
+                    {!hasAired && <SeasonBadge state="upcoming" />}
                 </Link>
             </TvSeasonsNavBarListItem>
         );
 
     });
 
+    const airingSeason = seasons.find((season) => !!season.air_date && new Date(season.air_date).getTime() < new Date().getTime() && nextToAir?.season_number === season.season_number);
     const lastToAirSeason = seasons.find((season) => season.season_number === lastAired?.season_number);
     const nextToAirSeason = seasons.find((season) => season.season_number === nextToAir?.season_number);
 
@@ -137,6 +139,13 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                             )
                             : null
                         }
+                        {/* The series status (e.g. Returning Series) says nothing about the current season, so say it here */}
+                        {!!airingSeason && (
+                            <div className="TVSeasonsContentz-Airing">
+                                <span className="season-badge" data-state="airing">Now airing</span>
+                                <span className="TVSeasonsContentz-Airing-name">{airingSeason.name}</span>
+                            </div>
+                        )}
                     </div>
                     <p className="TVSeasonsContentz-OverView">{overview}</p>
                 </ContentContainer>

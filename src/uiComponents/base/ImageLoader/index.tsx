@@ -9,6 +9,8 @@ interface ImageLoaderProps {
     placeholderComp?: React.ReactNode;
     className?: string;
     aspectRatio?: string;
+    /** Called once the image has finished loading, or failed (so callers can wait for it) */
+    onSettled?: () => void;
     // Add other properties as needed
   }
 
@@ -41,11 +43,15 @@ const ImageLoader = (props: ImageLoaderProps) => {
         placeholderComp = null,
         fallbackComp = null,
         aspectRatio = '',
+        onSettled,
         ...rest
     } = props;
     const [imageLoaded, setImageLoaded] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const containerRef = useRef<HTMLDivElement>(null);
+    // Always call the latest callback without making it a dependency of the loading effect
+    const onSettledRef = useRef(onSettled);
+    useEffect(() => { onSettledRef.current = onSettled; });
     // Without IntersectionObserver (very old browsers) just load everything straight away
     const [isNearViewport, setIsNearViewport] = useState(typeof IntersectionObserver === 'undefined');
 
@@ -72,12 +78,14 @@ const ImageLoader = (props: ImageLoaderProps) => {
             if (cancelled) return;
             setImageLoaded(true);
             setIsLoading(false);
+            onSettledRef.current?.();
         };
         img.onerror = () => {
             // Fallback if image fails to load
             if (cancelled) return;
             setImageLoaded(false);
             setIsLoading(false);
+            onSettledRef.current?.();
         };
         img.src = src;
         return () => { cancelled = true; };

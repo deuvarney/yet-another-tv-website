@@ -1,26 +1,87 @@
-  .tv-series-filters {
-    text-align: center;
+.tv-series-filters {
+  display: flex;
+  justify-content: center;
+  padding: 2rem 1.2rem 0.4rem;
+}
 
-    button {
-      margin: 1.2rem;
-      width: 10rem;
-      padding: 2rem 6rem;
-      border-radius: 6px;
-      font-size: 2rem;
-    }
+// Segmented Popular | Trending control: a pill thumb slides under the selected option
+.show-type-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 999px;
+    background: #5aa9f5;
+    box-shadow: 0 4px 16px rgba(90, 169, 245, 0.4);
+    transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
   }
 
-  .popular-tv-shows {
-    text-align: center;
-    display: grid;
-    grid-template-columns: repeat( auto-fit, minmax(240px, 1fr) ); // 1fr 1fr 1fr 1fr 1fr;
+  &[data-selected='trending'] &-thumb {
+    transform: translateX(100%);
+  }
 
-    gap: 5rem;
-    padding-top: 4rem;
+  button {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-width: 13rem;
+    padding: 1rem 2.4rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #aeb4c4;
+    font-size: 1.6rem;
+    font-weight: 600;
+    transition: color 0.25s, transform 0.2s;
 
-    @media (max-width: 640px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1.6rem;
-      padding: 1.6rem 1.2rem 0;
+    svg {
+      width: 1.8rem;
+      height: 1.8rem;
+      transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+    }
+
+    &:hover {
+      color: #f4f5f8;
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &[aria-pressed='true'] {
+      color: #0d1726;
+
+      svg {
+        transform: scale(1.15) rotate(-8deg);
+      }
     }
   }
+}
+
+.popular-tv-shows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 2.4rem;
+  max-width: 1700px;
+  margin: 0 auto;
+  padding: 2.4rem 2.4rem 3.2rem;
+
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+    padding: 1.6rem 1.2rem 2.4rem;
+  }
+}

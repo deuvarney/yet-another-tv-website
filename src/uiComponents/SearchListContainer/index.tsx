@@ -1,5 +1,5 @@
 import useTheMovieDB from "@/hooks/useTheMovieDB";
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { SearchedBarItem } from "../SearchContainer";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { selectSearchedTVShowsListPageLoadedCount, selectSearchedTVShowsListPageResults } from "../SearchContainer/selectors";
@@ -40,10 +40,10 @@ function SearchListContainer(props: SearchListContainerProps) {
             </Helmet>
             {/* <ShowListFilters /> */}
             <h1 className="text-4xl text-center my-4">{!searchBarSearchTvResults.length ? 'No ' : ''}Search Results for: <em>&quot;{props.query}&quot;</em></h1>
-            <ul>
-                {searchBarSearchTvResults.map((tvShow) => {
+            <ul className="mx-auto max-w-[1100px] px-[12px] pb-[24px]">
+                {searchBarSearchTvResults.map((tvShow, idx) => {
                     return (
-                        <li key={tvShow.id} className="searched-tv-show-list-item mb-4 p-3 h-56">
+                        <li key={tvShow.id} className="searched-tv-show-list-item mb-3 p-3" style={{ '--i': idx % 12 } as CSSProperties}>
                             {/* TODO: Temp import */}
                             <SearchedBarItem tvShow={tvShow} onShowClicked={() => { }} maxGenreIds={4} />
                         </li>

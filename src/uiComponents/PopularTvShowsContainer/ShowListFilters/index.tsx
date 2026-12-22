@@ -20,10 +20,11 @@ import {
     selectSetGenresFilter
 } from '../selectors';
 import { Button } from "@/components/ui/button";
-import { Fragment, useRef, useState } from "react";
+import { useState } from "react";
 import { updateOriginalLanguagesFilter, updateOriginCountriesFilter, updateGenresFilter } from "../actionCreators";
 import { genreIdMapping } from "@/constants/tvGenreMappings";
-import { Filter } from "lucide-react";
+import { ChevronDown, Filter } from "lucide-react";
+import './styles.scss';
 
 // Create function to determine if the values in 2 sets are the same
 function areSetsEqual(set1: Set<string>, set2: Set<string>) {
@@ -39,97 +40,75 @@ function areSetsEqual(set1: Set<string>, set2: Set<string>) {
 }
 
 
-interface ListFilterContentProps {
+interface ShowListFilterOptionProps {
     title: string;
     listSet: Set<string>;
     activeItems?: Set<string>;
     onApply: (activeItems: Set<string>) => void;
 }
 
-function PopoverContentListFilter(props: ListFilterContentProps) {
-
-    const [updatedActiveItems, setUpdatedActiveItems] = useState(new Set<string>(props.activeItems));
-    const filtersListCont = useRef(null);
-    // Derived from the current selection, so no state/effect is needed to keep them in sync
-    const isApplyDisabled = areSetsEqual(updatedActiveItems, props.activeItems || new Set());
-    const clearDisabled = updatedActiveItems.size === 0;
-
-
-    function handleCheckboxChange(isChecked: boolean|string, item: string) {
-        const activeItems = new Set(updatedActiveItems);
-
-        if (isChecked && !activeItems.has(item)) {
-            activeItems.add(item);
-        } else if (!isChecked && activeItems.has(item)) {
-            activeItems.delete(item);
-        }
-
-        setUpdatedActiveItems(activeItems);
-    }
-
-    function onApply() {
-        props.onApply(updatedActiveItems);
-        // setApplyDisabled(true);
-    }
-
-    function resetLocalUpdatedActiveItems() {
-        if(!areSetsEqual(updatedActiveItems, props.activeItems || new Set())) {
-            console.log('###resetLocalUpdatedActiveItems', props.activeItems)
-            setUpdatedActiveItems(new Set(props.activeItems || []));
-        }
-
-    }
-
-    function onClear() {
-        console.log('###onClear called')
-        Array.from(props.listSet).forEach((item) => {
-            // Get an element by id:
-            const element = document.getElementById(`terms-${item}`);
-            if (element && element.getAttribute('data-state') === 'checked') {
-                element.click();
-            }
-        })
-        setUpdatedActiveItems(new Set());
-
-    }
-
-    return (
-        <PopoverContent className="flex flex-col bg-gray-800 w-xl max-h-[75dvh]" onInteractOutside={resetLocalUpdatedActiveItems}>
-            <h3 className="text-4xl text-neutral-100">{props.title}</h3>
-            <ul ref={filtersListCont} className="overflow-y-auto bg-gray-700 px-2 rounded-lg my-4">
-                {!!props.listSet?.size && Array.from(props.listSet).map((item, idx, arr) => (
-                    <Fragment key={item}>
-                        <li className="flex items-center gap-2 content-center py-3">
-                            <UpdatedCheckbox id={`terms-${item}`} defaultChecked={props.activeItems?.has(item)} onCheckedChange={(evt) => handleCheckboxChange(evt, item)} />
-                            <Label className="ml-0 mt-0 text-neutral-50 text-xl grow pl-3" htmlFor={`terms-${item}`}>{item}</Label>
-                        </li>
-                        {idx !== arr.length - 1 && <hr />}
-                    </Fragment>
-                ))}
-            </ul>
-            <div>
-                <Button className="text-2xl mx-4 px-10 py-6" disabled={isApplyDisabled} onClick={() => onApply()}>Apply</Button>
-                <Button className="text-2xl mx-4 px-10 py-6" disabled={clearDisabled} onClick={() => onClear()}>Clear</Button>
-            </div>
-        </PopoverContent>
-    );
-}
-
-interface ShowListFilterOptionProps {
-    title: string;
-    activeCount: number;
-    children: React.ReactNode;
-}
-
+/**
+ * One filter chip and its popover. The checkboxes edit a local draft; nothing changes in the list until Apply.
+ * The draft is reset to the applied selection whenever the popover opens or closes (Escape, outside click or Apply),
+ * so an abandoned edit never lingers.
+ */
 function ShowListFilterOption(props: ShowListFilterOptionProps) {
+    const { title, listSet, activeItems, onApply } = props;
+    const [isOpen, setIsOpen] = useState(false);
+    const [draft, setDraft] = useState(() => new Set<string>(activeItems));
+    const activeCount = activeItems?.size ?? 0;
+    // Derived from the current selection, so no state/effect is needed to keep them in sync
+    const isApplyDisabled = areSetsEqual(draft, activeItems || new Set());
+    const isClearDisabled = draft.size === 0;
+
+    function onOpenChange(open: boolean) {
+        setIsOpen(open);
+        setDraft(new Set(activeItems));
+    }
+
+    function onCheckedChange(isChecked: boolean | string, item: string) {
+        const next = new Set(draft);
+        if (isChecked) {
+            next.add(item);
+        } else {
+            next.delete(item);
+        }
+        setDraft(next);
+    }
+
+    function onApplyClick() {
+        onApply(draft);
+        setIsOpen(false);
+    }
+
     return (
-        <Popover>
+        <Popover open={isOpen} onOpenChange={onOpenChange}>
             <PopoverTrigger asChild>
-                <Button className="relative text-2xl px-6 py-6 mx-6">{props.title}
-                    {!!props.activeCount && <sup className="absolute top-2 right-0.5 text-cyan-700">{props.activeCount}</sup>}
-                </Button>
+                <button type="button" className="filter-chip" data-active={activeCount > 0 ? 'true' : undefined}>
+                    {title}
+                    {!!activeCount && <span className="filter-chip-count" aria-label={`${activeCount} selected`}>{activeCount}</span>}
+                    <ChevronDown className="filter-chip-chevron" aria-hidden="true" />
+                </button>
             </PopoverTrigger>
-            {props.children}
+            <PopoverContent className="filter-popover" align="start" sideOffset={10} collisionPadding={12}>
+                <div className="filter-popover-head">
+                    <h3>{title}</h3>
+                    <span aria-live="polite">{draft.size ? `${draft.size} selected` : 'None selected'}</span>
+                </div>
+                <ul className="filter-options">
+                    {Array.from(listSet).map((item) => (
+                        <li key={item} className="filter-option" data-checked={draft.has(item) ? 'true' : undefined}>
+                            <UpdatedCheckbox id={`terms-${item}`} checked={draft.has(item)} onCheckedChange={(checked) => onCheckedChange(checked, item)} />
+                            <Label className="filter-option-label" htmlFor={`terms-${item}`}>{item}</Label>
+                        </li>
+                    ))}
+                    {!listSet.size && <li className="filter-options-empty">Nothing to filter by yet.</li>}
+                </ul>
+                <div className="filter-popover-actions">
+                    <Button variant="ghost" disabled={isClearDisabled} onClick={() => setDraft(new Set())}>Clear</Button>
+                    <Button disabled={isApplyDisabled} onClick={onApplyClick}>Apply</Button>
+                </div>
+            </PopoverContent>
         </Popover>
     );
 }
@@ -171,21 +150,12 @@ function ShowListFilters(/*props*/) {
     }
 
     return (
-        <div>
-            <Filter className="inline mx-4"/>
+        <div className="show-filters" role="group" aria-label="Filter shows">
+            <span className="show-filters-label"><Filter aria-hidden="true" />Filters</span>
 
-            <ShowListFilterOption title="Origin Country" activeCount={setOriginCountries.size}>
-                <PopoverContentListFilter title="Origin Country Filter" listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
-            </ShowListFilterOption>
-
-            <ShowListFilterOption title="Origin Language" activeCount={setOriginalLanguages.size}>
-                <PopoverContentListFilter title="Origin Language Filter" listSet={availableOriginLanguages} activeItems={setOriginalLanguages} onApply={onOriginalLanguagesApply} />
-            </ShowListFilterOption>
-
-            <ShowListFilterOption title="Genres" activeCount={mappedSetGenreIds.size}>
-                <PopoverContentListFilter title="Genre Filter" listSet={mappedAvailableGenreIds} activeItems={mappedSetGenreIds} onApply={onGenresApply} />
-            </ShowListFilterOption>
-
+            <ShowListFilterOption title="Origin Country" listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
+            <ShowListFilterOption title="Origin Language" listSet={availableOriginLanguages} activeItems={setOriginalLanguages} onApply={onOriginalLanguagesApply} />
+            <ShowListFilterOption title="Genres" listSet={mappedAvailableGenreIds} activeItems={mappedSetGenreIds} onApply={onGenresApply} />
         </div>
     );
 }

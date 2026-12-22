@@ -16,5 +16,12 @@
         width: 100px;
         height: 150px;
         border-radius: 12%;
+        object-fit: cover;
+        transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
+    }
+
+    &-item:hover &-image {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
     }
 }

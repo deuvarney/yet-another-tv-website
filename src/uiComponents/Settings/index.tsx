@@ -1,20 +1,19 @@
-import { Bug, KeySquare, LoaderCircle, MessageCircleQuestion, Settings2, Youtube } from 'lucide-react';
+import { CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, KeySquare, LoaderCircle, Settings2, ShieldCheck, Youtube } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import './styles.scss';
 import { getCustomTMDB } from '@/services/theMovieDbApi';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 
 import { Label } from '@/components/ui/label';
-import { UpdatedCheckbox } from '@/components/ui/checkbox';
+import { Switch } from '@/components/ui/switch';
 import { registerToggleSettingsDialogHandler, unRegisterToggleSettingsDialogHandler } from '@/utils/actionsHander';
 import { Link } from 'react-router-dom';
 import { updateAPIKey, updateIsHomeFiltersEnabled, updateIsYoutubeEnabled } from '../AppContainer/actionCreators';
 import { selectAPIKey, selectIsHomeFiltersEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
-import { Tooltip, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
-import { TooltipTrigger } from '@radix-ui/react-tooltip';
 
 export default function Settings() {    
     const dispatch = useAppDispatch();
@@ -30,6 +29,8 @@ export default function Settings() {
     const [error, setError] = useState<Error|null>(null);
     const [isSuccess, setIsSuccess] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
+    const [isKeyVisible, setIsKeyVisible] = useState(false);
+    const closeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
     const apiKeyInputId = useId();
     const isLocallySaved = !!existingAPIKey;
 
@@ -44,7 +45,7 @@ export default function Settings() {
 
     useEffect(() => {
         registerToggleSettingsDialogHandler(() => toggleSettingsDialog());
-        return (() => { unRegisterToggleSettingsDialogHandler(); })
+        return (() => { unRegisterToggleSettingsDialogHandler(); clearTimeout(closeTimerRef.current); })
     }, [])
 
     function onAPIKeyInputDoubleClick(evt: React.MouseEvent<HTMLInputElement>) {
@@ -68,9 +69,9 @@ export default function Settings() {
 
         let apiKeyValue;
 
-        if ((evt.target as HTMLFormElement)?.elements) {
-            const [input] = (evt.target as HTMLFormElement).elements;
-            apiKeyValue = (input as HTMLInputElement).value;
+        const input = (evt.currentTarget as HTMLFormElement)?.elements?.namedItem('tmdbApiKey');
+        if (input) {
+            apiKeyValue = (input as HTMLInputElement).value.trim();
         }
 
         if (apiKeyValue) {
@@ -88,7 +89,8 @@ export default function Settings() {
                 dispatch(updateAPIKey([apiKeyValue]));
                 setIsSuccess(true);
                 // Give the user a moment to see the confirmation, then get out of the way
-                setTimeout(() => setIsOpen(false), 1200);
+                clearTimeout(closeTimerRef.current);
+                closeTimerRef.current = setTimeout(() => setIsOpen(false), 1200);
             })
             .catch((err) => {
                 setError(err);
@@ -107,8 +109,10 @@ export default function Settings() {
     function onOpenChange(open: boolean) {
         setIsOpen(open);
         if (!open) {
+            clearTimeout(closeTimerRef.current);
             setIsSuccess(false);
             setError(null);
+            setIsKeyVisible(false);
         }
     }
 
@@ -129,98 +133,88 @@ export default function Settings() {
     }, [dispatch]);
 
     return (
-        <TooltipProvider delayDuration={250}>
-
-            <Dialog open={isOpen} onOpenChange={onOpenChange}>
-                <DialogTrigger asChild>
-                    {/* px sizes: the app's 10px root font-size shrinks rem-based Tailwind sizes (h-12 renders 30px) */}
-                    <Button variant='outline' title={existingAPIKey ? 'Open Settings' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
-                        className='relative inline-flex float-right m-2 mb-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
-                        <Settings2 />
-                        {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute top-[-4px] right-[-4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
-                    </Button>
-                </DialogTrigger>
-                <DialogContent className='w-5/6 min-h-96 max-w-none md:max-w-fit shadow-inner text-xl' onInteractOutside={onInteractOutside}>
-                    <DialogHeader>
-                        <DialogTitle className='text-3xl text-foreground font-bold'>Settings
-
-                        </DialogTitle>
-                        <DialogDescription className='sr-only'>
-                            Manage your TMDB API key and optional features
+        <Dialog open={isOpen} onOpenChange={onOpenChange}>
+            <DialogTrigger asChild>
+                {/* px sizes: the app's 10px root font-size shrinks rem-based Tailwind sizes (h-12 renders 30px) */}
+                <Button variant='outline' title={existingAPIKey ? 'Open Settings' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
+                    className='group relative inline-flex m-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
+                    <Settings2 className="transition-transform duration-500 ease-out group-hover:rotate-90" />
+                    {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute top-[-4px] right-[-4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
+                </Button>
+            </DialogTrigger>
+            <DialogContent className='settings-dialog' onInteractOutside={onInteractOutside}>
+                <DialogHeader className='settings-header'>
+                    <span className='settings-header-icon' aria-hidden='true'><Settings2 /></span>
+                    <div>
+                        <DialogTitle className='settings-title'>Settings</DialogTitle>
+                        <DialogDescription className='settings-subtitle'>
+                            Your key and preferences are saved in this browser only.
                         </DialogDescription>
-                    </DialogHeader>
-                    <section className='bg-muted p-4 shadow-md text-foreground'>
-                        <div className='flex'>
-                            <KeySquare />
-                            <h2 className='ml-2 inline text-2xl pb-4'>TMDB API Key</h2>
+                    </div>
+                </DialogHeader>
+
+                <div className='settings-body'>
+                    <section className='settings-card' aria-label='API key'>
+                        <div className='settings-card-head'>
+                            <span className='settings-card-icon'><KeySquare aria-hidden='true' /></span>
+                            <h2>TMDB API Key</h2>
+                            <span className='settings-pill' data-state={isLocallySaved ? 'ok' : 'missing'}>
+                                {isLocallySaved ? 'Key saved' : 'Key needed'}
+                            </span>
                         </div>
-                        <div className='mb-4'>
-                            <p>In order to use this application, you must have a valid TMDB API Key.</p>
-                            <p>You can find instructions on how to get one <a className='underline text-primary' target="_blank" rel="noopener noreferrer" href="https://developer.themoviedb.org/v4/docs/getting-started">here</a>.</p>
-                            <p className='text-lg text-muted-foreground'>Note: Your key is not sent to the server and will persist in your browser. For detailed information, please read the usage policy <Link className='underline text-primary' to="/tos" onClick={toggleSettingsDialog}>here</Link></p>
-                        </div>
-                        <form className="flex w-full max-w-lg items-center gap-2" onSubmit={onSubmitClick}>
+                        <p className='settings-text'>
+                            A TMDB API key is required to load shows.{' '}
+                            <a className='settings-link' target="_blank" rel="noopener noreferrer" href="https://developer.themoviedb.org/v4/docs/getting-started">
+                                How to get one<ExternalLink aria-hidden='true' />
+                            </a>
+                        </p>
+                        <form className="settings-key-form" onSubmit={onSubmitClick}>
                             <Label htmlFor={apiKeyInputId} className='sr-only'>TMDB API Key</Label>
-                            <Input id={apiKeyInputId} name="tmdbApiKey" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? `${apiKeyInputId}-status` : undefined} onDoubleClick={onAPIKeyInputDoubleClick} disabled={!!isLocallySaved} type="password" placeholder={isLocallySaved ? '(Unchanged)' : "TMDB API Key"} />
-                            <Button type="submit" disabled={isLoading || !!isLocallySaved}>Submit
-                                {isLoading && <LoaderCircle className='animate-spin' />}
-                            </Button>
-                            <Button type="button" variant="destructive" disabled={!isLocallySaved} onClick={onClearClick}>Remove</Button>
+                            <div className='settings-key-field'>
+                                <Input id={apiKeyInputId} name="tmdbApiKey" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? `${apiKeyInputId}-status` : undefined} onDoubleClick={onAPIKeyInputDoubleClick} disabled={!!isLocallySaved} type={isKeyVisible && !isLocallySaved ? 'text' : 'password'} placeholder={isLocallySaved ? '(Unchanged)' : "Paste your TMDB API key"} />
+                                {!isLocallySaved && (
+                                    <button type="button" className='settings-key-toggle' onClick={() => setIsKeyVisible((v) => !v)} aria-pressed={isKeyVisible} aria-label={isKeyVisible ? 'Hide key' : 'Show key'}>
+                                        {isKeyVisible ? <EyeOff aria-hidden='true' /> : <Eye aria-hidden='true' />}
+                                    </button>
+                                )}
+                            </div>
+                            <div className='settings-key-actions'>
+                                <Button type="submit" disabled={isLoading || !!isLocallySaved}>Submit
+                                    {isLoading && <LoaderCircle className='animate-spin' />}
+                                </Button>
+                                <Button type="button" variant="destructive" disabled={!isLocallySaved} onClick={onClearClick}>Remove</Button>
+                            </div>
                         </form>
-                        <div id={`${apiKeyInputId}-status`} role="status" aria-live="polite" className='mt-2'>
-                            {error && <p className='text-red-600'>{getErrorMessage(error)}</p>}
-                            {isSuccess && <p className='text-green-600'>Success! Your key has been saved.</p>}
+                        <div id={`${apiKeyInputId}-status`} role="status" aria-live="polite">
+                            {error && <p className='settings-message' data-kind='error'><CircleAlert aria-hidden='true' />{getErrorMessage(error)}</p>}
+                            {isSuccess && <p className='settings-message' data-kind='success'><CircleCheck aria-hidden='true' />Success! Your key has been saved.</p>}
                         </div>
-                    </section>
-                    <section className='bg-muted p-4 shadow-md text-foreground'>
-                        <div className='flex'>
-
-                            <Youtube />
-                            <h2 className='ml-2 inline text-2xl pb-4'>Youtube Integration</h2>
-                        </div>
-                        <div className='flex items-center'>
-                            <Label className="mr-2 text-xl" htmlFor={useVideoId}>Enable Videos</Label>
-                            <UpdatedCheckbox id={useVideoId} defaultChecked={isYoutubeVideosEnabled} onCheckedChange={onYoutubeEnabledChanged} />
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    {/* TODO: Figure out touchscreen solution */}
-                                    <MessageCircleQuestion tabIndex={0} className='text-muted-foreground ml-4' />
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p className='text-xl'>Enabling this feature will allow you to view the trailer for a movie or tv show in the video player</p>
-                                    <p className='text-lg text-muted-foreground'>Note: Enabling this may introduce cookies to your browser from Youtube (and its affiliates)</p>
-                                </TooltipContent>
-                            </Tooltip>
-
-                        </div>
+                        <p className='settings-note'>
+                            <ShieldCheck aria-hidden='true' />
+                            <span>Your key is never sent to our server. <Link className='settings-link' to="/tos" onClick={toggleSettingsDialog}>Read the usage policy</Link></span>
+                        </p>
                     </section>
 
-                    <section className='bg-background p-4 shadow-md text-foreground'>
-                        <div className='flex'>
-
-                            <Bug />
-                            <h2 className='ml-2 inline text-2xl pb-4'>Development/Experiments</h2>
+                    <section className='settings-card' aria-label='Features'>
+                        <div className='settings-row'>
+                            <span className='settings-card-icon'><Youtube aria-hidden='true' /></span>
+                            <div className='settings-row-text'>
+                                <Label className='settings-row-title' htmlFor={useVideoId}>Trailers &amp; videos</Label>
+                                <p id={`${useVideoId}-desc`}>Show trailers and clips on season and episode pages, played in YouTube's player. Nothing loads from YouTube until you open a video, but playing one may set YouTube (Google) cookies.</p>
+                            </div>
+                            <Switch id={useVideoId} aria-describedby={`${useVideoId}-desc`} checked={isYoutubeVideosEnabled} onCheckedChange={onYoutubeEnabledChanged} />
                         </div>
-                        <div className='flex items-center'>
-                            <Label className="mr-2 text-xl" htmlFor={useHomeFilterId}>Enable Home Filters</Label>
-                            <UpdatedCheckbox id={useHomeFilterId} defaultChecked={isHomeFiltersEnabled} onCheckedChange={onHomeFiltersEnabledChanged} />
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    {/* TODO: Figure out touchscreen solution */}
-                                    <MessageCircleQuestion tabIndex={0} className='text-muted-foreground ml-4'/>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p className='text-xl'>Enabling this feature will allow you to filter items on the homepage</p>
-                                    <p className='text-lg text-muted-foreground'>Note: Implementation is not complete and visual anomaliies may occur</p>
-                                </TooltipContent>
-                            </Tooltip>
+                        <div className='settings-row'>
+                            <span className='settings-card-icon' data-tone='experimental'><FlaskConical aria-hidden='true' /></span>
+                            <div className='settings-row-text'>
+                                <Label className='settings-row-title' htmlFor={useHomeFilterId}>Home filters <span className='settings-pill' data-state='beta'>Experimental</span></Label>
+                                <p id={`${useHomeFilterId}-desc`}>Filter the home page by origin country, language and genre. Still in development, so some visual quirks may appear.</p>
+                            </div>
+                            <Switch id={useHomeFilterId} aria-describedby={`${useHomeFilterId}-desc`} checked={isHomeFiltersEnabled} onCheckedChange={onHomeFiltersEnabledChanged} />
                         </div>
                     </section>
-                    {/* <DialogFooter>
-                                <Button type="submit">Confirm</Button>
-                            </DialogFooter> */}
-                </DialogContent>
-            </Dialog>
-        </TooltipProvider>
+                </div>
+            </DialogContent>
+        </Dialog>
     );
 }

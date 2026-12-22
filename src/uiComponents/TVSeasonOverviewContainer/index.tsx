@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { EpisodeAirDate } from '../base/AirStatus';
 
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -64,7 +65,7 @@ function getTVSeasonsNavBarEpisodeItems(props: TVSeasonsNavBarEpisodeItemsProps)
                 onClick={() => epiClickFn(episode.episode_number as number)}
             >{episode.name}
                 {episode.air_date && new Date(episode.air_date).getTime() > currentDate ?
-                    <p className="air-date">{`[Airing: ${episode.air_date}]`}</p> : null}
+                    <EpisodeAirDate date={episode.air_date} /> : null}
             </Link>
         </TvSeasonsNavBarListItem>
     ));
@@ -77,11 +78,11 @@ function getStatusText(season: Season, currentDate: number, lastEpisode?: Episod
     let statusText = '';
     // If there is not a season air_date, then the status text should be 'Announced'
     // If there there is a season air_date that is before the current data, the status text should be 'Scheduled'
-    // If the air_date of the last episode is after the current date, the status text should be 'In Progress'
+    // If the air_date of the last episode is after the current date, the status text should be 'Airing now'
     if (!season?.air_date) {
         statusText = 'Announced';
     } else if (lastEpisode?.air_date) {
-        statusText = new Date(lastEpisode.air_date).getTime() > currentDate ? 'In Progress' : 'Aired';
+        statusText = new Date(lastEpisode.air_date).getTime() > currentDate ? 'Airing now' : 'Aired';
     } else if (new Date(season.air_date).getTime() < currentDate) {
         statusText = 'Scheduled';
     }
@@ -208,15 +209,21 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
             movieDbApi?.seasonImages({ id: showId, season_number: seasonNumber }).then((resp: TvSeasonImagesResponse) => {
                 if (resp.posters) { setSeasonImages(resp.posters); }
             });
-
-            if (isVideoFeatureEnabled) {
-                movieDbApi?.seasonVideos({ id: showId, season_number: seasonNumber }).then((resp: VideosResponse) => {
-                    if (resp.results) { setSeasonVideos(resp.results); };
-                });
-            }
         },
-        [movieDbApi, showId, seasonNumber, isVideoFeatureEnabled], // Run Only Once?
+        [movieDbApi, showId, seasonNumber], // Run Only Once?
     );
+
+    // Videos are opt-in (Settings > Youtube Integration) and fetched separately so toggling the setting doesn't reload the season
+    useEffect(() => {
+        if (!isVideoFeatureEnabled || !movieDbApi) { return; }
+        let cancelled = false;
+        movieDbApi.seasonVideos({ id: showId, season_number: seasonNumber }).then((resp: VideosResponse) => {
+            if (!cancelled) { setSeasonVideos(resp.results || []); }
+        }).catch(() => {
+            if (!cancelled) { setSeasonVideos([]); }
+        });
+        return () => { cancelled = true; };
+    }, [movieDbApi, showId, seasonNumber, isVideoFeatureEnabled]);
 
     const episodesList = getTVSeasonsNavBarEpisodeItems({
         activeItemId: 'overview',
