@@ -30,7 +30,7 @@
     "clsx": "^2.1.1",
     "embla-carousel-react": "^8.5.1",
     "lodash": "^4.18.1",
-    "lucide-react": "^0.469.0",
+    "lucide-react": "^1.94.0",
     "react": "^19",
     "react-dom": "^19",
     "react-helmet-async": "^3",
