@@ -90,7 +90,7 @@ interface InputAreaProps {
     searchQuery: string;
     enabled: boolean;
     searchedTvShows: unknown[]; // TODO: Check this type
-    inputInfo: { selectionStart: number | null, selectionEnd: number | null };
+    inputInfoRef: React.RefObject<{ selectionStart: number | null, selectionEnd: number | null }>;
     onSearchInputChange: (evt: React.ChangeEvent<HTMLInputElement>) => void;
     onSearchInputKeydown: (evt: React.KeyboardEvent<HTMLInputElement>) => void;
     onSearchInputSelect: (evt: React.ChangeEvent<HTMLInputElement>) => void;
@@ -110,7 +110,6 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
 
     const backButtonDisabled = !props.onBackBtnClick;
     const searchInputRef = useRef<HTMLInputElement | null>(null);
-    const initialInputInfo = useRef(props.inputInfo); // only used to restore the caret on first render
 
     useImperativeHandle(ref, () => ({
         clearInputValue: () => {
@@ -131,11 +130,12 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
 
     useEffect(() => {
         // Set the selection area when first rendered
-        if (initialInputInfo.current) {
-            const { selectionStart = 0, selectionEnd = 0 } = initialInputInfo.current;
+        const inputInfo = props.inputInfoRef.current;
+        if (inputInfo) {
+            const { selectionStart = 0, selectionEnd = 0 } = inputInfo;
             searchInputRef.current?.setSelectionRange(selectionStart || 0, selectionEnd || 0);
         }
-    }, [])
+    }, [props.inputInfoRef]) // a stable ref object, so this still only runs on mount
 
     return (
         <div className={`first-line:icon-search search-input-wrapper ${props.className}`}>
@@ -169,12 +169,15 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const [backBtnAnimationStatus, setBackBtnAnimationStatus] = useState('initial');
     const [isDialogOpen, setDialogOpen] = useState(!!searchedTvShows.length);
 
-    // Open the dropdown when results arrive. (Reading isDialogOpen here would re-open it right after the user closes it.)
-    useEffect(() => {
+    // Open the dropdown whenever new results arrive. Done while rendering (not in an effect) and without
+    // reading isDialogOpen, so closing it manually doesn't immediately re-open it.
+    const [lastSearchedTvShows, setLastSearchedTvShows] = useState(searchedTvShows);
+    if (lastSearchedTvShows !== searchedTvShows) {
+        setLastSearchedTvShows(searchedTvShows);
         if (searchedTvShows.length) {
             setDialogOpen(true);
         }
-    }, [searchedTvShows]);
+    }
 
     const onSearchInputSelect = useCallback((evt: React.SyntheticEvent) => {
         searchInputInfoRef.current.selectionStart = (evt.target as HTMLInputElement).selectionStart;
@@ -276,7 +279,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                             !isDialogOpen &&
                             <InputArea key={"Constant_SEARCH_INPUT_KEY"} className={backBtnAnimationStatus}
                                 searchQuery={searchQuery}
-                                inputInfo={searchInputInfoRef.current}
+                                inputInfoRef={searchInputInfoRef}
                                 onSearchWrapperFocus={onSearchWrapperFocus}
                                 enabled={enabled}
                                 searchedTvShows={searchedTvShows}
@@ -297,7 +300,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                             {!!isDialogOpen &&
                                 <InputArea key={"Constant_SEARCH_INPUT_KEY"} onBackBtnClick={onBackButtonClick}
                                     searchQuery={searchQuery}
-                                    inputInfo={searchInputInfoRef.current}
+                                    inputInfoRef={searchInputInfoRef}
                                     onSearchWrapperFocus={onSearchWrapperFocus}
                                     enabled={enabled}
                                     searchedTvShows={searchedTvShows}
