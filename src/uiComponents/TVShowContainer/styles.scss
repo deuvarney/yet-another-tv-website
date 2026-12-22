@@ -19,7 +19,7 @@ $text-background-color: rgb(0 0 0 / 6%);
     @include Animations.bounce;
   }
 
-  &-Name, &-OverView, &-TagLine, &-Status {
+  &-Name, &-OverView, &-TagLine, &-Status, &-Airing {
     margin-right: $title-left-margin;
     background: rgb(0 0 0 / 6%);
     padding: 4px 20px;
@@ -47,6 +47,25 @@ $text-background-color: rgb(0 0 0 / 6%);
     margin-bottom: 2.4em;
     display: inline-block;
     font-size: 1.4em;
+  }
+
+  &-Airing {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 1.3rem;
+    padding: 0.4rem 1.2rem 0.4rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.12);
+
+    .season-badge {
+      margin-top: 0;
+    }
+
+    &-name {
+      color: #d8f7e3;
+      font-weight: 600;
+    }
   }
 
   &-Status {

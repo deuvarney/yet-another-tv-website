@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { EpisodeAirDate } from '../base/AirStatus';
 import { Helmet } from 'react-helmet-async';
 
 import { Link } from 'react-router-dom';
@@ -61,7 +62,7 @@ function getTVSeasonsNavBarEpisodeItems(props: TVSeasonsNavBarEpisodeItemsProps)
                 onClick={() => epiClickFn(episode.episode_number as number)}
             >{episode.name}
                 {episode.air_date && new Date(episode.air_date).getTime() > currentDate ?
-                    <p className="air-date">{`[Airing: ${episode.air_date}]`}</p> : null}
+                    <EpisodeAirDate date={episode.air_date} /> : null}
             </Link>
         </TvSeasonsNavBarListItem>
     ));
@@ -177,11 +178,14 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
         //     setSeasonImages(resp.stills);
         // });
         // TODO: Move this logic to the action Creators
-        if (isVideoFeatureEnabled) {
-            movieDbApi?.episodeVideos({ id: showId, season_number: seasonNumber, episode_number: currEpisodeNum }).then((videos: EpisodeVideosResponse) => {
-                setEpisodeVideos(videos.results as Video[]);
-            });
-        }
+        if (!isVideoFeatureEnabled || !movieDbApi) { return; }
+        let cancelled = false; // ignore a slow response for an episode we've already left
+        movieDbApi.episodeVideos({ id: showId, season_number: seasonNumber, episode_number: currEpisodeNum }).then((videos: EpisodeVideosResponse) => {
+            if (!cancelled) { setEpisodeVideos((videos.results || []) as Video[]); }
+        }).catch(() => {
+            if (!cancelled) { setEpisodeVideos([]); }
+        });
+        return () => { cancelled = true; };
     },
         [movieDbApi, showId, seasonNumber, episodeNumberPropValue, isVideoFeatureEnabled],
     );
