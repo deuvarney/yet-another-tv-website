@@ -31,18 +31,10 @@ export default function Settings() {
     const [isSuccess, setIsSuccess] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const apiKeyInputId = useId();
-    const [isLocallySaved, setIsLocallySaved] = useState(!!existingAPIKey);
+    const isLocallySaved = !!existingAPIKey;
 
 
     const settingsButtonRef = useRef<HTMLButtonElement>(null);
-
-    useEffect(() => {
-        if (existingAPIKey && !isLocallySaved) {
-            setIsLocallySaved(true);
-        } else if (!existingAPIKey && isLocallySaved) {
-            setIsLocallySaved(false);
-        }
-    }, [existingAPIKey])
 
     function toggleSettingsDialog() {
         if (settingsButtonRef.current) {

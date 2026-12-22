@@ -66,7 +66,7 @@ function PopularTvShowsContainer(/*props*/) {
         if (theMovieDB) {
             dispatch(getShowTypeShows(theMovieDB));
         }
-    }, [theMovieDB]); // Only Run once
+    }, [dispatch, theMovieDB]); // Re-runs only when the API client changes (dispatch is stable)
 
     useDynamicScrollExec(!!popularTvShows.length, () => {
         if (theMovieDB) {

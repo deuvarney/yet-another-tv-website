@@ -13,26 +13,19 @@ export default function BackgroundPageImages(props: BackgroundPageImagesProps) {
   const [backgroundImage, setBackgroundImage] = useState(PlaceholderSVG);
 
     useEffect(() => {
-        if(backgroundImage !== PlaceholderSVG){
-            setBackgroundImage(PlaceholderSVG);
-        }
+        let cancelled = false;
+        setBackgroundImage(PlaceholderSVG);
         const img = new Image();
         const backgroundImageEndpoint = `https://image.tmdb.org/t/p/original${props.backdropPath}`
-        img.src = backgroundImageEndpoint;
         img.onload = () => {
-        const callbackFn = () => setBackgroundImage(backgroundImageEndpoint);
-        if(window.requestIdleCallback){
-            window.requestIdleCallback(function() {
-                callbackFn()
-              }, { timeout: 5000 });
-        } else { 
-            callbackFn();
-        }
-        
-            
-          setBackgroundImage(backgroundImageEndpoint);
+            // A newer backdrop may have been requested while this one was downloading
+            if (!cancelled) {
+                setBackgroundImage(backgroundImageEndpoint);
+            }
         };
-      }, [props.backdropPath]);
+        img.src = backgroundImageEndpoint;
+        return () => { cancelled = true; };
+    }, [props.backdropPath]);
 
     return(
         <div className="BackgroundPageImages"

@@ -22,11 +22,11 @@ function SearchListContainer(props: SearchListContainerProps) {
     const searchQuery = props.query.trim();
 
     useEffect(() => {
-        console.log("SearchListContainer useEffect called", loadedSearchResultsPagesCount, searchQuery, movieDbApi);
+        // Deep link / reload: nothing has been loaded yet, so fetch the first page once the client is ready
         if (!loadedSearchResultsPagesCount && searchQuery && movieDbApi) {
             dispatch(queryMoreSearchListResults({ tmdbInstance: movieDbApi, searchQuery }));
         }
-    }, [movieDbApi]);
+    }, [dispatch, loadedSearchResultsPagesCount, movieDbApi, searchQuery]);
 
     useScrollPositionExec(.75, () => {
         if (!movieDbApi) { return; }

@@ -20,7 +20,7 @@ import {
     selectSetGenresFilter
 } from '../selectors';
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { updateOriginalLanguagesFilter, updateOriginCountriesFilter, updateGenresFilter } from "../actionCreators";
 import { genreIdMapping } from "@/constants/tvGenreMappings";
 import { Filter } from "lucide-react";
@@ -50,30 +50,9 @@ function PopoverContentListFilter(props: ListFilterContentProps) {
 
     const [updatedActiveItems, setUpdatedActiveItems] = useState(new Set<string>(props.activeItems));
     const filtersListCont = useRef(null);
-    const [clearDisabled, setClearDisabled] = useState(props.activeItems?.size === 0);
-    const [isApplyDisabled, setApplyDisabled] = useState(true);
-
-
-     useEffect(() => {
-        if (areSetsEqual(updatedActiveItems, props.activeItems || new Set())) {
-            if(!isApplyDisabled) {
-                setApplyDisabled(true);
-            }
-        } else {
-            if(isApplyDisabled) {
-                setApplyDisabled(false);
-            }
-        }
-    }, [updatedActiveItems, props.activeItems]);
-
-    useEffect(() => {
-        // console.log('processing clear shiz')
-        if (updatedActiveItems.size && clearDisabled) {
-            setClearDisabled(false);
-        } else if (!updatedActiveItems.size && !clearDisabled) {
-            setClearDisabled(true);
-        }
-    }, [updatedActiveItems]);
+    // Derived from the current selection, so no state/effect is needed to keep them in sync
+    const isApplyDisabled = areSetsEqual(updatedActiveItems, props.activeItems || new Set());
+    const clearDisabled = updatedActiveItems.size === 0;
 
 
     function handleCheckboxChange(isChecked: boolean|string, item: string) {
@@ -89,7 +68,6 @@ function PopoverContentListFilter(props: ListFilterContentProps) {
     }
 
     function onApply() {
-        console.log('##On apply clicked', updatedActiveItems)
         props.onApply(updatedActiveItems);
         // setApplyDisabled(true);
     }
