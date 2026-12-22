@@ -10,22 +10,24 @@ interface BackgroundPageImagesProps {
 
 export default function BackgroundPageImages(props: BackgroundPageImagesProps) {
 
-  const [backgroundImage, setBackgroundImage] = useState(PlaceholderSVG);
+    const backgroundImageEndpoint = `https://image.tmdb.org/t/p/original${props.backdropPath}`;
+    // The backdrop that has finished downloading; the placeholder shows until it matches the requested one
+    const [loadedImage, setLoadedImage] = useState('');
 
     useEffect(() => {
         let cancelled = false;
-        setBackgroundImage(PlaceholderSVG);
         const img = new Image();
-        const backgroundImageEndpoint = `https://image.tmdb.org/t/p/original${props.backdropPath}`
         img.onload = () => {
             // A newer backdrop may have been requested while this one was downloading
             if (!cancelled) {
-                setBackgroundImage(backgroundImageEndpoint);
+                setLoadedImage(backgroundImageEndpoint);
             }
         };
         img.src = backgroundImageEndpoint;
         return () => { cancelled = true; };
-    }, [props.backdropPath]);
+    }, [backgroundImageEndpoint]);
+
+    const backgroundImage = loadedImage === backgroundImageEndpoint ? backgroundImageEndpoint : PlaceholderSVG;
 
     return(
         <div className="BackgroundPageImages"

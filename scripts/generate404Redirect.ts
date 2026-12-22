@@ -25,7 +25,7 @@ const generate404Page = (webBasePath: string) => {
 </html>`;
 
     fs.writeFileSync(
-        path.resolve(__dirname, '../dist/404.html'),
+        path.resolve(import.meta.dirname, '../dist/404.html'),
         html404
     );
 
@@ -34,9 +34,9 @@ const generate404Page = (webBasePath: string) => {
 
 const updateRedirectInIndexHtml = (webBasePath: string) => {
     // A script that replaces the text [[BasePathPlaceHolder]] with the actual base path in ../dist/index.html
-    const indexHtml = fs.readFileSync(path.resolve(__dirname, '../dist/index.html'), 'utf-8');
+    const indexHtml = fs.readFileSync(path.resolve(import.meta.dirname, '../dist/index.html'), 'utf-8');
     const modifiedIndexHtml = indexHtml.replaceAll("{{BasePathPlaceHolder}}", webBasePath || '');
-    fs.writeFileSync(path.resolve(__dirname, '../dist/index.html'), modifiedIndexHtml);
+    fs.writeFileSync(path.resolve(import.meta.dirname, '../dist/index.html'), modifiedIndexHtml);
 
     console.log('✅ index.html has been modified to handle 404 redirect logic');
 }

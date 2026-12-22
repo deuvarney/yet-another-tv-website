@@ -127,9 +127,11 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
 
     // Effects below must not re-fetch when the episode changes, but do need the latest episode numbers when they run
     const episodeNumberRef = useRef(episodeNumberPropValue);
-    episodeNumberRef.current = episodeNumberPropValue;
     const selectedEpisodeNumberRef = useRef(selectedEpisode?.episode_number);
-    selectedEpisodeNumberRef.current = selectedEpisode?.episode_number;
+    useEffect(() => {
+        episodeNumberRef.current = episodeNumberPropValue;
+        selectedEpisodeNumberRef.current = selectedEpisode?.episode_number;
+    });
 
     if (!!prevIsVideoFeatureEnabled && !isVideoFeatureEnabled && !!episodeVideos.length) {
         setEpisodeVideos([]);

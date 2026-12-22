@@ -13,6 +13,8 @@ function usePrevious<T>(value: T): T | undefined {
     ref.current = value;
   }, [value]);
 
+  // Reading the ref during render is the point of this hook: it returns the value from the previous render
+  // eslint-disable-next-line react-hooks/refs
   return ref.current;
 }
 
