@@ -8,12 +8,15 @@
  * deploy and always matches what the app reads (src/services/demo). If you add a feature that needs another TMDB endpoint,
  * add it here and to src/services/demo/demoClient.ts. Images are not saved: the TMDB image CDN needs no key.
  */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const API = 'https://api.themoviedb.org/3';
 const KEY = process.env.TMDB_API_KEY;
-const OUT = path.resolve(process.argv[2] || 'public/demo-data');
+const FINAL_OUT = path.resolve(process.argv[2] || 'public/demo-data');
+// Built next to the final folder and moved into place only when everything succeeded, so a failed run (a TMDB outage) can't
+// leave a half-finished snapshot behind for the build or the build cache to pick up
+const OUT = `${FINAL_OUT}.building`;
 
 const POPULAR_PAGES = 8;       // 20 shows a page
 const TRENDING_PAGES = 4;
@@ -79,7 +82,7 @@ const pick = (object, fields) => Object.fromEntries(fields.filter((field) => obj
 const SUMMARY_FIELDS = ['id', 'name', 'original_name', 'overview', 'poster_path', 'backdrop_path', 'genre_ids', 'first_air_date', 'original_language', 'origin_country', 'popularity', 'vote_average', 'vote_count', 'media_type'];
 const summarize = (show) => pick(show, SUMMARY_FIELDS);
 
-console.log(`Building demo data into ${OUT}`);
+console.log(`Building demo data into ${FINAL_OUT}`);
 await rm(OUT, { recursive: true, force: true });
 
 const summaries = new Map(); // id -> list item, in priority order
@@ -168,4 +171,6 @@ await write('meta.json', {
     popularPages: POPULAR_PAGES,
     trendingPages: TRENDING_PAGES,
 });
+await rm(FINAL_OUT, { recursive: true, force: true });
+await rename(OUT, FINAL_OUT);
 console.log(`Done: ${requests} detail requests.`);

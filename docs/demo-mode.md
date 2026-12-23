@@ -14,6 +14,12 @@ save a key, the site reloads with live data. If a deployment has no snapshot, th
 - Search is a local search over the snapshot's shows (name matches, ordered by popularity), so anything searchable has a page.
 - Anything not in the snapshot shows a "That one isn't in the demo" notice.
 
+## Caching
+
+The deploy caches the snapshot (GitHub Actions cache, key = hash of `scripts/buildDemoData.mjs` + ISO week). Deploys reuse it for up
+to a week; editing the script rebuilds it straight away. To force a refresh, change the script or delete the cache entry
+(`gh cache list` / `gh cache delete`). A failed build (e.g. TMDB down) leaves no snapshot and does not fail the deploy.
+
 ## Setup (once)
 
 Add the repository secret `TMDB_API_KEY` (Settings > Secrets and variables > Actions, or `gh secret set TMDB_API_KEY`).
