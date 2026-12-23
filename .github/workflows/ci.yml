@@ -4,6 +4,8 @@ on:
   pull_request:
     # labeled/unlabeled: adding or removing the skip-e2e label re-runs the check with or without the browser tests
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  # The deploy workflow runs this first, so a push straight to main is checked before it ships
+  workflow_call:
 
 permissions:
   contents: read
