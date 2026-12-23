@@ -52,7 +52,7 @@ interface ShowListFilterOptionProps {
  * The draft is reset to the applied selection whenever the popover opens or closes (Escape, outside click or Apply),
  * so an abandoned edit never lingers.
  */
-function ShowListFilterOption(props: ShowListFilterOptionProps) {
+export function ShowListFilterOption(props: ShowListFilterOptionProps) {
     const { title, listSet, activeItems, onApply } = props;
     const [isOpen, setIsOpen] = useState(false);
     const [draft, setDraft] = useState(() => new Set<string>(activeItems));

@@ -54,9 +54,10 @@ function ShowsGridView(props: ShowsGridViewProps) {
                     <button type="button" aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}><Sparkles aria-hidden="true" />Popular</button>
                     <button type="button" aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}><Flame aria-hidden="true" />Trending</button>
                 </div>
+                {/* Same row as the switch: right-aligned on wide screens, wrapping underneath on narrow ones */}
+                {!!props.showHomeFilters && <ShowListFilters />}
             </div>
 
-            {!!props.showHomeFilters && <ShowListFilters />}
 
             <div className="popular-tv-shows">
                 {
