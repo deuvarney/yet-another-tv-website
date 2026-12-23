@@ -60,6 +60,13 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
   New animation or auto-moving content must honour it (use `useCalmMotion()` in JS; the CSS rule already covers CSS animation and transition).
 - Other saved settings (`localStorage`): `isYoutubeEnabled` (trailers, off by default), `isHomeFiltersEnabled`, `isSeasonRatingsEnabled` (the "feature flags", off by default).
 
+### Translations
+- Every visible string, `aria-label`, `alt` and `title` goes through `useI18n().t('key')` (`src/i18n`). Keys are flat (`area.thing`), defined in `src/i18n/messages/en.json` first and then in **every** other file;
+  `src/i18n/messages.test.ts` (part of `yarn test`) fails on a missing key, a changed placeholder or plural form, an unused English key, or hard-coded JSX text. How to add a string or a language: the README, "Translations".
+- Components that are not React (utilities, the service worker) can use `translate(key)`; components must use `useI18n` so they redraw when the language changes. Dates and numbers: `formatLocale()` / `formatNumber` / `formatRating`, never `toLocaleString()` with no locale.
+- Use logical CSS (`ms-*`, `ps-*`, `text-start`, `inset-inline-*`) rather than left/right, so Arabic mirrors. `src/config/siteMeta.ts` and the static `index.html` description stay English on purpose (crawlers read the file as it is). TMDB content is not translated.
+- Browser tests run in English; set `test.use({ locale: 'es-ES' })` to test another (see `e2e/i18n.spec.ts`).
+
 ### Tests
 - Browser tests (`e2e/`) run against `dist/` in demo mode on the **fictional snapshot** in `e2e/support/snapshot.ts` (three invented shows). "Today" is pinned (`TODAY`), so dates in
   assertions are absolute. Change the fake data and its dates together.
