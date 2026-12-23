@@ -3,6 +3,7 @@ import { getTVSeasonsNavBarEpisodeItems } from '../TVSeasonsNavBar/episodeNavIte
 
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import { useCalmMotion } from '@/hooks/useCalmMotion';
 
 
 import TVSeasonsSideNav from '../TVSeasonsNavBar';
@@ -133,37 +134,46 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
         }
     };
 
+    // The carousel moves on by itself every 5 seconds, which is too much for some people: it stays still in Calm mode, and
+    // waits while the pointer is over it or focus is inside it (not just while it is being dragged)
+    const calm = useCalmMotion();
     //  TODO: Move this to its own custom hook
     React.useEffect(() => {
+        if (!api || calm) { return; }
+        const root = api.rootNode();
         let intervalId: ReturnType<typeof setInterval> | undefined;
 
         function setupAutoScroll() {
-            if (api) {
-                intervalId = setInterval(() => {
-                    api.scrollNext();
-                }, 5000)
-            }
+            clearAutoScroll();
+            intervalId = setInterval(() => {
+                api?.scrollNext();
+            }, 5000)
         }
         function clearAutoScroll() {
             clearInterval(intervalId);
         }
+        const onFocusOut = (event: FocusEvent) => {
+            if (!root.contains(event.relatedTarget as Node | null)) { setupAutoScroll(); }
+        };
 
-        if (api) {
-            setupAutoScroll();
-            api.on('pointerDown', clearAutoScroll)
-            api.on('pointerUp', setupAutoScroll)
-        }
+        setupAutoScroll();
+        api.on('pointerDown', clearAutoScroll)
+        api.on('pointerUp', setupAutoScroll)
+        root.addEventListener('mouseenter', clearAutoScroll);
+        root.addEventListener('mouseleave', setupAutoScroll);
+        root.addEventListener('focusin', clearAutoScroll);
+        root.addEventListener('focusout', onFocusOut);
 
         return () => {
-            if (intervalId) {
-                clearInterval(intervalId);
-            }
-            if (api) {
-                api.off('pointerDown', clearAutoScroll);
-                api.off('pointerUp', setupAutoScroll)
-            }
+            clearAutoScroll();
+            api.off('pointerDown', clearAutoScroll);
+            api.off('pointerUp', setupAutoScroll)
+            root.removeEventListener('mouseenter', clearAutoScroll);
+            root.removeEventListener('mouseleave', setupAutoScroll);
+            root.removeEventListener('focusin', clearAutoScroll);
+            root.removeEventListener('focusout', onFocusOut);
         }
-    }, [api])
+    }, [api, calm])
 
 
     useEffect(
@@ -289,7 +299,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                                     </div>
                                     {englishPosters.length > 0 && (
                                         <div className='TVSeasonOverviewContent-overview-seasonImages-cont'>
-                                            <Carousel opts={{ loop: true, align: 'center' }} setApi={setApi}>
+                                            <Carousel aria-label='Season posters' opts={{ loop: true, align: 'center' }} setApi={setApi}>
                                                 <CarouselContent>
                                                     {
                                                         englishPosters.map((image, idx, arr) => {

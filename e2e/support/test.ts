@@ -2,7 +2,7 @@ import { test as base, expect } from '@playwright/test';
 import { snapshot, TODAY } from './snapshot';
 
 // A 1x1 transparent PNG, so images "load" without touching the TMDB image CDN
-export const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 /**
  * `test` with the demo snapshot wired in:
@@ -31,7 +31,8 @@ export const test = base.extend<{ problems: string[] }>({
             problems.push(`console error: ${message.text()}`);
         });
 
-        await page.clock.setFixedTime(new Date(TODAY));
+        // An installed clock starts at TODAY and keeps running; tests can jump it forward (page.clock.runFor) to reach timers
+        await page.clock.install({ time: new Date(TODAY) });
         // Registered first: Playwright tries the most recently added route first, so the specific ones below win
         await page.route(/^https?:\/\/(?!(127\.0\.0\.1|localhost))/, (route) => {
             problems.push(`blocked request: ${route.request().url()}`);
@@ -45,7 +46,7 @@ export const test = base.extend<{ problems: string[] }>({
                 ? route.fulfill({ json: files[file] })
                 : route.fulfill({ status: 404, body: 'not in the demo' });
         });
-        await page.route(/image\.tmdb\.org/, (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }));
+        await page.route(/(image\.tmdb\.org|i\.ytimg\.com)/, (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }));
         await use(problems);
         expect(problems, 'problems seen in the page').toEqual([]);
     }, { auto: true }],

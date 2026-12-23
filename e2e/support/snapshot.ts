@@ -78,7 +78,9 @@ function seasonFiles(show: ShowSpec, files: Record<string, Json>) {
             poster_path: null, season_number: seasonNumber, vote_average: 8, episodes,
         };
         files[`tv/${show.id}/season/${seasonNumber}.videos.json`] = { id: show.id * 10 + seasonNumber, results: seasonNumber === 1 ? [{ key: 'dQw4w9WgXcQ', name: 'Official Trailer', type: 'Trailer', site: 'YouTube', iso_639_1: 'en', official: true }] : [] };
-        files[`tv/${show.id}/season/${seasonNumber}.images.json`] = { id: show.id * 10 + seasonNumber, posters: [] };
+        // The first show's first season has posters, which makes the season page's poster carousel appear
+        const posters = show.id === 9001 && seasonNumber === 1 ? [1, 2, 3].map((n) => ({ file_path: `/season-poster-${n}.jpg`, iso_639_1: 'en', width: 500, height: 750, vote_average: 5 })) : [];
+        files[`tv/${show.id}/season/${seasonNumber}.images.json`] = { id: show.id * 10 + seasonNumber, posters };
     });
 }
 

@@ -58,3 +58,8 @@ export const selectIsSeasonRatingsEnabled = createSelector(
         return appState.isSeasonRatingsEnabled;
     }
 )
+
+export const selectCalmMode = createSelector(
+    appSettings,
+    (appState) => appState.calmMode
+)

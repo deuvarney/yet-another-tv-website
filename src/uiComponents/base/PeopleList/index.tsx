@@ -31,7 +31,7 @@ export function PeopleCarousel(props: PeopleListProps) {
     return (
         <div className="PeopleList-createdBy" onKeyDownCapture={paging.onKeyDownCapture}>
             <h2 className="section-title">{props.title}</h2>
-            <Carousel opts={{ align: 'start', dragFree: false, skipSnaps: true }} setApi={paging.setApi}>
+            <Carousel aria-label={props.title} opts={{ align: 'start', dragFree: false, skipSnaps: true }} setApi={paging.setApi}>
                 <CarouselContent >
                     {
                         props.peopleList.map((personItem, index) => {

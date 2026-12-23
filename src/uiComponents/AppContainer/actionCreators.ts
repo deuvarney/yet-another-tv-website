@@ -1,7 +1,8 @@
 import { DispatchThunk } from "@/hooks/redux";
-import { setApiKey, setDemoState, setHomeFiltersEnabled, setIsInitiaLStateoaded, setSeasonRatingsEnabled, setYoutubeEnabled } from "./reducer";
+import { setApiKey, setCalmMode, setDemoState, setHomeFiltersEnabled, setIsInitiaLStateoaded, setSeasonRatingsEnabled, setYoutubeEnabled } from "./reducer";
 import { loadDemoMeta } from "@/services/demo/demoData";
-import { selectAPIKey, selectDemoState, selectIsYoutubeEnabled, selectIsHomeFiltersEnabled, selectIsSeasonRatingsEnabled } from "./selectors";
+import { parseCalmModeSetting, type CalmModeSetting } from "@/utils/calmMotion";
+import { selectAPIKey, selectCalmMode, selectDemoState, selectIsYoutubeEnabled, selectIsHomeFiltersEnabled, selectIsSeasonRatingsEnabled } from "./selectors";
 
 
 enum LOCAL_STORAGE_KEYS {
@@ -9,6 +10,7 @@ enum LOCAL_STORAGE_KEYS {
     IS_YOUTUBE_ENABLED = 'isYoutubeEnabled',
     IS_HOME_FILTERS_ENABLED = 'isHomeFiltersEnabled',
     IS_SEASON_RATINGS_ENABLED = 'isSeasonRatingsEnabled',
+    CALM_MODE = 'calmMode',
 }
 
 export const updateAPIKey: DispatchThunk<[string, boolean?]> = ([apiKey, shouldSave = true]) => {
@@ -59,6 +61,18 @@ export const updateIsSeasonRatingsEnabled: DispatchThunk<[boolean, boolean?]> = 
     };
 }
 
+export const updateCalmMode: DispatchThunk<[CalmModeSetting, boolean?]> = ([setting, shouldSave = true]) => {
+    return (dispatch, getState) => {
+        if (selectCalmMode(getState()) !== setting) {
+            dispatch(setCalmMode(setting));
+            if (shouldSave) {
+                if (setting === 'auto') { localStorage.removeItem(LOCAL_STORAGE_KEYS.CALM_MODE); }
+                else { localStorage.setItem(LOCAL_STORAGE_KEYS.CALM_MODE, setting === 'on' ? '1' : '0'); }
+            }
+        }
+    };
+}
+
 export const loadApplicationSettings: DispatchThunk = () => {
     return (dispatch/*, getState*/) => {
         // Check if the tmdb API Key is already set in the user's browser and add it to redux state
@@ -81,6 +95,8 @@ export const loadApplicationSettings: DispatchThunk = () => {
         if (localIsSeasonRatingsEnabled) {
             dispatch(updateIsSeasonRatingsEnabled([localIsSeasonRatingsEnabled === '1']));
         }
+
+        dispatch(updateCalmMode([parseCalmModeSetting(localStorage.getItem(LOCAL_STORAGE_KEYS.CALM_MODE)), false]));
 
         // Only now do we know whether there is a key, so only now can the app decide between live data and the demo
         dispatch(setIsInitiaLStateoaded(true));

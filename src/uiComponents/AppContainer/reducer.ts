@@ -1,5 +1,7 @@
 import {createSlice} from '@reduxjs/toolkit';
 
+import type { CalmModeSetting } from '@/utils/calmMotion';
+
 export type DemoState = 'idle' | 'loading' | 'ready' | 'unavailable';
 
 export type AppSettingsType = {
@@ -12,6 +14,8 @@ export type AppSettingsType = {
     demoTrendingPages: number;
     apiKey: string;
     isYoutubeEnabled: boolean;
+    // Stops animation and auto-moving content. 'auto' follows the device's reduce-motion setting until the visitor chooses
+    calmMode: CalmModeSetting;
 
     // Dev/Experimental Settings
     isHomeFiltersEnabled: boolean;
@@ -26,6 +30,7 @@ const initialState: AppSettingsType = {
     demoTrendingPages: 0,
     apiKey: '',
     isYoutubeEnabled: false,
+    calmMode: 'auto',
 
     isHomeFiltersEnabled: false,
     isSeasonRatingsEnabled: false,
@@ -51,6 +56,10 @@ const appSettingsSlice = createSlice({
             state.demoTrendingPages = action.payload.trendingPages ?? state.demoTrendingPages;
         },
 
+        setCalmMode(state, action: {type: string, payload: CalmModeSetting}){
+            state.calmMode = action.payload
+        },
+
         setYoutubeEnabled(state, action: {type: string, payload: boolean}){
             state.isYoutubeEnabled = action.payload
         },
@@ -69,6 +78,7 @@ export const {
     setApiKey,
     setIsInitiaLStateoaded,
     setDemoState,
+    setCalmMode,
     setYoutubeEnabled,
     setHomeFiltersEnabled,
     setSeasonRatingsEnabled,
