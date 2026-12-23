@@ -26,6 +26,7 @@ import BackgroundPageImages from '../base/BackgroundPageImages';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
 import TVContentMainContainer from '../TVContentMainContainer';
 import VideosDialogListContent from '../SharedComponents';
+import VideosOptInNotice from '../SharedComponents/VideosOptInNotice';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useAppSelector } from '@/hooks/redux';
 import { selectIsSeasonRatingsEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
@@ -374,6 +375,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                         }
 
                         <VideosDialogListContent videos={seasonVideos} title='Season Videos' />
+                        <VideosOptInNotice scope="season" />
                     </>
                 )}
             </TVContentMainContainer>

@@ -238,7 +238,10 @@ export default function Settings() {
                             <span className='settings-card-icon'><Youtube aria-hidden='true' /></span>
                             <div className='settings-row-text'>
                                 <Label className='settings-row-title' htmlFor={useVideoId}>Trailers &amp; videos</Label>
-                                <p id={`${useVideoId}-desc`}>Show trailers and clips on season and episode pages, played in YouTube's player. Nothing loads from YouTube until you open a video, but playing one may set YouTube (Google) cookies.</p>
+                                <p id={`${useVideoId}-desc`}>
+                                    Show trailers and clips on season and episode pages, played in YouTube&apos;s player.
+                                    <span className='settings-row-caution'>Video thumbnails load from YouTube&apos;s servers when a page lists videos, and playing one loads YouTube&apos;s player, which may set cookies or store data from YouTube (Google).</span>
+                                </p>
                             </div>
                             <Switch id={useVideoId} aria-describedby={`${useVideoId}-desc`} checked={isYoutubeVideosEnabled} onCheckedChange={onYoutubeEnabledChanged} />
                         </div>
