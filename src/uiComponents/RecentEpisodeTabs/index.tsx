@@ -22,10 +22,10 @@ function RecentEpisodeImage(props: RecentEpisodeImageProps) {
             alt={`Episode Image for ${props.name}`}
             className='RecentEpisodeTabContent-image'
             placeholderComp={<div className='RecentEpisodeTabContent-image skeleton' />}
-            fallbackComp={<div className='RecentEpisodeTabContent-image RecentEpisodeTabContent-image-empty'><Tv aria-hidden="true" /></div>}
+            fallbackComp={<div className='RecentEpisodeTabContent-image RecentEpisodeTabContent-image-empty image-empty'><Tv aria-hidden="true" /></div>}
             aspectRatio="16/9"
         />
-        : <div className='RecentEpisodeTabContent-image RecentEpisodeTabContent-image-empty'><Tv aria-hidden="true" /></div>;
+        : <div className='RecentEpisodeTabContent-image RecentEpisodeTabContent-image-empty image-empty'><Tv aria-hidden="true" /></div>;
 }
 
 
@@ -73,12 +73,17 @@ type TabValue = 'last' | 'next';
 
 export default function RecentEpisodesTabs(props: RecentEpisodesTabsProps){
     const {lastAired, lastToAirSeason, nextToAir, nextToAirSeason, showId} = props;
-    // Which tab the viewer picked. Only honoured while that episode exists: with no next episode we always show the previous one.
-    const [picked, setPicked] = useState<TabValue>('next');
+    // Which tab the viewer picked (null until they do). Only honoured while that episode exists.
+    const [picked, setPicked] = useState<TabValue | null>(null);
 
     if(!lastAired && !nextToAir){return null;}
 
-    const activeTab: TabValue = picked === 'next' && nextToAir ? 'next' : lastAired ? 'last' : 'next';
+    // The next episode is only worth showing first when there is something to show: an upcoming episode with no description and
+    // no picture yet says nothing, so the previous episode is selected instead.
+    const nextHasContent = !!nextToAir && (!!nextToAir.overview || !!nextToAir.still_path);
+    const defaultTab: TabValue = nextHasContent || !lastAired ? 'next' : 'last';
+    const pickedAvailable = picked === 'next' ? !!nextToAir : picked === 'last' ? !!lastAired : false;
+    const activeTab: TabValue = pickedAvailable && picked ? picked : defaultTab;
     const lastContent = !!lastAired && <RecentEpisodeTabContent episode={lastAired} seasonName={lastToAirSeason?.name} seasonNumber={lastToAirSeason?.season_number} showId={showId} />;
     const nextContent = !!nextToAir && <RecentEpisodeTabContent episode={nextToAir} isUpcoming seasonName={nextToAirSeason?.name} seasonNumber={nextToAirSeason?.season_number} showId={showId} />;
 

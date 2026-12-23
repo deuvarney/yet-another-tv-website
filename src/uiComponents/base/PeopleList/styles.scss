@@ -39,3 +39,67 @@
         color: #aeb4c4;
     }
 }
+
+// Carousel arrows: round glass buttons floating over the photo row, shown only when there is more to scroll to
+.people-nav.people-nav-prev,
+.people-nav.people-nav-next {
+    position: absolute;
+    top: 9rem; // middle of the 18rem photos
+    width: 4.4rem;
+    height: 4.4rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(14, 16, 24, 0.72);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    transform: translateY(-50%);
+    opacity: 1;
+    transition: opacity 0.25s, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), background-color 0.2s, border-color 0.2s;
+    z-index: 2;
+
+    svg {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    &:hover:not(:disabled) {
+        background: #3b82d6;
+        border-color: #3b82d6;
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    &:active:not(:disabled) {
+        transform: translateY(-50%) scale(0.95);
+    }
+
+    &:focus-visible {
+        outline: 2px solid #7dbcf8;
+        outline-offset: 2px;
+    }
+
+    // Nothing further that way: fade out instead of sitting there disabled
+    &:disabled {
+        opacity: 0;
+        pointer-events: none;
+    }
+}
+
+.people-nav.people-nav-prev {
+    left: -0.8rem;
+
+    &:disabled {
+        transform: translate(-8px, -50%);
+    }
+}
+
+.people-nav.people-nav-next {
+    right: -0.8rem;
+    left: auto;
+
+    &:disabled {
+        transform: translate(8px, -50%);
+    }
+}

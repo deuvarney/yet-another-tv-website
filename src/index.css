@@ -219,3 +219,29 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* "No picture yet": a slow light sweep and a gently floating icon, so an empty slot still feels alive */
+.image-empty {
+  position: relative;
+  overflow: hidden;
+  background-color: #2c303c;
+}
+
+.image-empty::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.08) 50%, transparent 70%);
+  background-size: 250% 100%;
+  animation: yatw-shimmer 3.2s ease-in-out infinite;
+}
+
+.image-empty > svg {
+  position: relative;
+  animation: image-empty-float 3.6s ease-in-out infinite;
+}
+
+@keyframes image-empty-float {
+  0%, 100% { transform: translateY(0) rotate(-3deg); opacity: 0.35; }
+  50% { transform: translateY(-5px) rotate(3deg); opacity: 0.6; }
+}

@@ -58,8 +58,8 @@ export function PeopleCarousel(props: PeopleListProps) {
 
                     }
                 </CarouselContent>
-                <CarouselPrevious className='text-accent-foreground left-0 h-full animate-in fade-in-0 transition opacity-100 transform translate-x-0 disabled:opacity-0 disabled:-translate-x-4 duration-500' />
-                <CarouselNext className='text-accent-foreground right-0 h-full animate-in fade-in-0 transition opacity-100 transform translate-x-0 disabled:opacity-0 disabled:translate-x-4 duration-500' />
+                <CarouselPrevious className='people-nav people-nav-prev' variant='ghost' />
+                <CarouselNext className='people-nav people-nav-next' variant='ghost' />
             </Carousel>
 
         </div>

@@ -13,14 +13,14 @@ import { getCurrentShowInfo } from '../PopularTvShowsContainer/actionCreators';
 import { selectCurrentShow } from '../PopularTvShowsContainer/selectors';
 import PeopleList, { PeopleCarousel } from '../base/PeopleList';
 import ContentContainer, { ContextContainerText_H2 } from '../base/ContentContainer';
-import { CalendarDays, ChevronDownIcon, Clock, ExternalLink, Layers, Star, Tv } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, Clock, Globe, Layers, Star, Tv } from 'lucide-react';
 import BackgroundPageImages from '../base/BackgroundPageImages';
 import TVRecentEpisodesTabs from '../RecentEpisodeTabs';
 import TVContentMainContainer from '../TVContentMainContainer';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import PageHero from '../base/PageHero';
+import { HeroMenu } from '../base/PageHero/trail';
 import ImageLoader from '../base/ImageLoader';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
@@ -112,11 +112,6 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
         return (
             <TvSeasonsNavBarListItem key={season.id}>
                 <Link className='TVSeasonsNavBarList-item-link show-season-link' key={season.id} to={`/show/${showId}/season/${season.season_number}`}>
-                    <span className="show-season-poster">
-                        {season.poster_path
-                            ? <ImageLoader src={`https://image.tmdb.org/t/p/w154${season.poster_path}`} alt="" aspectRatio="2/3" className="show-season-poster-img" placeholderComp={<div className="show-season-poster-img skeleton" />} fallbackComp={<div className="show-season-poster-img show-season-poster-empty"><Tv aria-hidden="true" /></div>} />
-                            : <div className="show-season-poster-img show-season-poster-empty"><Tv aria-hidden="true" /></div>}
-                    </span>
                     <span className="show-season-text">
                         <span className="show-season-name">{season.name}</span>
                         {!!details && <span className="show-season-meta">{details}</span>}
@@ -137,6 +132,10 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     const years = !firstYear ? '' : (tvShow?.in_production || !lastYear || lastYear === firstYear) ? firstYear : `${firstYear} – ${lastYear}`;
     const runtime = formatRuntime(tvShow?.episode_run_time?.[0]);
     const seasonCount = tvShow?.number_of_seasons;
+
+    // "www." is noise in a label
+    let siteHost: string;
+    try { siteHost = homepage ? new URL(homepage).hostname.replace(/^www\./, '') : ''; } catch { siteHost = ''; }
 
     const sideNav = isLoading ? <TVSeasonsSideNav header="Seasons"><SidebarSkeleton rows={6} /></TVSeasonsSideNav> : <SideNav seasonsList={seasonsList} />;
 
@@ -185,20 +184,44 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
                                     {!!overview && <p className="page-hero-overview">{overview}</p>}
 
-                                    {isMobileView && (
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger className="show-seasons-trigger">
-                                                Seasons
-                                                <ChevronDownIcon aria-hidden="true" size={18} />
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align='start' style={{ zIndex: 1 }}>
-                                                <SideNav fullWidth seasonsList={seasonsList} />
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
+                                    {isMobileView && seasons.length > 0 && (
+                                        <div className="hero-menu-row">
+                                            <HeroMenu
+                                                label="Seasons"
+                                                items={seasons.map((season: Season) => ({
+                                                    key: season.id ?? season.season_number ?? 0,
+                                                    to: `/show/${showId}/season/${season.season_number}`,
+                                                    label: season.name || `Season ${season.season_number}`,
+                                                    meta: [season.episode_count ? `${season.episode_count} episodes` : '', season.air_date?.slice(0, 4)].filter(Boolean).join(' · '),
+                                                }))}
+                                            />
+                                        </div>
                                     )}
                                 </div>
                             </div>
                         </PageHero>
+
+                        <ContentContainer className="show-details-panel">
+                            <ContextContainerText_H2>Details</ContextContainerText_H2>
+                            <dl className="show-details">
+                                {!!tvShow?.first_air_date && <div><dt>First aired</dt><dd>{formatLongDate(tvShow.first_air_date)}</dd></div>}
+                                {!!tvShow?.last_air_date && <div><dt>Last aired</dt><dd>{formatLongDate(tvShow.last_air_date)}</dd></div>}
+                                {!!tvShow?.number_of_episodes && <div><dt>Episodes</dt><dd>{tvShow.number_of_episodes}</dd></div>}
+                                {!!tvShow?.type && <div><dt>Type</dt><dd>{tvShow.type}</dd></div>}
+                                {!!tvShow?.original_language && <div><dt>Language</dt><dd>{languageName(tvShow.original_language)}</dd></div>}
+                                {!!tvShow?.origin_country?.length && <div><dt>Country</dt><dd>{tvShow.origin_country.join(', ')}</dd></div>}
+                            </dl>
+                            {!!siteHost && (
+                                <a className="show-site-link" target="_blank" rel="noreferrer" href={homepage}>
+                                    <span className="show-site-link-icon"><Globe aria-hidden="true" /></span>
+                                    <span className="show-site-link-text">
+                                        <small>Official website</small>
+                                        <strong>{siteHost}</strong>
+                                    </span>
+                                    <ArrowUpRight className="show-site-link-arrow" aria-hidden="true" />
+                                </a>
+                            )}
+                        </ContentContainer>
 
                         <TVRecentEpisodesTabs key={showId} lastAired={lastAired} lastToAirSeason={lastToAirSeason} nextToAir={nextToAir} nextToAirSeason={nextToAirSeason} showId={showId} />
 
@@ -232,23 +255,6 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                             </ContentContainer>
                         }
 
-                        <ContentContainer>
-                            <ContextContainerText_H2>Details</ContextContainerText_H2>
-                            <dl className="show-details">
-                                {!!tvShow?.first_air_date && <div><dt>First aired</dt><dd>{formatLongDate(tvShow.first_air_date)}</dd></div>}
-                                {!!tvShow?.last_air_date && <div><dt>Last aired</dt><dd>{formatLongDate(tvShow.last_air_date)}</dd></div>}
-                                {!!tvShow?.number_of_episodes && <div><dt>Episodes</dt><dd>{tvShow.number_of_episodes}</dd></div>}
-                                {!!tvShow?.type && <div><dt>Type</dt><dd>{tvShow.type}</dd></div>}
-                                {!!tvShow?.original_language && <div><dt>Language</dt><dd>{languageName(tvShow.original_language)}</dd></div>}
-                                {!!tvShow?.origin_country?.length && <div><dt>Country</dt><dd>{tvShow.origin_country.join(', ')}</dd></div>}
-                            </dl>
-                            {!!homepage && (
-                                <a className="show-homepage-link" target="_blank" rel="noreferrer" href={homepage}>
-                                    <ExternalLink aria-hidden="true" />
-                                    Visit the official site
-                                </a>
-                            )}
-                        </ContentContainer>
                     </>
                 )}
             </TVContentMainContainer>
