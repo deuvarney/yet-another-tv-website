@@ -16,7 +16,7 @@ interface VideosOptInNoticeProps {
 
 /**
  * Shown where videos would be when the "Trailers & videos" setting is off, so people know the feature exists.
- * Hidden in demo mode (the snapshot has no videos), until the settings have loaded, and once dismissed.
+ * Hidden for episodes in demo mode (the snapshot only has season videos), until the settings have loaded, and once dismissed.
  */
 export default function VideosOptInNotice(props: VideosOptInNoticeProps) {
     const isEnabled = useAppSelector(selectIsYoutubeEnabled);
@@ -26,7 +26,7 @@ export default function VideosOptInNotice(props: VideosOptInNoticeProps) {
         try { return localStorage.getItem(DISMISSED_KEY) === '1'; } catch { return false; }
     });
 
-    if (isEnabled || !isSettingsLoaded || isDemoMode || dismissed) { return null; }
+    if (isEnabled || !isSettingsLoaded || (isDemoMode && props.scope === 'episode') || dismissed) { return null; }
 
     function dismiss() {
         setDismissed(true);

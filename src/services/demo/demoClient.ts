@@ -77,8 +77,10 @@ const demoApi = {
     tvAggregateCredits: (params: { id: number | string }) => demoFetch(`tv/${params.id}/credits.json`),
     seasonInfo: (params: { id: number | string; season_number: number }) => demoFetch(`tv/${params.id}/season/${params.season_number}.json`),
     seasonImages: (params: { id: number | string; season_number: number }) => demoFetch(`tv/${params.id}/season/${params.season_number}.images.json`),
-    // Trailers aren't part of the snapshot
-    seasonVideos: () => Promise.resolve({ results: [] }),
+    // Season trailers are in the snapshot; a missing file (an older snapshot) just means no videos, not a "not in the demo" notice
+    seasonVideos: (params: { id: number | string; season_number: number }) =>
+        fetchDemo(`tv/${params.id}/season/${params.season_number}.videos.json`).catch(() => ({ results: [] })),
+    // Episode trailers aren't: that would be one request per episode at build time
     episodeVideos: () => Promise.resolve({ results: [] }),
     episodeImages: () => Promise.resolve({ stills: [] }),
     configuration: () => Promise.resolve({}),

@@ -6,7 +6,7 @@ save a key, the site reloads with live data. If a deployment has no snapshot, th
 ## How it works
 
 - `scripts/buildDemoData.mjs` fetches the snapshot (Popular 8 pages, Trending 4 pages, ~300 shows with details, cast, seasons
-  and season posters, plus the search corpus) into `public/demo-data/`. Images are not stored: the TMDB image CDN needs no key.
+  season posters and season trailers, plus the search corpus; episode trailers are left out: one request per episode) into `public/demo-data/`. Images are not stored: the TMDB image CDN needs no key.
 - **It is never committed** (`/public/demo-data` is gitignored). The deploy workflow runs the script before `vite build`, so every
   deploy ships a fresh snapshot that matches the code.
 - `src/services/demo/demoClient.ts` answers the app's TMDB calls from those files, shaped like the real client. `useTheMovieDB`
