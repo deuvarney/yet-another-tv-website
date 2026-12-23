@@ -326,6 +326,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                     <DialogOverlay />
 
                     <DialogContentInline
+                        aria-label="Search"
                         onOpenAutoFocus={onOpenAutoFocus}
                         onEscapeKeyDown={onEscapeKeydown}
                         onInteractOutside={onInteractOutside}>

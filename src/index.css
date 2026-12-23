@@ -207,17 +207,29 @@
   animation: yatw-shimmer 1.5s linear infinite;
 }
 
-/* Respect the OS "reduce motion" setting: keep every state change but drop the movement */
+/* Calm mode: keep every state change but drop the movement. It is on when the visitor chose it (Settings), or when their device
+   asks for reduced motion and they have not chosen otherwise (<html data-calm> is set by useApplyCalmMotion; before that
+   script runs, the media query alone covers it). */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
+  html:not([data-calm='off']) *,
+  html:not([data-calm='off']) ::before,
+  html:not([data-calm='off']) ::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+html[data-calm='on'] *,
+html[data-calm='on'] ::before,
+html[data-calm='on'] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 
 /* "No picture yet": a slow light sweep and a gently floating icon, so an empty slot still feels alive */

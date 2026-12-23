@@ -27,6 +27,7 @@ function PageLoading() {
 
 import YATWLogo from '@/assets/yatwLogo';
 import { loadApplicationSettings, loadDemoMode } from './actionCreators';
+import { useApplyCalmMotion } from '@/hooks/useCalmMotion';
 import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
 import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
 import basePath from '@/config/basePath';
@@ -175,6 +176,7 @@ function App() {
     const isInitialLoaded = useAppSelector(selectIsInitialStateLoaded);
     const demoState = useAppSelector(selectDemoState);
     const dispatch = useAppDispatch();
+    useApplyCalmMotion();
 
     useEffect(() => {
         dispatch(loadApplicationSettings());

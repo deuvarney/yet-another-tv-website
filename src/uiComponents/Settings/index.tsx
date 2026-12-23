@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, CirclePlay } from 'lucide-react';
+import { Accessibility, CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, CirclePlay } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -8,11 +8,12 @@ import { getCustomTMDB } from '@/services/theMovieDbApi';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 
+import { useCalmMotion } from '@/hooks/useCalmMotion';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { registerToggleSettingsDialogHandler, unRegisterToggleSettingsDialogHandler } from '@/utils/actionsHander';
 import { Link } from 'react-router-dom';
-import { updateAPIKey, updateIsHomeFiltersEnabled, updateIsSeasonRatingsEnabled, updateIsYoutubeEnabled } from '../AppContainer/actionCreators';
+import { updateAPIKey, updateCalmMode, updateIsHomeFiltersEnabled, updateIsSeasonRatingsEnabled, updateIsYoutubeEnabled } from '../AppContainer/actionCreators';
 import { selectAPIKey, selectIsDemoMode, selectIsHomeFiltersEnabled, selectIsSeasonRatingsEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import { TMDB_KEY_HELP_URL, useDemoDate } from '../DemoMode/useDemo';
 
@@ -29,6 +30,8 @@ export default function Settings() {
     const useVideoId = useId();
     const useHomeFilterId = useId();
     const useSeasonRatingsId = useId();
+    const useCalmId = useId();
+    const isCalm = useCalmMotion();
 
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<Error|null>(null);
@@ -142,6 +145,10 @@ export default function Settings() {
         dispatch(updateIsHomeFiltersEnabled([isChecked]));
     }, [dispatch]);
 
+    const onCalmChanged = useCallback((isChecked: boolean) => {
+        dispatch(updateCalmMode([isChecked ? 'on' : 'off']));
+    }, [dispatch]);
+
     const onSeasonRatingsEnabledChanged = useCallback((isChecked: boolean) => {
         dispatch(updateIsSeasonRatingsEnabled([isChecked]));
     }, [dispatch]);
@@ -231,6 +238,17 @@ export default function Settings() {
                             <ShieldCheck aria-hidden='true' />
                             <span>Your key is never sent to our server. <Link className='settings-link' to="/tos" onClick={toggleSettingsDialog}>Read the usage policy</Link></span>
                         </p>
+                    </section>
+
+                    <section className='settings-card' aria-label='Accessibility'>
+                        <div className='settings-row'>
+                            <span className='settings-card-icon'><Accessibility aria-hidden='true' /></span>
+                            <div className='settings-row-text'>
+                                <Label className='settings-row-title' htmlFor={useCalmId}>Calm mode</Label>
+                                <p id={`${useCalmId}-desc`}>Stops animations and anything that moves by itself, like the season carousel. It starts on if your device is set to reduce motion.</p>
+                            </div>
+                            <Switch id={useCalmId} aria-describedby={`${useCalmId}-desc`} checked={isCalm} onCheckedChange={onCalmChanged} />
+                        </div>
                     </section>
 
                     <section className='settings-card' aria-label='Features'>

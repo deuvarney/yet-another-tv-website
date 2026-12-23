@@ -126,6 +126,8 @@ function PopularTvShowsContainer(/*props*/) {
             <Helmet>
                 <title>{`${pageName} TV Shows - YATW`}</title>
             </Helmet>
+            {/* The page has no visible heading (the Popular/Trending switch is the title): give screen readers one */}
+            <h1 className="sr-only">{`${pageName} TV shows`}</h1>
             <ShowsGridView
                 shows={popularTvShows}
                 onPopularClicked={onPopularClicked}
