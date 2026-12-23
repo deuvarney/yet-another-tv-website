@@ -6,7 +6,7 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     ignore:
-      # Node type definitions should match the runtime we ship and test on (Node 22, see .nvmrc and engines).
+      # Node type definitions should match the runtime we ship and test on (Node 26, see .nvmrc and engines).
       # Bump this together with the Node version, not on its own.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]

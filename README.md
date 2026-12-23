@@ -85,7 +85,7 @@ flowchart LR
 
 ## Getting started
 
-Requirements: Node 22 (see `.nvmrc`) and Yarn 1 (`corepack enable` gives you the pinned version).
+Requirements: Node 26, the current long-term-support release (see `.nvmrc`; 22.19 or newer also works) and Yarn 1 (`corepack enable` gives you the pinned version).
 
 ```sh
 yarn install --frozen-lockfile
