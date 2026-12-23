@@ -31,6 +31,7 @@ On a phone (home, show, season, settings):
   for the season (off by default: Settings > Features > Episode ratings).
 - **Trailers and videos** played in YouTube's player, **off by default** because YouTube sets cookies (Settings > Features > Trailers & videos).
 - **Calm mode** (Settings > Accessibility): stops animation and anything that moves by itself. Until you choose, it follows your device's "reduce motion" setting.
+- **Nine languages** (English, Spanish, Simplified Chinese, Hindi, Arabic, Brazilian Portuguese, French, German, Japanese), chosen from your browser's language settings, with a switcher in the header and in Settings. Arabic lays the page out right-to-left. **The translations are machine-made and have not been reviewed by native speakers.** TMDB's own content (titles, overviews, cast) stays as TMDB provides it.
 - **Installable and offline**: a service worker makes it installable as an app and lets pages you have already seen open without a connection.
 - **Demo mode**: with no API key the site reads a saved TMDB snapshot instead (a few hundred popular shows, searchable). Add a free key in Settings and it switches to live data.
 
@@ -158,13 +159,29 @@ A new version waits until you choose to reload, so a page is never swapped out u
 - Anything in the browser, such as extensions, can read the key from `localStorage`. The site's own [terms page](https://deuvarney.github.io/yet-another-tv-website/tos) says more.
 - Demo mode makes no request to TMDB's API: it reads the snapshot from this site (posters still come from TMDB's image CDN).
 
+## Translations
+
+The site picks its language from the browser's list of preferred languages (an exact match first, then the same language, then the next one in the list, then English). A choice made in the language menu is saved in `localStorage` (`language`) and wins from then on; "Match my browser's language" clears it. `<html lang>` and `dir` follow the language.
+
+Messages live in `src/i18n/messages/<code>.json`, one flat file per language, with English (`en.json`) as the source. English is part of the app; the others are fetched the first time they are used (about 6 kB each compressed; the service worker saves them with the rest of the app, so every language works offline). The small message layer in `src/i18n` supports `{name}` values, plurals (`{count, plural, one {# season} other {# seasons}}`, with every form a language needs) and `<tag>` rich text, using the browser's `Intl`.
+
+**Add or change a string**
+1. Add the key to `en.json`, then the same key to every other file (copy the English text if you cannot translate it yet, but then the test below will say it is still English).
+2. In a component: `const { t } = useI18n();` then `t('some.key', { count })`. Never write visible text, `aria-label`, `alt` or `title` text in JSX: a test scans for it.
+3. `yarn test` checks that every language has exactly the keys, values, tags and plural forms of English, that no English key is unused, and that no text is hard-coded.
+
+**Add a language**: add a row to `src/i18n/locales.ts` (tag, its own name for itself, direction), a loader in `src/i18n/loaders.ts`, and `messages/<tag>.json` with every key of `en.json`. For a right-to-left language, also look at every page in the browser: the layout uses logical CSS properties, but check anything new.
+
+**Review wanted**: all eight non-English files were machine-translated. A native speaker should go through them, starting with the Terms of Service text.
+
 ## Known issues and limitations
 
 - [#26](https://github.com/deuvarney/yet-another-tv-website/issues/26): in demo mode, **Popular** does not load after you scroll to the end of **Trending**.
 - Demo mode only has what the snapshot holds: about 300 popular shows, with no episode trailers, and its data ages between deploys. Anything else says "That one isn't in the demo".
 - Pages are built in the browser, so search engines index only the home and terms pages, and a deep link first goes through a 404 response and a redirect.
 - Needs a TMDB key for live data, and TMDB's rate limits apply to that key.
-- Tested in Chromium only. Translations are English only. Not tested with screen readers.
+- Tested in Chromium only. Not tested with screen readers. The translations are unreviewed (see Translations).
+- Languages have no URLs of their own (GitHub Pages serves one file for every address), so search engines and link previews only see English.
 - Open ideas and smaller issues are tracked in [GitHub issues](https://github.com/deuvarney/yet-another-tv-website/issues). Not tracked yet: a skip-to-content link, windowing very long lists, and image compression.
 
 ## Licence and credits
