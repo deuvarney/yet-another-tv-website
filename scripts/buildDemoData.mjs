@@ -24,6 +24,7 @@ const MAX_SHOWS = 300;         // shows that get full detail pages (and are sear
 const SEARCH_SEEDS_PER_TERM = 4;
 const FULL_SEASON_LIMIT = 12;  // shows with more seasons keep only the first and the latest few
 const MAX_EPISODES_PER_SEASON = 50; // daily shows have "seasons" of hundreds of episodes
+const MAX_VIDEOS_PER_SEASON = 12;
 const CONCURRENCY = 8;
 
 // Search terms whose top results are added to the demo, so common searches find something.
@@ -152,9 +153,12 @@ await mapLimit(shows, CONCURRENCY, async (summary) => {
     const wanted = (info.seasons || []).map((season) => season.season_number).filter((number) => number > 0);
     const seasonNumbers = wanted.length <= FULL_SEASON_LIMIT ? wanted : [...new Set([wanted[0], ...wanted.slice(-4)])];
     for (const seasonNumber of seasonNumbers) {
-        const season = await tmdb(`tv/${summary.id}/season/${seasonNumber}`);
+        // Season videos ride along on the season request (append_to_response), so they cost no extra request
+        const season = await tmdb(`tv/${summary.id}/season/${seasonNumber}`, { append_to_response: 'videos' });
         if (!season) { continue; }
         requests++;
+        const videos = season.videos;
+        delete season.videos;
         season.episodes = (season.episodes || []).slice(0, MAX_EPISODES_PER_SEASON).map((episode) => ({
             ...pick(episode, ['id', 'name', 'overview', 'air_date', 'episode_number', 'season_number', 'still_path', 'runtime', 'vote_average', 'vote_count', 'production_code']),
             guest_stars: (episode.guest_stars || []).slice(0, 6).map((person) => pick(person, ['id', 'name', 'profile_path', 'character', 'order'])),
@@ -163,6 +167,16 @@ await mapLimit(shows, CONCURRENCY, async (summary) => {
         }));
         delete season._id;
         await write(`tv/${summary.id}/season/${seasonNumber}.json`, season);
+
+        // Trailers and clips (the Trailers & videos setting). The page only plays English YouTube videos, so only those are kept.
+        // Episode videos are not in the snapshot: they would cost one request per episode, and TMDB has few of them.
+        await write(`tv/${summary.id}/season/${seasonNumber}.videos.json`, {
+            id: season.id,
+            results: (videos?.results || [])
+                .filter((video) => video.site === 'YouTube' && video.iso_639_1 === 'en' && video.key)
+                .slice(0, MAX_VIDEOS_PER_SEASON)
+                .map((video) => pick(video, ['key', 'name', 'type', 'site', 'iso_639_1', 'official', 'published_at'])),
+        });
 
         // The season page's rotating poster carousel (English posters only, like the page)
         const images = await tmdb(`tv/${summary.id}/season/${seasonNumber}/images`, { include_image_language: 'en' });
