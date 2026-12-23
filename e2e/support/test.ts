@@ -34,19 +34,21 @@ export const test = base.extend<{ problems: string[] }>({
         // An installed clock starts at TODAY and keeps running; tests can jump it forward (page.clock.runFor) to reach timers
         await page.clock.install({ time: new Date(TODAY) });
         // Registered first: Playwright tries the most recently added route first, so the specific ones below win
-        await page.route(/^https?:\/\/(?!(127\.0\.0\.1|localhost))/, (route) => {
+        // On the context rather than the page: that also answers requests the service worker makes (see offline.spec.ts)
+        const context = page.context();
+        await context.route(/^https?:\/\/(?!(127\.0\.0\.1|localhost))/, (route) => {
             problems.push(`blocked request: ${route.request().url()}`);
             return route.abort();
         });
 
         const files = snapshot();
-        await page.route('**/demo-data/**', (route) => {
+        await context.route('**/demo-data/**', (route) => {
             const file = decodeURIComponent(new URL(route.request().url()).pathname.split('/demo-data/')[1]);
             return file in files
                 ? route.fulfill({ json: files[file] })
                 : route.fulfill({ status: 404, body: 'not in the demo' });
         });
-        await page.route(/(image\.tmdb\.org|i\.ytimg\.com)/, (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }));
+        await context.route(/(image\.tmdb\.org|i\.ytimg\.com)/, (route) => route.fulfill({ contentType: 'image/png', body: PIXEL, headers: { 'access-control-allow-origin': '*' } }));
         await use(problems);
         expect(problems, 'problems seen in the page').toEqual([]);
     }, { auto: true }],

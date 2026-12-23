@@ -32,6 +32,7 @@ import { useApplyCalmMotion } from '@/hooks/useCalmMotion';
 import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
 import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
 import basePath from '@/config/basePath';
+import { OfflineNotice, UpdateNotice } from '../Pwa';
 
 const WrappedTVSeasonsContainer = (/* props*/) => {
     const { showId = '0' } = useParams();
@@ -169,6 +170,9 @@ function AppContainerContent(props: AppContainerContentProps) {
             <footer className="footer">
                 <p className="footer-text">This product uses the TMDB API but is not endorsed or certified by <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">TMDB</a>.</p>
             </footer>
+            <OfflineNotice />
+            {/* The service worker only exists in a production build */}
+            {import.meta.env.PROD && <UpdateNotice />}
         </div>
     );
 }

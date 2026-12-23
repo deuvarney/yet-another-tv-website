@@ -28,6 +28,11 @@ export default tseslint.config(
         },
     },
     {
+        // The service worker has no window: it has its own globals
+        files: ['src/sw.ts', 'src/sw/**/*.ts'],
+        languageOptions: { globals: globals.serviceworker },
+    },
+    {
         // shadcn/ui components are generated upstream code (e.g. carousel syncs embla state in an effect)
         files: ['src/components/ui/**/*.{ts,tsx}'],
         rules: {

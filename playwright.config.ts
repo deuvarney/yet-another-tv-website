@@ -13,6 +13,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://127.0.0.1:${PORT}${BASE}/`,
+    // The site's service worker would answer requests before the tests' stand-ins could; only offline.spec.ts lets it run
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
