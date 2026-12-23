@@ -314,6 +314,16 @@
       line-height: 1.5;
       color: #aeb4c4;
     }
+
+    // Privacy caveat: set apart from the description so it isn't skimmed past
+    .settings-row-caution {
+      display: block;
+      margin-top: 0.6rem;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(252, 211, 77, 0.55);
+      font-style: italic;
+      color: #fcd34d;
+    }
   }
 
   &-title {

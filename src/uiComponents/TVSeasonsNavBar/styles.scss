@@ -1,7 +1,10 @@
 $left-bar-width: 20%;
 
 .TVSeasonsNavBar {
+    // A steady width (not a share of the window), so the panel looks the same on every show, season and episode page
     width: 25%;
+    min-width: 26rem;
+    max-width: 36rem;
     display: inline-block;
     vertical-align: top;
     background-color: rgba(41, 44, 51, 0.9);
@@ -37,7 +40,15 @@ $left-bar-width: 20%;
   .TVSeasonsNavBarList {
     list-style: none;
     padding: 0;
-    height: 100%;
+    margin: 0;
+    // Stays in place while the page scrolls, with its own scrollbar when the list is long (the panel background still runs the full height)
+    position: sticky;
+    top: var(--app-header-height, 63px);
+    max-height: calc(100dvh - var(--app-header-height, 63px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
     text-decoration: none;
     font-size: 1.4em;
     color: white;

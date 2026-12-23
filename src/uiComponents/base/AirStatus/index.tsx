@@ -1,13 +1,14 @@
 import { CalendarClock } from 'lucide-react';
-import { formatAirDate } from '@/utils/formatAirDate';
+import { formatAirDate, formatCountdown } from '@/utils/formatAirDate';
 import './styles.scss';
 
 /** "Airs Dec 29": shown in the sidebar for episodes that have not aired yet */
-export function EpisodeAirDate(props: { date: string }) {
+export function EpisodeAirDate(props: { date: string; /** Add "· In 6 days" */ withCountdown?: boolean }) {
+    const countdown = props.withCountdown ? formatCountdown(props.date) : '';
     return (
         <span className="episode-airs">
             <CalendarClock aria-hidden="true" />
-            <span><span className="sr-only">Airs on </span><span aria-hidden="true">Airs </span>{formatAirDate(props.date)}</span>
+            <span><span className="sr-only">Airs on </span><span aria-hidden="true">Airs </span>{formatAirDate(props.date)}{!!countdown && <strong className="episode-airs-countdown"> · {countdown}</strong>}</span>
         </span>
     );
 }

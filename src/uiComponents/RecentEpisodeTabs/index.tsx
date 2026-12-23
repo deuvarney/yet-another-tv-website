@@ -48,7 +48,7 @@ function RecentEpisodeTabContent(props: RecentEpisodeTabContentProps) {
                 <p className='RecentEpisodeTabContent-name'><span className='RecentEpisodeTabContent-number'>E{episode.episode_number}</span>{episode.name}</p>
                 <ul className='RecentEpisodeTabContent-meta'>
                     {isUpcoming && episode.air_date
-                        ? <li><EpisodeAirDate date={episode.air_date} /></li>
+                        ? <li><EpisodeAirDate date={episode.air_date} withCountdown /></li>
                         : !!episode.air_date && <li><CalendarDays aria-hidden="true" />{formatLongDate(episode.air_date)}</li>}
                     {!!runtime && <li><Clock aria-hidden="true" />{runtime}</li>}
                     {!!episode.vote_average && !isUpcoming && <li className="RecentEpisodeTabContent-rating"><Star aria-hidden="true" />{episode.vote_average.toFixed(1)}</li>}

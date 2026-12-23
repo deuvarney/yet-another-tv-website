@@ -23,6 +23,7 @@ import { EpisodeVideosResponse, Video } from '@/modules/moviedb-promise-main/src
 import BackgroundPageImages from '../base/BackgroundPageImages';
 import TVContentMainContainer from '../TVContentMainContainer';
 import VideosDialogListContent from '../SharedComponents';
+import VideosOptInNotice from '../SharedComponents/VideosOptInNotice';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useAppSelector } from '@/hooks/redux';
 import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
@@ -217,6 +218,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                         )}
 
                         <VideosDialogListContent videos={episodeVideos} title="Episode Videos" />
+                        <VideosOptInNotice scope="episode" />
 
                         {!!selectedEpisode?.guest_stars?.length &&
                             <ContentContainer>

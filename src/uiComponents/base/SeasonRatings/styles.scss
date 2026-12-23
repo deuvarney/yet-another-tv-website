@@ -1,0 +1,112 @@
+// Episode rating heatmap. --t runs 0 (lowest in the season) to 1 (highest). One blue-to-teal ramp that also changes in
+// lightness, so it reads without relying on red/green; every cell also prints its number.
+.season-ratings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2.2rem;
+  margin-bottom: 1.4rem;
+  font-size: 1.4rem;
+  color: #aeb4c4;
+
+  span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+  }
+
+  svg {
+    align-self: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: #fcd34d;
+    fill: #fcd34d;
+  }
+
+  strong {
+    font-size: 1.7rem;
+    color: #f4f5f8;
+  }
+
+  em {
+    font-style: normal;
+    color: #c4c9d6;
+    max-width: 24rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.season-ratings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.season-rating-cell {
+  --t: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 5.2rem;
+  height: 5.2rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: hsl(calc(225 - 55 * var(--t)) calc(30% + 40% * var(--t)) calc(22% + 28% * var(--t)));
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s cubic-bezier(0.3, 1.4, 0.5, 1), box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-3px) scale(1.06);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  // Light cells need dark text
+  &[data-light='true'] {
+    color: #08131f;
+  }
+
+  &[data-state='best'] {
+    box-shadow: 0 0 0 2px #fcd34d;
+  }
+
+  &[data-state='lowest'] {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45);
+  }
+
+  &[data-state='unrated'] {
+    background: rgba(255, 255, 255, 0.06);
+    border-style: dashed;
+    color: #8a90a2;
+  }
+}
+
+.season-rating-ep {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+.season-rating-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 600px) {
+  .season-rating-cell {
+    width: 4.6rem;
+    height: 4.6rem;
+  }
+}

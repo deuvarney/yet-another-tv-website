@@ -1,12 +1,12 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
-import type { CreatedBy, Crew, GuestStar } from '@/types/themoviedbTypes';
+import type { PersonCard } from '@/utils/credits';
 import './styles.scss';
 import PersonSVG from '../PlaceholderPersonSVG';
 import ImageLoader from '../ImageLoader';
 import { useCarouselPaging } from '@/hooks/useCarouselPaging';
 
 // TODO: Move to centralized location
-function getProfileImageJSX(personItem: CreatedBy | GuestStar | Crew) {
+function getProfileImageJSX(personItem: PersonCard) {
     return personItem.profile_path ?
         <ImageLoader
             src={`https://image.tmdb.org/t/p/w200${personItem.profile_path}`}
@@ -17,10 +17,12 @@ function getProfileImageJSX(personItem: CreatedBy | GuestStar | Crew) {
 }
 
 interface PeopleListProps {
-    peopleList: CreatedBy[] | GuestStar[] | Crew[];
+    peopleList: PersonCard[];
     title: string;
     showCharacter?: boolean;
     showJob?: boolean;
+    /** Show "62 episodes" under each person (when they are credited on more than one) */
+    showEpisodes?: boolean;
 }
 
 export function PeopleCarousel(props: PeopleListProps) {
@@ -42,14 +44,18 @@ export function PeopleCarousel(props: PeopleListProps) {
 
                                         {
                                             props.showCharacter &&
-                                            (personItem as GuestStar).character &&
-                                            <p className='PeopleList-createdBy-detail'>{(personItem as GuestStar).character}</p>
+                                            personItem.character &&
+                                            <p className='PeopleList-createdBy-detail'>{personItem.character}</p>
                                         }
 
                                         {
                                             props.showJob &&
-                                            (personItem as Crew).job &&
-                                            <p className='PeopleList-createdBy-detail'>{(personItem as Crew).job}</p>
+                                            personItem.job &&
+                                            <p className='PeopleList-createdBy-detail'>{personItem.job}</p>
+                                        }
+
+                                        {!!props.showEpisodes && !!personItem.episodeCount && personItem.episodeCount > 1 &&
+                                            <p className='PeopleList-createdBy-episodes'>{personItem.episodeCount} episodes</p>
                                         }
 
                                     </div>
@@ -88,14 +94,14 @@ export default function PeopleList(props: PeopleListProps) {
 
                             {
                                 props.showCharacter &&
-                                (personItem as GuestStar).character &&
-                                <p className='PeopleList-createdBy-detail'>{(personItem as GuestStar).character}</p>
+                                personItem.character &&
+                                <p className='PeopleList-createdBy-detail'>{personItem.character}</p>
                             }
 
                             {
                                 props.showJob &&
-                                (personItem as Crew).job &&
-                                <p className='PeopleList-createdBy-detail'>{(personItem as Crew).job}</p>
+                                personItem.job &&
+                                <p className='PeopleList-createdBy-detail'>{personItem.job}</p>
                             }
 
                         </div>
@@ -105,5 +111,27 @@ export default function PeopleList(props: PeopleListProps) {
             }
 
         </div>
+    );
+}
+
+/** The rest of the cast beyond the carousel: a compact list that opens on demand */
+export function FullCastList(props: { people: PersonCard[] }) {
+    if (!props.people.length) { return null; }
+    return (
+        <details className="full-cast">
+            <summary>
+                <span>Show full cast</span>
+                <span className="full-cast-count">{props.people.length} more</span>
+            </summary>
+            <ul className="full-cast-list">
+                {props.people.map((person, index) => (
+                    <li key={`${person.id}-${index}`}>
+                        <span className="full-cast-name">{person.name}</span>
+                        <span className="full-cast-role">{person.character}</span>
+                        {!!person.episodeCount && person.episodeCount > 1 && <span className="full-cast-episodes">{person.episodeCount} ep</span>}
+                    </li>
+                ))}
+            </ul>
+        </details>
     );
 }

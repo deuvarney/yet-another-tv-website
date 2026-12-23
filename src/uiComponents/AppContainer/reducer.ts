@@ -15,6 +15,7 @@ export type AppSettingsType = {
 
     // Dev/Experimental Settings
     isHomeFiltersEnabled: boolean;
+    isSeasonRatingsEnabled: boolean;
 }
 
 const initialState: AppSettingsType = {
@@ -27,6 +28,7 @@ const initialState: AppSettingsType = {
     isYoutubeEnabled: false,
 
     isHomeFiltersEnabled: false,
+    isSeasonRatingsEnabled: false,
 };
 
 
@@ -55,6 +57,10 @@ const appSettingsSlice = createSlice({
         
         setHomeFiltersEnabled(state, action: {type: string, payload: boolean}){
             state.isHomeFiltersEnabled = action.payload
+        },
+
+        setSeasonRatingsEnabled(state, action: {type: string, payload: boolean}){
+            state.isSeasonRatingsEnabled = action.payload
         }
     },
 });
@@ -65,6 +71,7 @@ export const {
     setDemoState,
     setYoutubeEnabled,
     setHomeFiltersEnabled,
+    setSeasonRatingsEnabled,
 } = appSettingsSlice.actions;
 export default appSettingsSlice.reducer;
 
