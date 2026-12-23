@@ -1,17 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { EpisodeAirDate } from '../base/AirStatus';
+import { getTVSeasonsNavBarEpisodeItems } from '../TVSeasonsNavBar/episodeNavItems';
 import { Helmet } from 'react-helmet-async';
 
 import { Link } from 'react-router-dom';
 
-import TVSeasonsSideNav, { TvSeasonsNavBarListItem } from '../TVSeasonsNavBar';
+import TVSeasonsSideNav from '../TVSeasonsNavBar';
 
 import './styles.scss';
 import { Season, Episode } from '../../types/themoviedbTypes';
 import { PeopleCarousel } from '../base/PeopleList';
 import ContentContainer from '../base/ContentContainer';
 import IconWithText from '../base/IconWIthText';
-import { ArrowLeftToLine, CalendarDays, ChevronDownIcon } from 'lucide-react';
+import { ArrowLeftToLine, CalendarDays, ChevronDownIcon, ChevronLeft, ChevronRight, Clock, Star } from 'lucide-react';
+import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
+import ImageLoader from '../base/ImageLoader';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
 
@@ -27,49 +29,6 @@ import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
 
 
-
-type TVSeasonsNavBarEpisodeItemsProps = {
-    activeItemId: number | string;
-    currentDate: number;
-    epiClickFn: (episodeNumber: number) => void;
-    episodes: Episode[];
-    seasonNumber: number;
-    showId: string;
-}
-
-function getTVSeasonsNavBarEpisodeItems(props: TVSeasonsNavBarEpisodeItemsProps): React.ReactNode[] {
-    const { activeItemId, currentDate, epiClickFn, episodes, seasonNumber, showId } = props;
-    const overviewItem = (
-        <TvSeasonsNavBarListItem
-            key={'overview'}
-            className='TVSeasons-NavBar-List-Item-Overview'
-            isActive={activeItemId === 'overview'}
-        >
-            <Link to={`/show/${showId}/season/${seasonNumber}`}>
-                <div className="TVSeasons-NavBar-List-Item-Overview-Link">{'Overview'}</div>
-            </Link>
-        </TvSeasonsNavBarListItem>
-    );
-
-
-    const episodesList = episodes.map((episode) => (
-        <TvSeasonsNavBarListItem
-            key={episode.id}
-            isActive={episode.id === activeItemId}>
-            <Link
-                to={`/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`}
-                className="season-name"
-                onClick={() => epiClickFn(episode.episode_number as number)}
-            >{episode.name}
-                {episode.air_date && new Date(episode.air_date).getTime() > currentDate ?
-                    <EpisodeAirDate date={episode.air_date} /> : null}
-            </Link>
-        </TvSeasonsNavBarListItem>
-    ));
-    episodesList.unshift(overviewItem);
-
-    return episodesList;
-}
 
 type TVSeasonContainerPropsType = {
     seasonNumber: number;
@@ -200,6 +159,10 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
         showId
     });
 
+    const selectedIndex = episodes.findIndex((episode) => episode.id === selectedEpisode.id);
+    const previousEpisode = selectedIndex > 0 ? episodes[selectedIndex - 1] : undefined;
+    const nextEpisode = selectedIndex >= 0 ? episodes[selectedIndex + 1] : undefined;
+
     const title = (tvShow?.name && Number.isInteger(seasonNumber) && Number.isInteger(selectedEpisode.episode_number) && selectedEpisode.name) &&
         `${tvShow.name} | Season ${seasonNumber} | (${selectedEpisode.episode_number}) ${selectedEpisode.name}` || 'Loading...' + " - YATW"
 
@@ -250,11 +213,44 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                         )
                     }
 
-                    <IconWithText>
-                        <CalendarDays size={14} />
-                        <p className="TVSeasonContainerName-AirDate">Air Date: {selectedEpisode.air_date}</p>
-                    </IconWithText>
-                    <p className="TVSeasonContainerName-Overview">{selectedEpisode.overview}</p>
+                    <ul className="episode-meta">
+                        <li className="episode-meta-chip episode-meta-code">S{seasonNumber} · E{selectedEpisode.episode_number}</li>
+                        {!!selectedEpisode.air_date && <li className="episode-meta-chip"><CalendarDays aria-hidden="true" />{formatLongDate(selectedEpisode.air_date)}</li>}
+                        {!!selectedEpisode.runtime && <li className="episode-meta-chip"><Clock aria-hidden="true" />{formatRuntime(selectedEpisode.runtime)}</li>}
+                        {!!selectedEpisode.vote_average && <li className="episode-meta-chip episode-meta-rating"><Star aria-hidden="true" />{selectedEpisode.vote_average.toFixed(1)}</li>}
+                    </ul>
+
+                    <div className="episode-body" data-has-still={!!selectedEpisode.still_path}>
+                        <p className="TVSeasonContainerName-Overview">{selectedEpisode.overview || 'No overview is available for this episode yet.'}</p>
+                        {!!selectedEpisode.still_path &&
+                            <ImageLoader
+                                key={selectedEpisode.still_path}
+                                src={`https://image.tmdb.org/t/p/w500${selectedEpisode.still_path}`}
+                                alt={`Still from ${selectedEpisode.name}`}
+                                aspectRatio='16/9'
+                                className='episode-still'
+                                placeholderComp={<div className="episode-still skeleton" />}
+                                fallbackComp={<div className="episode-still" />}
+                            />
+                        }
+                    </div>
+
+                    {(previousEpisode || nextEpisode) && (
+                        <nav className="episode-pager" aria-label="Episodes">
+                            {previousEpisode ? (
+                                <Link className="episode-pager-link" to={`/show/${showId}/season/${seasonNumber}/episode/${previousEpisode.episode_number}`} onClick={() => epiClick(previousEpisode.episode_number as number)}>
+                                    <ChevronLeft aria-hidden="true" />
+                                    <span><small>Previous</small><strong>{previousEpisode.episode_number}. {previousEpisode.name}</strong></span>
+                                </Link>
+                            ) : <span />}
+                            {nextEpisode ? (
+                                <Link className="episode-pager-link episode-pager-next" to={`/show/${showId}/season/${seasonNumber}/episode/${nextEpisode.episode_number}`} onClick={() => epiClick(nextEpisode.episode_number as number)}>
+                                    <span><small>Next</small><strong>{nextEpisode.episode_number}. {nextEpisode.name}</strong></span>
+                                    <ChevronRight aria-hidden="true" />
+                                </Link>
+                            ) : <span />}
+                        </nav>
+                    )}
                 </ContentContainer>
 
 

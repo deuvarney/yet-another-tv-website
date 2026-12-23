@@ -1,17 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { EpisodeAirDate } from '../base/AirStatus';
+import { getTVSeasonsNavBarEpisodeItems } from '../TVSeasonsNavBar/episodeNavItems';
 
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 
-import TVSeasonsSideNav, { TvSeasonsNavBarListItem } from '../TVSeasonsNavBar';
+import TVSeasonsSideNav from '../TVSeasonsNavBar';
 
 import './styles.scss';
 import { Season, Episode } from '@/types/themoviedbTypes';
-import ContentContainer, { ContentContainerLabel, ContentContainerLabelValue, ContextContainerText_H1 } from '../base/ContentContainer';
+import ContentContainer, { ContextContainerText_H1 } from '../base/ContentContainer';
 import IconWithText from '../base/IconWIthText';
-import { ArrowLeftToLine, ChevronDownIcon } from 'lucide-react';
+import { ArrowLeftToLine, ChevronDownIcon, Star, Tv } from 'lucide-react';
+import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
+import { EpisodeAirDate } from '../base/AirStatus';
 import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
 
 import { type CarouselApi } from "@/components/ui/carousel"
@@ -30,49 +32,6 @@ import usePrevious from '@/hooks/usePrevious';
 import ImageLoader from '../base/ImageLoader';
 import { PlaceholderPosterImageSVG } from '../base/PlaceHolderImageSVG';
 
-
-interface TVSeasonsNavBarEpisodeItemsProps {
-    activeItemId: number | string;
-    currentDate: number;
-    epiClickFn: (episodeNumber: number) => void;
-    episodes: Episode[];
-    seasonNumber: number;
-    showId: string;
-}
-
-function getTVSeasonsNavBarEpisodeItems(props: TVSeasonsNavBarEpisodeItemsProps): React.ReactNode[] {
-    const { activeItemId, currentDate, epiClickFn, episodes, seasonNumber, showId } = props;
-    const overviewItem = (
-        <TvSeasonsNavBarListItem
-            key={'overview'}
-            className='TVSeasons-NavBar-List-Item-Overview'
-            isActive={activeItemId === 'overview'}
-        >
-            <Link to={`/show/${showId}/season/${seasonNumber}`}>
-                <div className="TVSeasons-NavBar-List-Item-Overview-Link">{'Overview'}</div>
-            </Link>
-        </TvSeasonsNavBarListItem>
-    );
-
-
-    const episodesList = episodes.map((episode) => (
-        <TvSeasonsNavBarListItem
-            key={episode.id}
-            isActive={episode.id === activeItemId}>
-            <Link
-                to={`/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`}
-                className="season-name"
-                onClick={() => epiClickFn(episode.episode_number as number)}
-            >{episode.name}
-                {episode.air_date && new Date(episode.air_date).getTime() > currentDate ?
-                    <EpisodeAirDate date={episode.air_date} /> : null}
-            </Link>
-        </TvSeasonsNavBarListItem>
-    ));
-    episodesList.unshift(overviewItem);
-
-    return episodesList;
-}
 
 function getStatusText(season: Season, currentDate: number, lastEpisode?: Episode) {
     let statusText = '';
@@ -126,6 +85,8 @@ type TVSeasonContainerPropsType = {
     seasonNumber: number;
     showId: string;
 }
+
+const MAX_CAROUSEL_POSTERS = 12;
 
 function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const { seasonNumber, showId } = props;
@@ -234,7 +195,11 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
         showId,
     })
 
-    const seasonOverview = tvShow?.seasons?.[seasonNumber]?.overview;
+    // The season's own overview, falling back to the one on the show (matched by season number: the list index is off when there is no Season 0)
+    const seasonOverview = season?.overview || tvShow?.seasons?.find((item) => item.season_number === seasonNumber)?.overview;
+    const airedCount = episodes.filter((episode) => !!episode.air_date && new Date(episode.air_date).getTime() <= currentDate).length;
+    // Capped because every slide is loaded up front (see `eager` below)
+    const englishPosters = seasonImages.filter((image) => image.iso_639_1 === 'en').slice(0, MAX_CAROUSEL_POSTERS);
     const lastEpisode = season?.episodes?.at(-1);
     const statusText = getStatusText(season, currentDate, lastEpisode)
 
@@ -291,56 +256,105 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
 
                     <div className="TVSeasonOverviewContent-overview-main-cont">
                         <div className='TVSeasonOverviewContent-overview-details-cont'>
-                            <ContentContainerLabel>
-                                Status: <ContentContainerLabelValue>{statusText}</ContentContainerLabelValue>
-                            </ContentContainerLabel>
+                            <dl className="season-stats">
+                                <div className="season-stat" data-stat="status">
+                                    <dt>Status</dt>
+                                    <dd data-state={statusText === 'Airing now' ? 'airing' : undefined}>{statusText || '-'}</dd>
+                                </div>
+                                <div className="season-stat">
+                                    <dt>Premiered</dt>
+                                    <dd>{formatLongDate(season?.air_date) || 'TBA'}</dd>
+                                </div>
+                                <div className="season-stat">
+                                    <dt>Episodes</dt>
+                                    <dd>{episodes.length}{airedCount < episodes.length && airedCount > 0 ? <span className="season-stat-note"> · {airedCount} aired</span> : null}</dd>
+                                </div>
+                                <div className="season-stat">
+                                    <dt>Rating</dt>
+                                    <dd>{season?.vote_average ? <><Star aria-hidden="true" className="season-stat-star" />{season.vote_average.toFixed(1)}</> : 'Not rated'}</dd>
+                                </div>
+                            </dl>
 
-                            <ContentContainerLabel>
-                                Air Date: <ContentContainerLabelValue>{season?.air_date}</ContentContainerLabelValue>
-                            </ContentContainerLabel>
-
-                            <ContentContainerLabel>
-                                Episode Count: <ContentContainerLabelValue>{season?.episodes?.length || 0}</ContentContainerLabelValue>
-                            </ContentContainerLabel>
-
-                            <ContentContainerLabel>
-                                Rating: <ContentContainerLabelValue>{season?.vote_average ? season.vote_average.toFixed(1) : 'Not rated'}</ContentContainerLabelValue>
-                            </ContentContainerLabel>
                             {!!seasonOverview &&
-                                <ContentContainerLabel>
-                                    Overview: <ContentContainerLabelValue>{seasonOverview}</ContentContainerLabelValue>
-                                </ContentContainerLabel>
+                                <section className="season-about">
+                                    <h2>About this season</h2>
+                                    <p>{seasonOverview}</p>
+                                </section>
                             }
                         </div>
                         <div className='TVSeasonOverviewContent-overview-seasonImages-cont'>
                             <Carousel opts={{ loop: true, align: 'center' }} setApi={setApi}>
                                 <CarouselContent>
                                     {
-                                        (seasonImages || []).length > 0 && seasonImages
-                                            .filter((image) => image.iso_639_1 === 'en')
-                                            .map((image, idx, arr) => {
-                                                return (
-                                                    <CarouselItem key={image.file_path ?? idx} className='TVSeasonOverviewContent-overview-seasonImages-img-cont'>
-                                                        {image.file_path ?
-                                                            <ImageLoader
-                                                                src={`https://image.tmdb.org/t/p/w300${image.file_path}`}
-                                                                alt={`Poster image of ${tvShow.name}`}
-                                                                className='TVSeasonOverviewContent-overview-seasonImages-img'
-                                                                placeholderComp={<PlaceholderPosterImageSVG className='animate-pulse TVSeasonOverviewContent-overview-seasonImages-img' />}
-                                                                fallbackComp={<PlaceholderPosterImageSVG className='TVSeasonOverviewContent-overview-seasonImages-img' />}
-                                                            />
-                                                            : <PlaceholderPosterImageSVG className='TVSeasonOverviewContent-overview-seasonImages-img' />
-                                                        }
-                                                        <p>Count: {idx + 1} of {arr.length}</p>
-                                                    </CarouselItem>
-                                                );
-                                            })
+                                        englishPosters.map((image, idx, arr) => {
+                                            return (
+                                                <CarouselItem key={image.file_path ?? idx} className='TVSeasonOverviewContent-overview-seasonImages-img-cont'>
+                                                    {image.file_path ?
+                                                        <ImageLoader
+                                                            src={`https://image.tmdb.org/t/p/w300${image.file_path}`}
+                                                            alt={`Poster image of ${tvShow.name}`}
+                                                            className='TVSeasonOverviewContent-overview-seasonImages-img'
+                                                            aspectRatio='2/3'
+                                                            // Slides rotate in from off-screen, so load them all up front: otherwise each one would pop in as it arrives
+                                                            eager
+                                                            placeholderComp={<PlaceholderPosterImageSVG className='animate-pulse TVSeasonOverviewContent-overview-seasonImages-img' />}
+                                                            fallbackComp={<PlaceholderPosterImageSVG className='TVSeasonOverviewContent-overview-seasonImages-img' />}
+                                                        />
+                                                        : <PlaceholderPosterImageSVG className='TVSeasonOverviewContent-overview-seasonImages-img' />
+                                                    }
+                                                    <p className="season-poster-count">{idx + 1} / {arr.length}</p>
+                                                </CarouselItem>
+                                            );
+                                        })
                                     }
                                 </CarouselContent>
                             </Carousel>
                         </div>
                     </div>
                 </ContentContainer>
+
+                {!!episodes.length &&
+                    <ContentContainer className="season-episodes">
+                        <h2 className="season-episodes-title">Episodes <span>{episodes.length}</span></h2>
+                        <ol className="season-episodes-grid">
+                            {episodes.map((episode, idx) => {
+                                const isUpcoming = !!episode.air_date && new Date(episode.air_date).getTime() > currentDate;
+                                const meta = [formatRuntime(episode.runtime)].filter(Boolean);
+                                return (
+                                    <li key={episode.id} style={{ '--i': idx % 8 } as React.CSSProperties}>
+                                        <Link
+                                            className="season-episode-card"
+                                            to={`/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`}
+                                        >
+                                            <div className="season-episode-still">
+                                                {episode.still_path ?
+                                                    <ImageLoader
+                                                        src={`https://image.tmdb.org/t/p/w300${episode.still_path}`}
+                                                        alt=""
+                                                        aspectRatio='16/9'
+                                                        className='season-episode-img'
+                                                        placeholderComp={<div className="season-episode-img skeleton" />}
+                                                        fallbackComp={<div className="season-episode-img season-episode-img-empty"><Tv aria-hidden="true" /></div>}
+                                                    />
+                                                    : <div className="season-episode-img season-episode-img-empty"><Tv aria-hidden="true" /></div>
+                                                }
+                                                <span className="season-episode-number">{episode.episode_number}</span>
+                                            </div>
+                                            <div className="season-episode-info">
+                                                <p className="season-episode-name">{episode.name}</p>
+                                                <p className="season-episode-meta">
+                                                    {isUpcoming && episode.air_date ? <EpisodeAirDate date={episode.air_date} /> : <span>{formatLongDate(episode.air_date)}</span>}
+                                                    {meta.map((item) => <span key={item}>{item}</span>)}
+                                                    {!!episode.vote_average && !isUpcoming && <span className="season-episode-rating"><Star aria-hidden="true" />{episode.vote_average.toFixed(1)}</span>}
+                                                </p>
+                                            </div>
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </ContentContainer>
+                }
 
                 <VideosDialogListContent videos={seasonVideos} title='Season Videos' />
             </TVContentMainContainer>

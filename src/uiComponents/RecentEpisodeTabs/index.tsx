@@ -9,6 +9,7 @@ import IconWithText from "../base/IconWIthText";
 import './styles.scss';
 import PlaceholderImageSVG from "../base/PlaceHolderImageSVG";
 import ImageLoader from "../base/ImageLoader";
+import { formatLongDate } from "@/utils/formatAirDate";
 
 interface RecentEpisodeImageProps {
     still_path: Episode["still_path"];
@@ -42,10 +43,10 @@ function RecentEpisodeTabContent(props: RecentEpisodeTabContentProps) {
             {/* <Link to={`/show/${showId}/season/${seasonNumber}`}><p>{seasonName}</p></Link> */}
             <BreadCrumbSeasons showShowTitle={false} showId={showId} seasonNumber={seasonNumber} seasonName={seasonName} />
             <Link to={`/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`}>
-                <p className='RecentEpisodeTabContent-name'>{episode.name}</p>
+                <p className='RecentEpisodeTabContent-name'><span className='RecentEpisodeTabContent-number'>E{episode.episode_number}</span>{episode.name}</p>
                 <IconWithText>
                     <CalendarDays size={18} />
-                    <p className='RecentEpisodeTabContent-date'>{episode.air_date}</p>
+                    <p className='RecentEpisodeTabContent-date'>{formatLongDate(episode.air_date)}</p>
                 </IconWithText>
                 <div className='RecentEpisodeTabContent-mainCont'>
                     <RecentEpisodeImage still_path={episode.still_path} name={episode.name} />

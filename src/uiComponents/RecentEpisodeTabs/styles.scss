@@ -30,6 +30,22 @@
 .RecentEpisodeTabContent {
     margin: 12px 16px;
 
+    &-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 3.2rem;
+        height: 2.4rem;
+        margin-right: 1rem;
+        padding: 0 0.8rem;
+        border-radius: 999px;
+        background: #3b82d6;
+        font-size: 1.3rem;
+        font-weight: 700;
+        vertical-align: middle;
+        color: #fff;
+    }
+
     &-name {
         font-size: 2rem;
         display: inline-block;

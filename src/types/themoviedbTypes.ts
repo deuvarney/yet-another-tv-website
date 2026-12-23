@@ -60,9 +60,11 @@ export type Season = {
     season_number?: number;
     episodes?: Episode[];
     vote_average?: number;
+    overview?: string;
 }
 
 export type Episode = MovieDBEpisode & {
+    runtime?: number | null;
     // air_date: string;
     // episode_number: number;
     // id: string;

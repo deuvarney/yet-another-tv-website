@@ -35,3 +35,45 @@
           }
     } 
 }
+
+// Show title above, season name below and bigger: the chain reads as a heading rather than small print
+.TVSeasonContainerName-Breadcrumb-Cont ol {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+
+    // The stacked lines don't need ">" separators
+    li[role='presentation'] {
+        display: none;
+    }
+}
+
+.TVSeasonContainerName-Breadcrumb-Home a {
+    font-size: 1.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: #aeb4c4;
+}
+
+.TVSeasonContainerName-Breadcrumb-Season-Trigger {
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: #f4f5f8;
+
+    a,
+    button {
+        font-size: inherit;
+        font-weight: inherit;
+    }
+
+    // Left-align the name with the title lines above it
+    button {
+        padding: 0;
+        gap: 0.8rem;
+    }
+
+    svg {
+        width: 1.8rem;
+        height: 1.8rem;
+    }
+}

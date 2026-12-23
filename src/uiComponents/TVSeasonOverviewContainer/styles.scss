@@ -25,27 +25,9 @@
                   width: 100%;
             }
 
-            // Details read as a top-aligned label/value list rather than floating mid-panel
             &-details-cont {
                   align-self: start;
                   margin: 0;
-
-                  .content-container-label {
-                        display: flex;
-                        flex-wrap: wrap;
-                        align-items: baseline;
-                        gap: 0 1.2rem;
-                        font-size: 1.8rem;
-                        padding: 1rem 0;
-                        color: #aeb4c4;
-                        border-bottom: 1px solid rgb(255 255 255 / 10%);
-                  }
-
-                  .content-container-label-value {
-                        font-size: 100%;
-                        font-weight: 500;
-                        color: #f4f5f8;
-                  }
             }
 
             @container (max-width: 600px) {
@@ -55,7 +37,7 @@
                   }
 
                   &-seasonImages-cont {
-                        width: 50%;
+                        width: 60%;
                   }
             }
 
@@ -107,4 +89,271 @@
 .TVSeasonOverviewContent-overview-seasonImages-img {
       border-radius: 14px;
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+
+
+// "Overview" is just a section label now: the season name above it is the heading
+.TVSeasonOverviewContent-cont .content-container-text-h1 {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #aeb4c4;
+      padding: 1.6rem 0 1.4rem;
+}
+
+// Key facts as tiles
+.season-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      margin: 0 0 2.4rem;
+}
+
+.season-stat {
+      padding: 1.2rem 1.6rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+
+      dt {
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #aeb4c4;
+            margin-bottom: 0.4rem;
+      }
+
+      dd {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #f4f5f8;
+
+            &[data-state='airing'] {
+                  color: #86efac;
+
+                  &::before {
+                        content: '';
+                        width: 0.9rem;
+                        height: 0.9rem;
+                        border-radius: 50%;
+                        background: currentColor;
+                        animation: season-badge-pulse 1.8s ease-out infinite;
+                  }
+            }
+      }
+
+      &-note {
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #aeb4c4;
+            white-space: nowrap;
+      }
+
+      &-star {
+            width: 1.8rem;
+            height: 1.8rem;
+            fill: #fbbf24;
+            color: #fbbf24;
+      }
+}
+
+.season-about {
+      h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #aeb4c4;
+            margin-bottom: 0.8rem;
+      }
+
+      p {
+            font-size: 1.7rem;
+            line-height: 1.7;
+            max-width: 68ch;
+            color: #e6e9f2;
+      }
+}
+
+.season-poster-count {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.2rem 1rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      font-size: 1.2rem;
+      font-variant-numeric: tabular-nums;
+      color: #c4c9d6;
+}
+
+// Episode cards
+.season-episodes-title {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      font-size: 2.2rem;
+      font-weight: 600;
+      margin-bottom: 1.8rem;
+
+      span {
+            padding: 0.1rem 1rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #c4c9d6;
+      }
+}
+
+.season-episodes-grid {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+      gap: 1.6rem;
+
+      li {
+            animation: yatw-fade-up 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+            animation-delay: calc(var(--i, 0) * 40ms);
+      }
+}
+
+.season-episode-card {
+      display: block;
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
+
+      &:hover,
+      &:focus-visible {
+            color: inherit;
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(90, 169, 245, 0.5);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      }
+}
+
+.season-episode-still {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #2c303c;
+
+      .season-episode-img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      .season-episode-card:hover & .season-episode-img {
+            transform: scale(1.05);
+      }
+}
+
+.season-episode-still .season-episode-img-empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.3);
+
+      svg {
+            width: 3.2rem;
+            height: 3.2rem;
+      }
+}
+
+.season-episode-number {
+      position: absolute;
+      top: 0.8rem;
+      left: 0.8rem;
+      min-width: 2.6rem;
+      height: 2.6rem;
+      padding: 0 0.7rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: rgba(10, 12, 20, 0.75);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      font-size: 1.3rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+}
+
+.season-episode-info {
+      padding: 1.1rem 1.4rem 1.3rem;
+}
+
+.season-episode-name {
+      font-size: 1.6rem;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+}
+
+.season-episode-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.2rem 1rem;
+      margin-top: 0.5rem;
+      font-size: 1.25rem;
+      color: #aeb4c4;
+
+      .episode-airs {
+            margin-top: 0;
+      }
+
+      > span:not(:first-child)::before {
+            content: '·';
+            margin-right: 1rem;
+      }
+}
+
+.season-episode-rating {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+
+      svg {
+            width: 1.2rem;
+            height: 1.2rem;
+            fill: #fbbf24;
+            color: #fbbf24;
+      }
+}
+
+// On the season page the season name is the page heading
+.TVSeasonOverviewContent-cont .TVSeasonContainerName-Breadcrumb-Season-Trigger {
+      font-size: 3.8rem;
+      line-height: 1.15;
+
+      svg {
+            width: 2.4rem;
+            height: 2.4rem;
+      }
+}
+
+// The poster's frame is sized by its aspect ratio, so keep it at poster width instead of stretching to the whole column
+.TVSeasonOverviewContent-overview-seasonImages-img-cont > div {
+      max-width: 300px;
+      margin: 0 auto;
 }

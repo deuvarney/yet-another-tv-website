@@ -9,6 +9,8 @@ interface ImageLoaderProps {
     placeholderComp?: React.ReactNode;
     className?: string;
     aspectRatio?: string;
+    /** Load right away instead of waiting until the image is near the viewport (e.g. carousel slides that are off-screen but about to rotate in) */
+    eager?: boolean;
     /** Called once the image has finished loading, or failed (so callers can wait for it) */
     onSettled?: () => void;
     // Add other properties as needed
@@ -43,6 +45,7 @@ const ImageLoader = (props: ImageLoaderProps) => {
         placeholderComp = null,
         fallbackComp = null,
         aspectRatio = '',
+        eager = false,
         onSettled,
         ...rest
     } = props;
@@ -53,7 +56,7 @@ const ImageLoader = (props: ImageLoaderProps) => {
     const onSettledRef = useRef(onSettled);
     useEffect(() => { onSettledRef.current = onSettled; });
     // Without IntersectionObserver (very old browsers) just load everything straight away
-    const [isNearViewport, setIsNearViewport] = useState(typeof IntersectionObserver === 'undefined');
+    const [isNearViewport, setIsNearViewport] = useState(eager || typeof IntersectionObserver === 'undefined');
 
     // Lazy loading: don't request the image until its placeholder is close to the viewport
     useEffect(() => {
@@ -115,6 +118,8 @@ const ImageLoader = (props: ImageLoaderProps) => {
                         left: 0,
                     }}
                     {...rest}
+                    // Fade in instead of popping in once loaded
+                    className={`yatw-img-fade ${rest.className ?? ''}`}
                 />
             ) : DefaultPlaceholder)}
         </div>
