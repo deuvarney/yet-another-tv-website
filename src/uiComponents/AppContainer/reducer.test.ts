@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import reducer, { setApiKey, setDemoState, setHomeFiltersEnabled, setYoutubeEnabled } from './reducer';
+
+describe('app settings', () => {
+    it('start with everything optional switched off', () => {
+        const state = reducer(undefined, { type: '@@init' });
+        expect(state).toMatchObject({ apiKey: '', demoState: 'idle', isYoutubeEnabled: false, isHomeFiltersEnabled: false, isSeasonRatingsEnabled: false });
+    });
+    it('keep what the demo snapshot told us when only the state changes', () => {
+        let state = reducer(undefined, setDemoState({ state: 'ready', generatedAt: '2026-12-01', popularPages: 8, trendingPages: 4 }));
+        state = reducer(state, setDemoState({ state: 'unavailable' }));
+        expect(state).toMatchObject({ demoState: 'unavailable', demoGeneratedAt: '2026-12-01', demoPopularPages: 8, demoTrendingPages: 4 });
+    });
+    it('store the key and the toggles', () => {
+        let state = reducer(undefined, setApiKey('abc'));
+        state = reducer(state, setYoutubeEnabled(true));
+        state = reducer(state, setHomeFiltersEnabled(true));
+        expect(state).toMatchObject({ apiKey: 'abc', isYoutubeEnabled: true, isHomeFiltersEnabled: true });
+    });
+});
