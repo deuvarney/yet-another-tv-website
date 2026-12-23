@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, Youtube } from 'lucide-react';
+import { CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, CirclePlay } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -54,7 +54,7 @@ export default function Settings() {
     }, [])
 
     function onAPIKeyInputDoubleClick(evt: React.MouseEvent<HTMLInputElement>) {
-        if (process.env.NODE_ENV === 'development') {
+        if (import.meta.env.DEV) {
             // In Development, Dynamically import the moviedbapi key and set the value of the input from the event
             import('@/config/apiKeys').then((apiKeysConfig) => {
                 const apiKey = apiKeysConfig.movieDbApiKey;
@@ -235,7 +235,7 @@ export default function Settings() {
 
                     <section className='settings-card' aria-label='Features'>
                         <div className='settings-row'>
-                            <span className='settings-card-icon'><Youtube aria-hidden='true' /></span>
+                            <span className='settings-card-icon'><CirclePlay aria-hidden='true' /></span>
                             <div className='settings-row-text'>
                                 <Label className='settings-row-title' htmlFor={useVideoId}>Trailers &amp; videos</Label>
                                 <p id={`${useVideoId}-desc`}>

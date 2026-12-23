@@ -22,14 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'yarn'
       - name: Install dependencies
-        run: yarn install
+        run: yarn install --frozen-lockfile
       - name: Install dependencies for moviedb-promise-main
         working-directory: src/modules/moviedb-promise-main
         run: yarn install
@@ -42,7 +42,7 @@ jobs:
         run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
       - name: Restore demo data cache
         id: demo-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: public/demo-data
           key: demo-data-${{ hashFiles('scripts/buildDemoData.mjs') }}-${{ steps.week.outputs.week }}
@@ -55,11 +55,11 @@ jobs:
       - name: Build
         run: yarn build
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        uses: actions/configure-pages@v6
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: './dist'
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
