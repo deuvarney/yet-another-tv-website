@@ -1,0 +1,85 @@
+// Placeholder portrait animations. CSS (not SMIL) so reduced-motion users get a still picture.
+.person-ph {
+  display: block;
+
+  &-halo {
+    transform-box: fill-box;
+    transform-origin: 60px 74px;
+    animation: person-ph-spin 40s linear infinite;
+  }
+
+  &-spark {
+    animation: person-ph-twinkle 3.6s ease-in-out infinite;
+
+    &-2 { animation-delay: 1.2s; }
+    &-3 { animation-delay: 2.1s; }
+  }
+
+  &-figure {
+    animation: person-ph-breathe 5s ease-in-out infinite;
+  }
+
+  // Blink: a quick squash of the eye, every few seconds
+  &-eye {
+    animation: person-ph-blink 5.5s infinite;
+  }
+
+  &-pupil {
+    animation: person-ph-look 6s ease-in-out infinite;
+  }
+
+  &-sweep {
+    animation: person-ph-sweep 5.5s ease-in-out infinite;
+  }
+}
+
+// Scale/translate keyframes act on the SVG user-space origin unless the box is fixed to the element itself
+.person-ph-eye,
+.person-ph-pupil,
+.person-ph-figure {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes person-ph-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes person-ph-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.4); }
+}
+
+@keyframes person-ph-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.6px); }
+}
+
+@keyframes person-ph-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.08); }
+}
+
+@keyframes person-ph-look {
+  0%, 10% { transform: translate(0, 0); }
+  22%, 36% { transform: translate(-2.2px, 0.6px); }
+  48%, 62% { transform: translate(2.2px, -0.4px); }
+  74%, 80% { transform: translate(0.6px, 1px); }
+  92%, 100% { transform: translate(0, 0); }
+}
+
+@keyframes person-ph-sweep {
+  0%, 55% { transform: translateX(0); }
+  100% { transform: translateX(240px); }
+}
+
+// Reduced motion: everything calms down except the eyes, which keep looking around (a tiny movement, and the point of the picture)
+@media (prefers-reduced-motion: reduce) {
+  .person-ph-halo,
+  .person-ph-spark,
+  .person-ph-figure,
+  .person-ph-sweep,
+  .person-ph-eye {
+    animation: none !important;
+  }
+}

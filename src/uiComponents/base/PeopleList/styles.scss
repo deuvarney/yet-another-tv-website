@@ -56,6 +56,8 @@
     color: #fff;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     transform: translateY(-50%);
+    touch-action: manipulation; // no double-tap-zoom delay on tap
+    -webkit-tap-highlight-color: transparent;
     opacity: 1;
     transition: opacity 0.25s, transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), background-color 0.2s, border-color 0.2s;
     z-index: 2;
@@ -65,14 +67,27 @@
         height: 2rem;
     }
 
-    &:hover:not(:disabled) {
-        background: #3b82d6;
-        border-color: #3b82d6;
-        transform: translateY(-50%) scale(1.1);
+    // Larger invisible hit area, so a thumb doesn't have to land on the 44px circle exactly
+    &::after {
+        content: '';
+        position: absolute;
+        inset: -0.8rem;
+        border-radius: 50%;
+    }
+
+    // Hover styling only where hover exists: on touch it would stay "stuck" blue after a tap
+    @media (hover: hover) {
+        &:hover:not(:disabled) {
+            background: #3b82d6;
+            border-color: #3b82d6;
+            transform: translateY(-50%) scale(1.1);
+        }
     }
 
     &:active:not(:disabled) {
-        transform: translateY(-50%) scale(0.95);
+        background: #3b82d6;
+        border-color: #3b82d6;
+        transform: translateY(-50%) scale(0.92);
     }
 
     &:focus-visible {
