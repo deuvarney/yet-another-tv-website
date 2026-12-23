@@ -11,7 +11,7 @@ import './styles.scss';
 import { Season, Episode } from '@/types/themoviedbTypes';
 import ContentContainer, { ContextContainerText_H2 } from '../base/ContentContainer';
 import IconWithText from '../base/IconWIthText';
-import { ArrowLeftToLine, CalendarDays, ChevronDownIcon, Layers, Star, Tv } from 'lucide-react';
+import { ArrowLeftToLine, CalendarDays, Layers, Star, Tv } from 'lucide-react';
 import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
 import { EpisodeAirDate } from '../base/AirStatus';
 import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
@@ -19,12 +19,11 @@ import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
 import { type CarouselApi } from "@/components/ui/carousel"
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import PageHero from '../base/PageHero';
-import { HeroTrail, SeasonSwitcher } from '../base/PageHero/trail';
+import { HeroMenu, HeroTrail, SeasonSwitcher } from '../base/PageHero/trail';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { Poster, TvSeasonImagesResponse, Video, VideosResponse } from '@/modules/moviedb-promise-main/src';
 import BackgroundPageImages from '../base/BackgroundPageImages';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import TVContentMainContainer from '../TVContentMainContainer';
 import VideosDialogListContent from '../SharedComponents';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
@@ -249,21 +248,18 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                                 {!!season?.vote_average && <li className="hero-chip" data-tone="star"><Star aria-hidden="true" />{season.vote_average.toFixed(1)}</li>}
                             </ul>
                             {isMobileView && (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger className="show-seasons-trigger">
-                                        Episodes
-                                        <ChevronDownIcon aria-hidden="true" size={18} />
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align='start' style={{ zIndex: 1 }}>
-                                        <TvEpisodeSideNav
-                                            episodesList={episodesList}
-                                            showId={showId}
-                                            selectedEpisode={selectedEpisode}
-                                            fullWidth
-                                            showBreadCrumb={false}
-                                        />
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
+                                <div className="hero-menu-row">
+                                    <HeroMenu
+                                        label="Episodes"
+                                        items={episodes.map((episode) => ({
+                                            key: episode.id ?? episode.episode_number ?? 0,
+                                            to: `/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`,
+                                            badge: episode.episode_number,
+                                            label: episode.name || `Episode ${episode.episode_number}`,
+                                            meta: !!episode.air_date && new Date(episode.air_date).getTime() > currentDate ? `Airs ${formatLongDate(episode.air_date)}` : undefined,
+                                        }))}
+                                    />
+                                </div>
                             )}
                         </PageHero>
 
@@ -329,9 +325,9 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                                                                 aspectRatio='16/9'
                                                                 className='season-episode-img'
                                                                 placeholderComp={<div className="season-episode-img skeleton" />}
-                                                                fallbackComp={<div className="season-episode-img season-episode-img-empty"><Tv aria-hidden="true" /></div>}
+                                                                fallbackComp={<div className="season-episode-img season-episode-img-empty image-empty"><Tv aria-hidden="true" /></div>}
                                                             />
-                                                            : <div className="season-episode-img season-episode-img-empty"><Tv aria-hidden="true" /></div>
+                                                            : <div className="season-episode-img season-episode-img-empty image-empty"><Tv aria-hidden="true" /></div>
                                                         }
                                                         <span className="season-episode-number">{episode.episode_number}</span>
                                                     </div>

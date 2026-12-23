@@ -11,13 +11,12 @@ import { Season, Episode } from '../../types/themoviedbTypes';
 import { PeopleCarousel } from '../base/PeopleList';
 import ContentContainer from '../base/ContentContainer';
 import IconWithText from '../base/IconWIthText';
-import { ArrowLeftToLine, CalendarDays, ChevronDownIcon, ChevronLeft, ChevronRight, Clock, Star } from 'lucide-react';
+import { ArrowLeftToLine, CalendarDays, ChevronLeft, ChevronRight, Clock, Star } from 'lucide-react';
 import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
 import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
 
 import PageHero from '../base/PageHero';
-import { HeroTrail } from '../base/PageHero/trail';
+import { HeroMenu, HeroTrail } from '../base/PageHero/trail';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
 import { EpisodeVideosResponse, Video } from '@/modules/moviedb-promise-main/src';
@@ -184,21 +183,19 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                             </ul>
                             <p className={`page-hero-overview${selectedEpisode.overview ? '' : ' page-hero-overview-empty'}`}>{selectedEpisode.overview || 'No overview is available for this episode yet.'}</p>
                             {isMobileView && (
-                                <DropdownMenu>
-                                    <DropdownMenuTrigger className="show-seasons-trigger">
-                                        Episodes
-                                        <ChevronDownIcon aria-hidden="true" size={18} />
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="start" style={{ zIndex: 1 }}>
-                                        <TvEpisodeSideNav
-                                            episodesList={episodesList}
-                                            showId={showId}
-                                            selectedEpisode={selectedEpisode}
-                                            fullWidth
-                                            showBreadCrumb={false}
-                                        />
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
+                                <div className="hero-menu-row">
+                                    <HeroMenu
+                                        label="Episodes"
+                                        items={episodes.map((episode) => ({
+                                            key: episode.id ?? episode.episode_number ?? 0,
+                                            to: `/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`,
+                                            badge: episode.episode_number,
+                                            label: episode.name || `Episode ${episode.episode_number}`,
+                                            meta: !!episode.air_date && new Date(episode.air_date).getTime() > currentDate ? `Airs ${formatLongDate(episode.air_date)}` : undefined,
+                                            active: episode.id === selectedEpisode.id,
+                                        }))}
+                                    />
+                                </div>
                             )}
                         </PageHero>
 

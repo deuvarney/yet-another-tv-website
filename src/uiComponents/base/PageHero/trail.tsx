@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, ChevronDown, ChevronRight } from 'lucide-react';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@radix-ui/react-dropdown-menu';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal } from '@radix-ui/react-dropdown-menu';
 import type { Season } from '@/types/themoviedbTypes';
 
 interface HeroTrailProps {
@@ -33,32 +33,90 @@ export function HeroTrail(props: HeroTrailProps) {
     );
 }
 
+export interface HeroMenuItem {
+    key: string | number;
+    to: string;
+    label: string;
+    /** A small number/text chip before the label (e.g. the episode number) */
+    badge?: string | number;
+    /** A smaller second line (e.g. "10 episodes · 2021") */
+    meta?: string;
+    active?: boolean;
+}
+
+interface HeroMenuProps {
+    label: string;
+    items: HeroMenuItem[];
+    /** Pushes the button to the end of its row (used beside the trail) */
+    alignEnd?: boolean;
+}
+
+/**
+ * A pill button that opens a list of links (seasons, episodes). The list is rendered in a portal, so it is never clipped by
+ * the hero card, and it scrolls when long (the current item is scrolled into view, and shadows hint at more above/below).
+ */
+export function HeroMenu(props: HeroMenuProps) {
+    const { label, items, alignEnd } = props;
+    // A leading column (number chip / check mark) only when something uses it, so plain lists aren't indented
+    const hasLead = items.some((item) => item.badge !== undefined || item.active);
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger className="hero-pill-button" data-align-end={alignEnd ? 'true' : undefined}>
+                {label}
+                <ChevronDown aria-hidden="true" />
+            </DropdownMenuTrigger>
+            <DropdownMenuPortal>
+                <DropdownMenuContent align="start" className="hero-menu" sideOffset={8} collisionPadding={12}>
+                    {items.map((item) => (
+                        <DropdownMenuItem key={item.key} asChild>
+                            <Link
+                                className="hero-menu-item"
+                                to={item.to}
+                                aria-current={item.active ? 'page' : undefined}
+                                // Long lists open at the current item instead of the top
+                                ref={item.active ? (el) => el?.scrollIntoView({ block: 'center' }) : undefined}
+                            >
+                                {hasLead && (
+                                    <span className="hero-menu-lead">
+                                        {item.badge !== undefined
+                                            ? <span className="hero-menu-badge">{item.badge}</span>
+                                            : (item.active && <Check aria-hidden="true" />)}
+                                    </span>
+                                )}
+                                <span className="hero-menu-text">
+                                    <span className="hero-menu-label">{item.label}</span>
+                                    {!!item.meta && <span className="hero-menu-meta">{item.meta}</span>}
+                                </span>
+                            </Link>
+                        </DropdownMenuItem>
+                    ))}
+                </DropdownMenuContent>
+            </DropdownMenuPortal>
+        </DropdownMenu>
+    );
+}
+
 interface SeasonSwitcherProps {
     showId: number | string;
     seasons?: Season[];
     currentSeasonNumber: number;
 }
 
-/** A pill that opens the list of seasons. Hidden for single-season shows. */
+/** The season picker beside the trail. Hidden for single-season shows. */
 export function SeasonSwitcher(props: SeasonSwitcherProps) {
     const { showId, seasons = [], currentSeasonNumber } = props;
     if (seasons.length < 2) { return null; }
     return (
-        <DropdownMenu>
-            <DropdownMenuTrigger className="hero-pill-button">
-                Seasons
-                <ChevronDown aria-hidden="true" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="hero-menu" sideOffset={8}>
-                {seasons.map((season) => (
-                    <DropdownMenuItem key={season.id ?? season.season_number} asChild>
-                        <Link className="hero-menu-item" to={`/show/${showId}/season/${season.season_number}`} aria-current={season.season_number === currentSeasonNumber ? 'page' : undefined}>
-                            <span className="hero-menu-check">{season.season_number === currentSeasonNumber && <Check aria-hidden="true" />}</span>
-                            {season.name}
-                        </Link>
-                    </DropdownMenuItem>
-                ))}
-            </DropdownMenuContent>
-        </DropdownMenu>
+        <HeroMenu
+            label="Seasons"
+            alignEnd
+            items={seasons.map((season) => ({
+                key: season.id ?? season.season_number ?? 0,
+                to: `/show/${showId}/season/${season.season_number}`,
+                label: season.name || `Season ${season.season_number}`,
+                meta: [season.episode_count ? `${season.episode_count} episodes` : '', season.air_date?.slice(0, 4)].filter(Boolean).join(' · '),
+                active: season.season_number === currentSeasonNumber,
+            }))}
+        />
     );
 }
