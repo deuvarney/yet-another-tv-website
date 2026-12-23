@@ -1,0 +1,54 @@
+import { test as base, expect } from '@playwright/test';
+import { snapshot, TODAY } from './snapshot';
+
+// A 1x1 transparent PNG, so images "load" without touching the TMDB image CDN
+export const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+/**
+ * `test` with the demo snapshot wired in:
+ * - "today" is TODAY (see snapshot.ts) and the app has no API key, so it runs in demo mode;
+ * - /demo-data/ requests are answered from the made-up snapshot, images from a 1x1 pixel, and anything else outside the
+ *   app (TMDB, YouTube...) is refused, so a test can't quietly depend on the network;
+ * - the test fails on uncaught errors and console errors in the page.
+ */
+export const test = base.extend<{ problems: string[] }>({
+    problems: [async ({ page }, use) => {
+        const problems: string[] = [];
+        page.on('pageerror', (error) => {
+            // The demo client rejects for a show that isn't in the snapshot; the page shows a notice, but nothing catches the
+            // rejection (a minor loose end in the app, not what these tests are about)
+            if (error.message.startsWith('Not part of the demo data:')) { return; }
+            problems.push(`page error: ${error.message}`);
+        });
+        page.on('console', (message) => {
+            if (message.type() !== 'error') { return; }
+            // Chrome logs every 404 as a console error. Two kinds are expected: snapshot files that may not exist (the page after
+            // the last one, a show that isn't in the demo), which the app handles; and an app address opened directly, which
+            // GitHub Pages also answers with 404.html (status 404). A missing script, style or image is still a problem.
+            const url = message.location().url;
+            const isAddress = !/\.[a-z0-9]+$/i.test(new URL(url || 'http://x/').pathname);
+            if (message.text().includes('404') && (url.includes('/demo-data/') || isAddress)) { return; }
+            problems.push(`console error: ${message.text()}`);
+        });
+
+        await page.clock.setFixedTime(new Date(TODAY));
+        // Registered first: Playwright tries the most recently added route first, so the specific ones below win
+        await page.route(/^https?:\/\/(?!(127\.0\.0\.1|localhost))/, (route) => {
+            problems.push(`blocked request: ${route.request().url()}`);
+            return route.abort();
+        });
+
+        const files = snapshot();
+        await page.route('**/demo-data/**', (route) => {
+            const file = decodeURIComponent(new URL(route.request().url()).pathname.split('/demo-data/')[1]);
+            return file in files
+                ? route.fulfill({ json: files[file] })
+                : route.fulfill({ status: 404, body: 'not in the demo' });
+        });
+        await page.route(/image\.tmdb\.org/, (route) => route.fulfill({ contentType: 'image/png', body: PIXEL }));
+        await use(problems);
+        expect(problems, 'problems seen in the page').toEqual([]);
+    }, { auto: true }],
+});
+
+export { expect };
