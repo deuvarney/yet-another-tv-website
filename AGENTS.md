@@ -1,7 +1,7 @@
 # Agent instructions
 
 A client-only React 19 + TypeScript app (Vite 8, Redux Toolkit, React Router 7, Tailwind 4 + SCSS, shadcn/Radix) that shows TMDB TV data.
-Deployed to GitHub Pages at `/yet-another-tv-website/`. Package manager: Yarn 1 (corepack). Node 22. See [README.md](README.md) for what it is.
+Deployed to GitHub Pages at `/yet-another-tv-website/`. Package manager: Yarn 1 (corepack). Node 26. See [README.md](README.md) for what it is.
 
 ## Commands
 
@@ -82,7 +82,7 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 - The demo snapshot is deliberately **not** precached (thousands of files, added at deploy): it is cached as it is used.
 
 ### Runtime and dependencies
-- Node is pinned to 22 on purpose (`.nvmrc`, `engines`, CI). An upgrade (probably to 26) is planned for last. Dependabot ignores `@types/node` major bumps so the types stay matched to the runtime: bump both together.
+- Node is pinned to 26 (`.nvmrc`, CI; `engines` allows 22.19+, the minimum the dev tools need). When the next LTS arrives, change `.nvmrc`, both `node-version` lines in `.github/workflows/`, `engines` and the `@types/node` major together: Dependabot ignores `@types/node` major bumps so the types stay matched to the runtime.
 
 ## CI and pull requests
 - `main` is protected: the `check` job (`.github/workflows/ci.yml`) must pass. It runs lint, typecheck, unit tests, build, browser tests, Lighthouse and `yarn audit` of production dependencies.
