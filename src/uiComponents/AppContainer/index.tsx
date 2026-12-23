@@ -1,11 +1,11 @@
-import { BrowserRouter as Router, Route, Routes, Link, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 
 import SearchMovieContainer from '../SearchContainer';
 import './styles.scss';
 import Settings from '../Settings';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { toggleSettingsDialog } from '@/utils/actionsHander';
@@ -95,6 +95,25 @@ function AppRoutes() {
     )
 }
 
+/**
+ * Opening a page starts at its top (the window keeps its scroll position across route changes otherwise). Switching between
+ * episodes of one season, and back/forward navigation, are left alone.
+ */
+function ScrollToTop() {
+    const { pathname } = useLocation();
+    const navigationType = useNavigationType();
+    const pageKey = pathname.replace(/\/episode\/\d+\/?$/, '');
+    const previousPageKey = useRef(pageKey);
+
+    useLayoutEffect(() => {
+        if (previousPageKey.current === pageKey) { return; }
+        previousPageKey.current = pageKey;
+        if (navigationType !== 'POP') { window.scrollTo(0, 0); }
+    }, [pageKey, navigationType]);
+
+    return null;
+}
+
 interface AppContainerContentProps {
     apiKey: string;
     // Whether there is anything to show: the visitor's own key, or the bundled demo data
@@ -109,8 +128,20 @@ function AppContainerContent(props: AppContainerContentProps) {
     const showSearchBar = !isTOSPage;
     const { hasData, isResolvingMode } = props;
 
+    // The sticky side panels and toolbars sit just below the header, whatever height it has (taller on phones)
+    useEffect(() => {
+        const header = document.querySelector<HTMLElement>('.app-header');
+        if (!header) { return; }
+        const setHeight = () => document.documentElement.style.setProperty('--app-header-height', `${header.offsetHeight}px`);
+        setHeight();
+        const observer = new ResizeObserver(setHeight);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <div className="AppContainer">
+            <ScrollToTop />
             <DemoBanner />
             <header className="app-header">
                 <Link aria-label="Home" className='app-header-logo' to="/"><YATWLogo className='h-12 pt-1' /></Link>
