@@ -1,0 +1,258 @@
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  margin: 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #161922;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.35);
+  animation: yatw-fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  &-media {
+    position: absolute;
+    // Room above the frame so the picture can slide down without showing an edge
+    inset: -14rem 0 0 0;
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+
+      &[data-loaded='true'] {
+        opacity: 0.85;
+      }
+    }
+  }
+
+  // Dark on the text side, lighter on the picture side, and a fade to the panel colour along the bottom
+  &-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(12, 14, 22, 0.92) 0%, rgba(12, 14, 22, 0.72) 45%, rgba(12, 14, 22, 0.25) 100%),
+      linear-gradient(180deg, transparent 55%, rgba(12, 14, 22, 0.85) 100%);
+  }
+
+  &-content {
+    position: relative;
+    padding: 3.2rem 3.2rem 3rem;
+
+    @media (max-width: 600px) {
+      padding: 2rem 1.6rem 2.2rem;
+    }
+  }
+
+  // The scrim must stay readable when the picture is a bright still
+  &-title {
+    margin: 0;
+    font-size: clamp(3.4rem, 5vw, 5.6rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+    color: #fff;
+  }
+
+  &-eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1.2rem;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: #c4c9d6;
+
+    a {
+      color: #dfe3ee;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+
+    &-sep {
+      opacity: 0.5;
+    }
+  }
+
+  &-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin: 1.8rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &-overview {
+    max-width: 78ch;
+    margin: 1.8rem 0 0;
+    font-size: 1.8rem;
+    line-height: 1.65;
+    color: #eceef5;
+  }
+}
+
+// Info chip used in hero headers (status, year, rating...)
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #eef0f6;
+
+  svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    color: #7dbcf8;
+  }
+
+  &[data-tone='accent'] {
+    background: #3b82d6;
+    border-color: transparent;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  &[data-tone='live'] {
+    background: rgba(74, 222, 128, 0.18);
+    border-color: rgba(74, 222, 128, 0.3);
+    color: #bbf7d0;
+  }
+
+  &[data-tone='star'] svg {
+    fill: #fbbf24;
+    color: #fbbf24;
+  }
+}
+
+// Back / trail row above a page title
+.page-hero-eyebrow {
+  .page-hero-eyebrow-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-weight: 600;
+
+    svg {
+      width: 1.8rem;
+      height: 1.8rem;
+      transition: transform 0.2s;
+    }
+
+    &:hover svg {
+      transform: translateX(-3px);
+    }
+  }
+
+  .page-hero-eyebrow-sep {
+    width: 1.6rem;
+    height: 1.6rem;
+    opacity: 0.55;
+  }
+}
+
+// Pill button used in hero headers (season switcher, episode list on phones)
+.hero-pill-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+  padding: 0.5rem 1.4rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #fff;
+  transition: background-color 0.2s, transform 0.2s;
+
+  svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+
+  &:hover,
+  &[data-state='open'] {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.hero-menu {
+  z-index: 50;
+  min-width: 22rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: 0.6rem;
+  border-radius: 14px;
+  background: rgba(20, 22, 30, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  animation: yatw-pop-in 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.hero-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  font-size: 1.6rem;
+  color: #e6e9f2;
+  outline: none;
+
+  &[data-highlighted],
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+  }
+
+  &[aria-current='page'] {
+    font-weight: 700;
+    color: #7dbcf8;
+  }
+}
+
+.hero-menu-check {
+  display: inline-flex;
+  width: 1.6rem;
+
+  svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}
+
+// Phones: opens the season / episode list from the hero
+.show-seasons-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.8rem;
+  padding: 0.8rem 1.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: #fff;
+}
+

@@ -25,15 +25,15 @@ interface PeopleListProps {
 export function PeopleCarousel(props: PeopleListProps) {
     return (
         <div className="PeopleList-createdBy">
-            <div className="PeopleList-createdBy-label">{props.title}</div>
+            <h2 className="section-title">{props.title}</h2>
             <Carousel opts={{dragFree: false, skipSnaps: true}}>
                 <CarouselContent >
                     {
                         props.peopleList.map((personItem, index) => {
                             return (
                                 // Crew members can appear more than once (one entry per job), so the id alone isn't a unique key
-                                <CarouselItem key={`${personItem.id}-${index}`} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 text-center">
-                                    <div className='PeopleList-createdBy-item flex aspect-square items-center justify-center p-6'>
+                                <CarouselItem key={`${personItem.id}-${index}`} className="basis-auto text-center">
+                                    <div className='PeopleList-createdBy-item flex flex-col items-center' style={{ '--i': Math.min(index, 8) } as React.CSSProperties}>
                                         {getProfileImageJSX(personItem)}
                                         <p className='PeopleList-createdBy-name'>{personItem.name}</p>
 
@@ -75,7 +75,7 @@ export default function PeopleList(props: PeopleListProps) {
     return (
         // TODO: Create a stylesheet
         <div className="PeopleList-createdBy">
-            <div className="PeopleList-createdBy-label">{props.title}</div>
+            <h2 className="section-title">{props.title}</h2>
             {
                 peopleList.map((personItem) => {
                     return (

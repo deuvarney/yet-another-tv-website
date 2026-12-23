@@ -14,8 +14,12 @@
       &-overview {
             &-main-cont {
                   display: grid;
-                  grid-template-columns: repeat(2, minmax(200px, 1fr));
-                  gap: 24px;
+                  grid-template-columns: minmax(0, 1fr);
+                  gap: 32px;
+
+                  &[data-has-posters='true'] {
+                        grid-template-columns: minmax(0, 1fr) minmax(200px, 30rem);
+                  }
             }
 
             &-details-cont,
@@ -31,7 +35,8 @@
             }
 
             @container (max-width: 600px) {
-                  &-main-cont {
+                  &-main-cont,
+                  &-main-cont[data-has-posters='true'] {
                         grid-auto-flow: row;
                         grid-template-columns: repeat(1, 1fr);
                   }
@@ -92,93 +97,11 @@
 }
 
 
-// "Overview" is just a section label now: the season name above it is the heading
-.TVSeasonOverviewContent-cont .content-container-text-h1 {
-      font-size: 1.4rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #aeb4c4;
-      padding: 1.6rem 0 1.4rem;
-}
-
-// Key facts as tiles
-.season-stats {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-      margin: 0 0 2.4rem;
-}
-
-.season-stat {
-      padding: 1.2rem 1.6rem;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-
-      dt {
-            font-size: 1.2rem;
-            font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: #aeb4c4;
-            margin-bottom: 0.4rem;
-      }
-
-      dd {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            margin: 0;
-            font-size: 2rem;
-            font-weight: 600;
-            color: #f4f5f8;
-
-            &[data-state='airing'] {
-                  color: #86efac;
-
-                  &::before {
-                        content: '';
-                        width: 0.9rem;
-                        height: 0.9rem;
-                        border-radius: 50%;
-                        background: currentColor;
-                        animation: season-badge-pulse 1.8s ease-out infinite;
-                  }
-            }
-      }
-
-      &-note {
-            font-size: 1.3rem;
-            font-weight: 500;
-            color: #aeb4c4;
-            white-space: nowrap;
-      }
-
-      &-star {
-            width: 1.8rem;
-            height: 1.8rem;
-            fill: #fbbf24;
-            color: #fbbf24;
-      }
-}
-
-.season-about {
-      h2 {
-            font-size: 1.4rem;
-            font-weight: 600;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: #aeb4c4;
-            margin-bottom: 0.8rem;
-      }
-
-      p {
-            font-size: 1.7rem;
-            line-height: 1.7;
-            max-width: 68ch;
-            color: #e6e9f2;
-      }
+.season-about-text {
+      font-size: 1.8rem;
+      line-height: 1.75;
+      max-width: 70ch;
+      color: #e6e9f2;
 }
 
 .season-poster-count {
@@ -341,16 +264,6 @@
       }
 }
 
-// On the season page the season name is the page heading
-.TVSeasonOverviewContent-cont .TVSeasonContainerName-Breadcrumb-Season-Trigger {
-      font-size: 3.8rem;
-      line-height: 1.15;
-
-      svg {
-            width: 2.4rem;
-            height: 2.4rem;
-      }
-}
 
 // The poster's frame is sized by its aspect ratio, so keep it at poster width instead of stretching to the whole column
 .TVSeasonOverviewContent-overview-seasonImages-img-cont > div {
