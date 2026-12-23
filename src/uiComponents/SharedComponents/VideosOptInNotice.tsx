@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Youtube, X } from 'lucide-react';
+import { CirclePlay, X } from 'lucide-react';
 import { toggleSettingsDialog } from '@/utils/actionsHander';
 import { useAppSelector } from '@/hooks/redux';
 import { selectIsDemoMode, selectIsInitialStateLoaded, selectIsYoutubeEnabled } from '../AppContainer/selectors';
@@ -35,7 +35,7 @@ export default function VideosOptInNotice(props: VideosOptInNoticeProps) {
 
     return (
         <ContentContainer className="videos-opt-in">
-            <span className="videos-opt-in-icon"><Youtube aria-hidden="true" /></span>
+            <span className="videos-opt-in-icon"><CirclePlay aria-hidden="true" /></span>
             <div className="videos-opt-in-text">
                 <strong>Trailers and clips are turned off</strong>
                 <p>Turn on <em>Trailers &amp; videos</em> in Settings to watch this {props.scope}&apos;s trailers and clips here, when TMDB has any.</p>

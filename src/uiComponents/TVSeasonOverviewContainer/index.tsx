@@ -135,7 +135,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
 
     //  TODO: Move this to its own custom hook
     React.useEffect(() => {
-        let intervalId: NodeJS.Timeout | undefined;
+        let intervalId: ReturnType<typeof setInterval> | undefined;
 
         function setupAutoScroll() {
             if (api) {
