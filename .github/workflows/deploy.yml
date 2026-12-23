@@ -7,15 +7,27 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Never cancel a deploy midway: a newer run waits for the current one to finish
 concurrency:
   group: 'pages'
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  # The same checks as a pull request (lint, types, unit tests, build, browser tests, audit). Pushes never skip the browser
+  # tests: the skip-e2e label only exists on pull requests.
+  check:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pull-requests: write # asked for by CI's "label" job, which does nothing outside pull requests
+
   deploy:
+    needs: check
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
