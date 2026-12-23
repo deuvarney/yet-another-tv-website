@@ -23,7 +23,13 @@ jobs:
       - name: Install dependencies for moviedb-promise-main
         working-directory: src/modules/moviedb-promise-main
         run: yarn install
-      - run: yarn lint
-      - run: yarn build
+      - name: Lint
+        run: yarn lint
+      - name: Type check
+        run: yarn typecheck
+      - name: Unit tests
+        run: yarn test
+      - name: Build
+        run: yarn build
       - name: Audit production dependencies
         run: yarn audit --groups dependencies
