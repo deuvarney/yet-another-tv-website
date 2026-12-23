@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, KeySquare, LoaderCircle, Settings2, ShieldCheck, Youtube } from 'lucide-react';
+import { CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, Youtube } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -12,8 +12,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { registerToggleSettingsDialogHandler, unRegisterToggleSettingsDialogHandler } from '@/utils/actionsHander';
 import { Link } from 'react-router-dom';
-import { updateAPIKey, updateIsHomeFiltersEnabled, updateIsYoutubeEnabled } from '../AppContainer/actionCreators';
-import { selectAPIKey, selectIsDemoMode, selectIsHomeFiltersEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
+import { updateAPIKey, updateIsHomeFiltersEnabled, updateIsSeasonRatingsEnabled, updateIsYoutubeEnabled } from '../AppContainer/actionCreators';
+import { selectAPIKey, selectIsDemoMode, selectIsHomeFiltersEnabled, selectIsSeasonRatingsEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import { TMDB_KEY_HELP_URL, useDemoDate } from '../DemoMode/useDemo';
 
 export default function Settings() {    
@@ -22,11 +22,13 @@ export default function Settings() {
     const existingAPIKey = useAppSelector(selectAPIKey);
     const isYoutubeVideosEnabled = useAppSelector(selectIsYoutubeEnabled);
     const isHomeFiltersEnabled = useAppSelector(selectIsHomeFiltersEnabled);
+    const isSeasonRatingsEnabled = useAppSelector(selectIsSeasonRatingsEnabled);
     const isDemoMode = useAppSelector(selectIsDemoMode);
     const demoDate = useDemoDate();
 
     const useVideoId = useId();
     const useHomeFilterId = useId();
+    const useSeasonRatingsId = useId();
 
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<Error|null>(null);
@@ -140,6 +142,10 @@ export default function Settings() {
         dispatch(updateIsHomeFiltersEnabled([isChecked]));
     }, [dispatch]);
 
+    const onSeasonRatingsEnabledChanged = useCallback((isChecked: boolean) => {
+        dispatch(updateIsSeasonRatingsEnabled([isChecked]));
+    }, [dispatch]);
+
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>
@@ -243,6 +249,14 @@ export default function Settings() {
                                 <p id={`${useHomeFilterId}-desc`}>Filter the home page by origin country, language and genre. Still in development, so some visual quirks may appear.</p>
                             </div>
                             <Switch id={useHomeFilterId} aria-describedby={`${useHomeFilterId}-desc`} checked={isHomeFiltersEnabled} onCheckedChange={onHomeFiltersEnabledChanged} />
+                        </div>
+                        <div className='settings-row'>
+                            <span className='settings-card-icon' data-tone='experimental'><Grid3x3 aria-hidden='true' /></span>
+                            <div className='settings-row-text'>
+                                <Label className='settings-row-title' htmlFor={useSeasonRatingsId}>Episode ratings <span className='settings-pill' data-state='beta'>Experimental</span></Label>
+                                <p id={`${useSeasonRatingsId}-desc`}>Show a heatmap of every episode&apos;s rating on season pages, with the best and lowest episode marked.</p>
+                            </div>
+                            <Switch id={useSeasonRatingsId} aria-describedby={`${useSeasonRatingsId}-desc`} checked={isSeasonRatingsEnabled} onCheckedChange={onSeasonRatingsEnabledChanged} />
                         </div>
                     </section>
                 </div>

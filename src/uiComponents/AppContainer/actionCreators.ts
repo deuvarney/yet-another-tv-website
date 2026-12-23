@@ -1,13 +1,14 @@
 import { DispatchThunk } from "@/hooks/redux";
-import { setApiKey, setDemoState, setHomeFiltersEnabled, setIsInitiaLStateoaded, setYoutubeEnabled } from "./reducer";
+import { setApiKey, setDemoState, setHomeFiltersEnabled, setIsInitiaLStateoaded, setSeasonRatingsEnabled, setYoutubeEnabled } from "./reducer";
 import { loadDemoMeta } from "@/services/demo/demoData";
-import { selectAPIKey, selectDemoState, selectIsYoutubeEnabled, selectIsHomeFiltersEnabled } from "./selectors";
+import { selectAPIKey, selectDemoState, selectIsYoutubeEnabled, selectIsHomeFiltersEnabled, selectIsSeasonRatingsEnabled } from "./selectors";
 
 
 enum LOCAL_STORAGE_KEYS {
     TMDB_API_KEY = 'tmdbApiKey',
     IS_YOUTUBE_ENABLED = 'isYoutubeEnabled',
     IS_HOME_FILTERS_ENABLED = 'isHomeFiltersEnabled',
+    IS_SEASON_RATINGS_ENABLED = 'isSeasonRatingsEnabled',
 }
 
 export const updateAPIKey: DispatchThunk<[string, boolean?]> = ([apiKey, shouldSave = true]) => {
@@ -46,6 +47,18 @@ export const updateIsHomeFiltersEnabled: DispatchThunk<[boolean, boolean?]> = ([
     };
 }
 
+export const updateIsSeasonRatingsEnabled: DispatchThunk<[boolean, boolean?]> = ([isEnabled, shouldSave = true]) => {
+    return (dispatch, getState) => {
+        const isCurrentlyEnabled = selectIsSeasonRatingsEnabled(getState());
+        if (isCurrentlyEnabled !== isEnabled) {
+            dispatch(setSeasonRatingsEnabled(isEnabled));
+            if (shouldSave) {
+                localStorage.setItem(LOCAL_STORAGE_KEYS.IS_SEASON_RATINGS_ENABLED, isEnabled ? '1' : '0');
+            }
+        }
+    };
+}
+
 export const loadApplicationSettings: DispatchThunk = () => {
     return (dispatch/*, getState*/) => {
         // Check if the tmdb API Key is already set in the user's browser and add it to redux state
@@ -62,6 +75,11 @@ export const loadApplicationSettings: DispatchThunk = () => {
         const localIsHomeFiltersEnabled = localStorage.getItem(LOCAL_STORAGE_KEYS.IS_HOME_FILTERS_ENABLED);
         if (localIsHomeFiltersEnabled) {
             dispatch(updateIsHomeFiltersEnabled([localIsHomeFiltersEnabled === '1']));
+        }
+
+        const localIsSeasonRatingsEnabled = localStorage.getItem(LOCAL_STORAGE_KEYS.IS_SEASON_RATINGS_ENABLED);
+        if (localIsSeasonRatingsEnabled) {
+            dispatch(updateIsSeasonRatingsEnabled([localIsSeasonRatingsEnabled === '1']));
         }
 
         // Only now do we know whether there is a key, so only now can the app decide between live data and the demo

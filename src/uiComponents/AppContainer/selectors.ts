@@ -51,3 +51,10 @@ export const selectDemoListPages = createSelector(
     appSettings,
     (appState) => ({ popular: appState.demoPopularPages, trending: appState.demoTrendingPages })
 )
+
+export const selectIsSeasonRatingsEnabled = createSelector(
+    appSettings,
+    (appState) => {
+        return appState.isSeasonRatingsEnabled;
+    }
+)

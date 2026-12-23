@@ -28,7 +28,7 @@ import TVContentMainContainer from '../TVContentMainContainer';
 import VideosDialogListContent from '../SharedComponents';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useAppSelector } from '@/hooks/redux';
-import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
+import { selectIsSeasonRatingsEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
 import { useGridColumns } from '@/hooks/useGridColumns';
 import SeasonRatings from '../base/SeasonRatings';
@@ -105,6 +105,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const [seasonVideos, setSeasonVideos] = useState<Video[]>([]);
     const isMobileView = useScreenWidth(600);
     const isVideoFeatureEnabled = useAppSelector(selectIsYoutubeEnabled);
+    const isSeasonRatingsEnabled = useAppSelector(selectIsSeasonRatingsEnabled);
     const prevIsVideoFeatureEnabled = usePrevious(isVideoFeatureEnabled);
 
 
@@ -319,7 +320,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                             </ContentContainer>
                         )}
 
-                        <SeasonRatings episodes={episodes} showId={showId} seasonNumber={seasonNumber} />
+                        {isSeasonRatingsEnabled && <SeasonRatings episodes={episodes} showId={showId} seasonNumber={seasonNumber} />}
 
                         {!!episodes.length &&
                             <ContentContainer className="season-episodes">
