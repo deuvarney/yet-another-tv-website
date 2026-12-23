@@ -6,7 +6,8 @@ import reactPlugin from '@vitejs/plugin-react'
 export default defineConfig((config) => {
   const {/*command,*/ mode} = config
   const env = loadEnv(mode, process.cwd())
-  const basepath = `${env.VITE_WEB_BASEPATH || '/'}`;
+  // Always end with a slash: index.html builds URLs as %BASE_URL%file, so "/repo" would give "/repofile"
+  const basepath = `${(env.VITE_WEB_BASEPATH || '').replace(/\/+$/, '')}/`;
 
   return {
     base: basepath,
