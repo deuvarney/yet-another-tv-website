@@ -245,3 +245,25 @@
   0%, 100% { transform: translateY(0) rotate(-3deg); opacity: 0.35; }
   50% { transform: translateY(-5px) rotate(3deg); opacity: 0.6; }
 }
+
+/* Bars that stick under the app header, tuck away while scrolling down and return on a small scroll up (useStickyToolbar) */
+.sticky-toolbar {
+  position: sticky;
+  top: var(--toolbar-top, 62px);
+  z-index: 30;
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s, background-color 0.25s, box-shadow 0.25s;
+}
+
+.sticky-toolbar[data-scrolled='true'] {
+  background: rgba(30, 32, 41, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+}
+
+/* An open filter popover keeps the bar in place, even while scrolling */
+.sticky-toolbar[data-hidden='true']:not(:has([data-state='open'])) {
+  transform: translateY(calc(-100% - 80px));
+  opacity: 0;
+  pointer-events: none;
+}

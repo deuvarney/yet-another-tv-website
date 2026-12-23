@@ -6,6 +6,7 @@ import { genreIdMapping } from "@/constants/tvGenreMappings";
 import { ShowListFilterOption } from "../PopularTvShowsContainer/ShowListFilters";
 import "./styles.scss";
 import { SearchedBarItem } from "../SearchContainer";
+import { useStickyToolbar } from "@/hooks/useScrollReveal";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { selectSearchedTVShowsListPageCanLoadMorePages, selectSearchedTVShowsListPageLoadedCount, selectSearchedTVShowsListPageResults, selectSearchListRequestIsLoading } from "../SearchContainer/selectors";
 import { queryMoreSearchListResults } from "../SearchContainer/actionCreators";
@@ -32,6 +33,8 @@ const decadeOf = (date?: string) => (date && date.length >= 4 ? `${date.slice(0,
 
 /** The results for one query, with filters over what's loaded so far. Keyed by query, so filters reset for a new search. */
 function FilteredResults(props: { query: string; results: TvResult[]; canLoadMore: boolean; isLoading: boolean; loadedPages: number; onLoadMore: () => void }) {
+    // The filters stay reachable while scrolling: tucked away on the way down, back as soon as you scroll up a bit
+    const toolbarProps = useStickyToolbar();
     const { query, canLoadMore, isLoading, loadedPages, onLoadMore } = props;
     // TMDB's pages can overlap when results shift between requests, which would repeat a show (and its React key)
     const results = useMemo(() => Array.from(new Map(props.results.map((show) => [show.id, show])).values()), [props.results]);
@@ -89,10 +92,11 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
     }
 
     return (
-        <>
+        <div className="search-results-page">
             <h1 className="text-4xl text-center my-4">{!results.length ? 'No ' : ''}Search Results for: <em>&quot;{query}&quot;</em></h1>
 
             {results.length > 1 && (
+                <div className="sticky-toolbar search-filters-bar" {...toolbarProps}>
                 <div className="search-filters" role="group" aria-label="Filter results">
                     <span className="show-filters-label"><Filter aria-hidden="true" />Filter</span>
                     <ShowListFilterOption title="Genres" listSet={options.genres} activeItems={genres} onApply={setGenres} />
@@ -114,6 +118,7 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
                     </label>
                     {hasActiveFilters && <button type="button" className="search-filters-clear" onClick={clearAll}><X aria-hidden="true" />Clear</button>}
                     <span className="search-filters-count" aria-live="polite">{hasActiveFilters ? `${filtered.length} of ${results.length} shown` : `${results.length} shown`}</span>
+                </div>
                 </div>
             )}
 
@@ -137,7 +142,7 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
             {hasActiveFilters && canLoadMore && !isLoading && filtered.length > 0 && (
                 <div className="search-load-more"><button type="button" onClick={onLoadMore}>Load more results</button></div>
             )}
-        </>
+        </div>
     );
 }
 

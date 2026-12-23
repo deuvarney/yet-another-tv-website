@@ -42,8 +42,8 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {children}
-      {/* A round glass button (px sizes: the page root font is 10px, so rem classes run small) */}
-      <DialogPrimitive.Close className="group absolute right-[14px] top-[14px] z-10 grid h-[40px] w-[40px] place-items-center rounded-full border border-white/15 bg-black/40 text-white/80 backdrop-blur-md transition-all duration-200 hover:rotate-90 hover:border-white/30 hover:bg-white/20 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#5aa9f5] active:scale-90 disabled:pointer-events-none">
+      {/* A round glass button (inline padding: a global button rule would otherwise push the icon off-centre; px sizes: the page root font is 10px, so rem classes run small) */}
+      <DialogPrimitive.Close style={{ padding: 0 }} className="group absolute right-[14px] top-[14px] z-10 grid h-[40px] w-[40px] place-items-center rounded-full border border-white/15 bg-black/40 text-white/80 backdrop-blur-md transition-all duration-200 hover:rotate-90 hover:border-white/30 hover:bg-white/20 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#5aa9f5] active:scale-90 disabled:pointer-events-none">
         <X className="h-[20px] w-[20px]" strokeWidth={2.25} />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>

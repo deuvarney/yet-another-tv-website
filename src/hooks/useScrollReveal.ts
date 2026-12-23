@@ -53,3 +53,29 @@ export function useScrollReveal(topOffset = 120, hideDistance = 12, revealDistan
 
     return state;
 }
+
+/**
+ * A bar that sticks just under the app header (whatever its height is: it is taller on phones, where the search drops to its own row),
+ * hides while scrolling down and returns after scrolling up a little. Spread the returned `props` on the bar's element
+ * and style it with `.sticky-toolbar` (see index.css).
+ */
+export function useStickyToolbar() {
+    const { revealed, scrolled } = useScrollReveal();
+    // A state-backed ref: the bar may render later than the component that owns the hook (e.g. once search results arrive)
+    const [toolbar, ref] = useState<HTMLDivElement | null>(null);
+    useEffect(() => {
+        const header = document.querySelector<HTMLElement>('.app-header');
+        if (!header || !toolbar) { return; }
+        const setOffset = () => toolbar.style.setProperty('--toolbar-top', `${header.offsetHeight}px`);
+        setOffset();
+        const observer = new ResizeObserver(setOffset);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, [toolbar]);
+
+    return {
+        ref,
+        'data-hidden': revealed ? undefined : 'true',
+        'data-scrolled': scrolled ? 'true' : undefined,
+    } as const;
+}
