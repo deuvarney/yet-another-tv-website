@@ -3,7 +3,11 @@
 // @ts-nocheck // Disable typescript checking for the whole file
 
 import axios, {AxiosRequestConfig} from 'axios';
-import {isObject, isString, merge, omit} from 'lodash';
+// One import per function: `import {...} from 'lodash'` pulls the whole library (~70 kB) into the site's bundle
+import isObject from 'lodash/isObject';
+import isString from 'lodash/isString';
+import merge from 'lodash/merge';
+import omit from 'lodash/omit';
 import PromiseThrottle from 'promise-throttle';
 import {HttpMethod, AuthenticationToken, RequestParams, SessionRequestParams, SessionResponse} from './types.ts';
 import * as types from './request-types.ts';
