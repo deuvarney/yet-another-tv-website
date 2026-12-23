@@ -3,6 +3,7 @@ import type { CreatedBy, Crew, GuestStar } from '@/types/themoviedbTypes';
 import './styles.scss';
 import PersonSVG from '../PlaceholderPersonSVG';
 import ImageLoader from '../ImageLoader';
+import { useCarouselPaging } from '@/hooks/useCarouselPaging';
 
 // TODO: Move to centralized location
 function getProfileImageJSX(personItem: CreatedBy | GuestStar | Crew) {
@@ -23,10 +24,12 @@ interface PeopleListProps {
 }
 
 export function PeopleCarousel(props: PeopleListProps) {
+    // Arrow buttons and arrow keys page by what is actually visible, so no one gets skipped
+    const paging = useCarouselPaging();
     return (
-        <div className="PeopleList-createdBy">
+        <div className="PeopleList-createdBy" onKeyDownCapture={paging.onKeyDownCapture}>
             <h2 className="section-title">{props.title}</h2>
-            <Carousel opts={{dragFree: false, skipSnaps: true}}>
+            <Carousel opts={{ align: 'start', dragFree: false, skipSnaps: true }} setApi={paging.setApi}>
                 <CarouselContent >
                     {
                         props.peopleList.map((personItem, index) => {
@@ -58,8 +61,8 @@ export function PeopleCarousel(props: PeopleListProps) {
 
                     }
                 </CarouselContent>
-                <CarouselPrevious className='people-nav people-nav-prev' variant='ghost' />
-                <CarouselNext className='people-nav people-nav-next' variant='ghost' />
+                <CarouselPrevious className='people-nav people-nav-prev' variant='ghost' onClick={paging.onPrevious} />
+                <CarouselNext className='people-nav people-nav-next' variant='ghost' onClick={paging.onNext} />
             </Carousel>
 
         </div>
