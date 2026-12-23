@@ -41,7 +41,7 @@
   }
 
   .movie-item-link:focus-visible & {
-    box-shadow: 0 0 0 3px #5aa9f5, 0 12px 28px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 0 0 3px var(--yatw-accent), 0 12px 28px rgba(0, 0, 0, 0.45);
   }
 }
 
@@ -123,8 +123,8 @@ img.movie-image {
   svg {
     width: 1.2rem;
     height: 1.2rem;
-    fill: #fcd34d;
-    color: #fcd34d;
+    fill: var(--yatw-warning);
+    color: var(--yatw-warning);
   }
 }
 
@@ -150,5 +150,5 @@ img.movie-image {
 .movie-release-date {
   margin-top: 0.3rem;
   font-size: 1.2rem;
-  color: #aeb4c4;
+  color: var(--yatw-text-muted);
 }

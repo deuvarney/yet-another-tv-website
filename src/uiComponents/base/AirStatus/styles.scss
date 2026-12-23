@@ -6,13 +6,13 @@
   margin-top: 0.3rem;
   font-size: 1.2rem;
   font-weight: 500;
-  color: #aeb4c4;
+  color: var(--yatw-text-muted);
 
   svg {
     flex-shrink: 0;
     width: 1.4rem;
     height: 1.4rem;
-    color: #7dbcf8;
+    color: var(--yatw-accent-light);
   }
 }
 
@@ -29,7 +29,7 @@
 
   &[data-state='airing'] {
     background: rgba(74, 222, 128, 0.16);
-    color: #86efac;
+    color: var(--yatw-success);
 
     // A soft pulsing dot says "live"
     &::before {
@@ -44,7 +44,7 @@
 
   &[data-state='upcoming'] {
     background: rgba(255, 255, 255, 0.09);
-    color: #c4c9d6;
+    color: var(--yatw-text-soft);
   }
 }
 
@@ -55,5 +55,5 @@
 
 .episode-airs-countdown {
   font-weight: 700;
-  color: #86efac;
+  color: var(--yatw-success);
 }

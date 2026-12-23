@@ -43,7 +43,7 @@
             font-size: 1.2rem;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: #aeb4c4;
+            color: var(--yatw-text-muted);
       }
 
       strong {
@@ -63,7 +63,7 @@
             flex-shrink: 0;
             width: 2.2rem;
             height: 2.2rem;
-            color: #7dbcf8;
+            color: var(--yatw-accent-light);
             transition: transform 0.2s;
       }
 
@@ -92,5 +92,5 @@
 
 .page-hero-overview-empty {
       font-style: italic;
-      color: #aeb4c4;
+      color: var(--yatw-text-muted);
 }

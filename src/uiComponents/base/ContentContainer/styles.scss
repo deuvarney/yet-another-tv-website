@@ -41,7 +41,7 @@
     font-weight: 700;
     letter-spacing: -0.01em;
     line-height: 1.2;
-    color: #f4f5f8;
+    color: var(--yatw-text);
 
     &::before {
         content: '';
@@ -49,7 +49,7 @@
         width: 4px;
         height: 1.1em;
         border-radius: 4px;
-        background: linear-gradient(#7dbcf8, #3b82d6);
+        background: linear-gradient(var(--yatw-accent-light), var(--yatw-accent-deep));
     }
 
     &-count {
@@ -58,7 +58,7 @@
         background: rgba(255, 255, 255, 0.1);
         font-size: 1.4rem;
         font-weight: 600;
-        color: #c4c9d6;
+        color: var(--yatw-text-soft);
     }
 }
 

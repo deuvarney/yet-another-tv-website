@@ -37,12 +37,12 @@
       margin: 0.2rem 0 0;
       font-size: 1.4rem;
       line-height: 1.45;
-      color: #aeb4c4;
+      color: var(--yatw-text-muted);
     }
 
     em {
       font-style: normal;
-      color: #e6e9f2;
+      color: var(--yatw-text-strong);
     }
   }
 
@@ -71,7 +71,7 @@
     flex-shrink: 0;
     margin: -0.4rem -0.6rem -0.4rem -0.6rem;
     border-radius: 999px;
-    color: #aeb4c4;
+    color: var(--yatw-text-muted);
     cursor: pointer;
 
     &:hover {

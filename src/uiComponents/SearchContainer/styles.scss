@@ -52,11 +52,11 @@ $container-width: 200px;
   width: 2rem;
   height: 2rem;
   margin-right: 1rem;
-  color: #aeb4c4;
+  color: var(--yatw-text-muted);
   transition: color 0.25s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
 
   .search-input-wrapper:focus-within > & {
-    color: #5aa9f5;
+    color: var(--yatw-accent);
     transform: scale(1.12);
   }
 }
@@ -74,7 +74,7 @@ $container-width: 200px;
   padding: 0;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.1);
-  color: #e6e9f2;
+  color: var(--yatw-text-strong);
   transition: background-color 0.2s, color 0.2s, transform 0.2s;
 
   svg {
@@ -97,7 +97,7 @@ $container-width: 200px;
   }
 
   &:focus-visible {
-    outline: 2px solid #5aa9f5;
+    outline: 2px solid var(--yatw-accent);
     outline-offset: 2px;
   }
 }
@@ -149,7 +149,7 @@ $container-width: 200px;
   outline: none;
 
   &::placeholder {
-    color: #aeb4c4;
+    color: var(--yatw-text-muted);
   }
 }
 

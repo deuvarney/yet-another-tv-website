@@ -1,7 +1,7 @@
 $main-background-color: #31343f;
 $nav-bar-color: #24262e;
 $surface-color: #3d4150;
-$accent-color: #5aa9f5; // keep in sync with --primary in index.css
+$accent-color: var(--yatw-accent); // keep in sync with --primary in index.css
 
 /* HSL */
 // $color1: hsla(227%, 13%, 22%, 1);

@@ -6,7 +6,7 @@
   gap: 0.6rem 2.2rem;
   margin-bottom: 1.4rem;
   font-size: 1.4rem;
-  color: #aeb4c4;
+  color: var(--yatw-text-muted);
 
   span {
     display: inline-flex;
@@ -18,18 +18,18 @@
     align-self: center;
     width: 1.5rem;
     height: 1.5rem;
-    color: #fcd34d;
-    fill: #fcd34d;
+    color: var(--yatw-warning);
+    fill: var(--yatw-warning);
   }
 
   strong {
     font-size: 1.7rem;
-    color: #f4f5f8;
+    color: var(--yatw-text);
   }
 
   em {
     font-style: normal;
-    color: #c4c9d6;
+    color: var(--yatw-text-soft);
     max-width: 24rem;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -77,7 +77,7 @@
   }
 
   &[data-state='best'] {
-    box-shadow: 0 0 0 2px #fcd34d;
+    box-shadow: 0 0 0 2px var(--yatw-warning);
   }
 
   &[data-state='lowest'] {

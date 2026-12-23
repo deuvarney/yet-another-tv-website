@@ -32,7 +32,7 @@
     font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: #aeb4c4;
+    color: var(--yatw-text-muted);
 
     svg {
       width: 1.6rem;
@@ -70,7 +70,7 @@
   }
 
   &[data-state='open'] {
-    border-color: #5aa9f5;
+    border-color: var(--yatw-accent);
     box-shadow: 0 0 0 3px rgba(90, 169, 245, 0.22);
   }
 
@@ -81,8 +81,8 @@
     height: 2rem;
     padding: 0 0.5rem;
     border-radius: 999px;
-    background: #5aa9f5;
-    color: #0d1726;
+    background: var(--yatw-accent);
+    color: var(--yatw-ink);
     font-size: 1.2rem;
     font-weight: 700;
     animation: yatw-pop-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
@@ -113,7 +113,7 @@
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  color: #f4f5f8;
+  color: var(--yatw-text);
   overflow: hidden;
 
   &-head {
@@ -130,7 +130,7 @@
 
     span {
       font-size: 1.3rem;
-      color: #aeb4c4;
+      color: var(--yatw-text-muted);
     }
   }
 
@@ -165,7 +165,7 @@
     grid-column: 1 / -1;
     padding: 2rem;
     text-align: center;
-    color: #aeb4c4;
+    color: var(--yatw-text-muted);
     font-size: 1.4rem;
   }
 }
@@ -193,7 +193,7 @@
     font-size: 1.5rem;
     font-weight: 500;
     line-height: 1.3;
-    color: #f4f5f8;
+    color: var(--yatw-text);
     cursor: pointer;
     overflow-wrap: anywhere;
   }

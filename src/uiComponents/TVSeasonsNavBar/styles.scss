@@ -89,7 +89,7 @@ $left-bar-width: 20%;
         padding-left: 0;
 
         &-icon {
-          color: #5aa9f5;
+          color: var(--yatw-accent);
           animation: nav-dot-pulse 2.4s ease-in-out infinite;
         }
       }
@@ -127,7 +127,7 @@ $left-bar-width: 20%;
   font-size: 1.2rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: #aeb4c4;
+  color: var(--yatw-text-muted);
   background: rgba(255, 255, 255, 0.09);
   transition: background-color 0.2s, color 0.2s;
 }
@@ -138,7 +138,7 @@ $left-bar-width: 20%;
 
 .TVSeasonsNavBarList-item-active .episode-nav-number {
   color: #fff;
-  background: #2b76cf;
+  background: var(--yatw-accent-solid);
 }
 
 .episode-nav-text {
