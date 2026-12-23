@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 import { useDynamicScrollExec } from '@/hooks/useScrollPosition';
+import { DemoEndNotice } from '../DemoMode';
 import { useStickyToolbar } from '@/hooks/useScrollReveal';
 import MovieItem from '../MovieItem';
 
@@ -133,6 +134,7 @@ function PopularTvShowsContainer(/*props*/) {
                 isTrendingSelected={isTrendingSelected}
                 showHomeFilters={showHomeFilters}
             />
+            {!!popularTvShows.length && <DemoEndNotice />}
         </>
     );
 }

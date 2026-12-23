@@ -26,8 +26,9 @@ function PageLoading() {
 }
 
 import YATWLogo from '@/assets/yatwLogo';
-import { loadApplicationSettings } from './actionCreators';
-import { selectAPIKey } from './selectors';
+import { loadApplicationSettings, loadDemoMode } from './actionCreators';
+import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
+import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
 import basePath from '@/config/basePath';
 
 const WrappedTVSeasonsContainer = (/* props*/) => {
@@ -96,6 +97,9 @@ function AppRoutes() {
 
 interface AppContainerContentProps {
     apiKey: string;
+    // Whether there is anything to show: the visitor's own key, or the bundled demo data
+    hasData: boolean;
+    isResolvingMode: boolean;
 }
 
 function AppContainerContent(props: AppContainerContentProps) {
@@ -103,27 +107,29 @@ function AppContainerContent(props: AppContainerContentProps) {
     const location = useLocation();
     const isTOSPage = location.pathname === '/tos';
     const showSearchBar = !isTOSPage;
-    const { apiKey } = props;
+    const { hasData, isResolvingMode } = props;
 
     return (
         <div className="AppContainer">
+            <DemoBanner />
             <header className="app-header">
                 <Link aria-label="Home" className='app-header-logo' to="/"><YATWLogo className='h-12 pt-1' /></Link>
                 {
                     !!showSearchBar &&
                     <nav className="app-header-search">
-                        <SearchMovieContainer enabled={!!apiKey} />
+                        <SearchMovieContainer enabled={hasData} />
                     </nav>
                 }
-                <div className="app-header-actions"><Settings /></div>
+                <div className="app-header-actions"><DemoPill /><Settings /></div>
             </header>
 
             <main className="main">
                 <HelmetProvider>
                     <Suspense fallback={<PageLoading />}>
-                        {apiKey ? <AppRoutes /> : <NoAPIKeyMessageRoutes />}
+                        {isResolvingMode ? <PageLoading /> : hasData ? <AppRoutes /> : <NoAPIKeyMessageRoutes />}
                     </Suspense>
                 </HelmetProvider>
+                <DemoMissNotice />
             </main>
             <footer className="footer">
                 <p className="footer-text">This product uses the TMDB API but is not endorsed or certified by <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">TMDB</a>.</p>
@@ -135,15 +141,28 @@ function AppContainerContent(props: AppContainerContentProps) {
 function App() {
 
     const apiKey = useAppSelector(selectAPIKey);
+    const isInitialLoaded = useAppSelector(selectIsInitialStateLoaded);
+    const demoState = useAppSelector(selectDemoState);
     const dispatch = useAppDispatch();
 
     useEffect(() => {
         dispatch(loadApplicationSettings());
     }, [dispatch]);
 
+    // No key of their own: fall back to the demo snapshot (if this deployment has one)
+    useEffect(() => {
+        if (isInitialLoaded && !apiKey) {
+            dispatch(loadDemoMode());
+        }
+    }, [dispatch, isInitialLoaded, apiKey]);
+
+    // Settings are read in an effect, so until then we can't tell "no key" from "key not loaded yet"
+    const isResolvingMode = !isInitialLoaded || (!apiKey && (demoState === 'idle' || demoState === 'loading'));
+    const hasData = !!apiKey || demoState === 'ready';
+
     return (
         <Router basename={basePath()}>
-            <AppContainerContent apiKey={apiKey} />
+            <AppContainerContent apiKey={apiKey} hasData={hasData} isResolvingMode={isResolvingMode} />
         </Router>
     );
 }

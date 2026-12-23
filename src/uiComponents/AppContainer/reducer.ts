@@ -1,7 +1,15 @@
 import {createSlice} from '@reduxjs/toolkit';
 
+export type DemoState = 'idle' | 'loading' | 'ready' | 'unavailable';
+
 export type AppSettingsType = {
     isInitialLoaded: boolean;
+    // Demo mode: a bundled snapshot of TMDB data for visitors without an API key
+    demoState: DemoState;
+    demoGeneratedAt: string;
+    // How many pages of each list the snapshot holds
+    demoPopularPages: number;
+    demoTrendingPages: number;
     apiKey: string;
     isYoutubeEnabled: boolean;
 
@@ -11,6 +19,10 @@ export type AppSettingsType = {
 
 const initialState: AppSettingsType = {
     isInitialLoaded: false,
+    demoState: 'idle',
+    demoGeneratedAt: '',
+    demoPopularPages: 0,
+    demoTrendingPages: 0,
     apiKey: '',
     isYoutubeEnabled: false,
 
@@ -30,6 +42,13 @@ const appSettingsSlice = createSlice({
             state.isInitialLoaded = action.payload
         },
 
+        setDemoState(state, action: {type: string, payload: {state: DemoState, generatedAt?: string, popularPages?: number, trendingPages?: number}}){
+            state.demoState = action.payload.state;
+            state.demoGeneratedAt = action.payload.generatedAt ?? state.demoGeneratedAt;
+            state.demoPopularPages = action.payload.popularPages ?? state.demoPopularPages;
+            state.demoTrendingPages = action.payload.trendingPages ?? state.demoTrendingPages;
+        },
+
         setYoutubeEnabled(state, action: {type: string, payload: boolean}){
             state.isYoutubeEnabled = action.payload
         },
@@ -43,6 +62,7 @@ const appSettingsSlice = createSlice({
 export const {
     setApiKey,
     setIsInitiaLStateoaded,
+    setDemoState,
     setYoutubeEnabled,
     setHomeFiltersEnabled,
 } = appSettingsSlice.actions;

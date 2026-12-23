@@ -46,3 +46,5 @@ package-lock.json
 .env
 .env.local
 .env.*.local
+# Demo-mode snapshot, generated at build time (scripts/buildDemoData.mjs)
+/public/demo-data

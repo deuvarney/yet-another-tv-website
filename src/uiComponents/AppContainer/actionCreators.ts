@@ -1,6 +1,7 @@
 import { DispatchThunk } from "@/hooks/redux";
-import { setApiKey, setHomeFiltersEnabled, setYoutubeEnabled } from "./reducer";
-import { selectAPIKey, selectIsYoutubeEnabled, selectIsHomeFiltersEnabled } from "./selectors";
+import { setApiKey, setDemoState, setHomeFiltersEnabled, setIsInitiaLStateoaded, setYoutubeEnabled } from "./reducer";
+import { loadDemoMeta } from "@/services/demo/demoData";
+import { selectAPIKey, selectDemoState, selectIsYoutubeEnabled, selectIsHomeFiltersEnabled } from "./selectors";
 
 
 enum LOCAL_STORAGE_KEYS {
@@ -62,5 +63,19 @@ export const loadApplicationSettings: DispatchThunk = () => {
         if (localIsHomeFiltersEnabled) {
             dispatch(updateIsHomeFiltersEnabled([localIsHomeFiltersEnabled === '1']));
         }
+
+        // Only now do we know whether there is a key, so only now can the app decide between live data and the demo
+        dispatch(setIsInitiaLStateoaded(true));
+    };
+}
+
+/** Without an API key, check whether this deployment ships demo data, and switch the app to demo mode if it does */
+export const loadDemoMode: DispatchThunk = () => {
+    return (dispatch, getState) => {
+        if (selectDemoState(getState()) !== 'idle') { return; }
+        dispatch(setDemoState({ state: 'loading' }));
+        loadDemoMeta().then((meta) => {
+            dispatch(setDemoState(meta ? { state: 'ready', generatedAt: meta.generatedAt, popularPages: meta.popularPages, trendingPages: meta.trendingPages } : { state: 'unavailable' }));
+        });
     };
 }

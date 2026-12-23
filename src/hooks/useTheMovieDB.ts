@@ -3,7 +3,8 @@ import { useAppSelector } from './redux';
 import { MovieDb, getTVGenreMapping } from '@/services/theMovieDbApi';
 import { getTMDBClient } from '@/services/tmdbClient';
 import { GenresResponse } from '@/modules/moviedb-promise-main/src';
-import { selectAPIKey } from '@/uiComponents/AppContainer/selectors';
+import { selectAPIKey, selectIsDemoMode } from '@/uiComponents/AppContainer/selectors';
+import { getDemoClient } from '@/services/demo/demoClient';
 
 interface UtilFns {
     getTVGenreMapping: () => Promise<GenresResponse> | Promise<object>;
@@ -13,10 +14,12 @@ interface UtilFns {
 
 const useTheMovieDB = (): [MovieDb | null, UtilFns] => {
     const apiKey = useAppSelector(selectAPIKey);
+    const isDemoMode = useAppSelector(selectIsDemoMode);
 
     // Derived from the key (and cached per key), so the client is available on the first render and
     // is dropped as soon as the key is removed
-    const client = useMemo(() => (apiKey ? getTMDBClient(apiKey) : null), [apiKey]);
+    // With no key, the demo snapshot stands in (when this deployment has one)
+    const client = useMemo(() => (apiKey ? getTMDBClient(apiKey) : isDemoMode ? getDemoClient() : null), [apiKey, isDemoMode]);
 
     const utilFns: UtilFns = {
         getTVGenreMapping: () => {

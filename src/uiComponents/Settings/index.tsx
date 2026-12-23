@@ -13,7 +13,8 @@ import { Switch } from '@/components/ui/switch';
 import { registerToggleSettingsDialogHandler, unRegisterToggleSettingsDialogHandler } from '@/utils/actionsHander';
 import { Link } from 'react-router-dom';
 import { updateAPIKey, updateIsHomeFiltersEnabled, updateIsYoutubeEnabled } from '../AppContainer/actionCreators';
-import { selectAPIKey, selectIsHomeFiltersEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
+import { selectAPIKey, selectIsDemoMode, selectIsHomeFiltersEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
+import { TMDB_KEY_HELP_URL, useDemoDate } from '../DemoMode/useDemo';
 
 export default function Settings() {    
     const dispatch = useAppDispatch();
@@ -21,6 +22,8 @@ export default function Settings() {
     const existingAPIKey = useAppSelector(selectAPIKey);
     const isYoutubeVideosEnabled = useAppSelector(selectIsYoutubeEnabled);
     const isHomeFiltersEnabled = useAppSelector(selectIsHomeFiltersEnabled);
+    const isDemoMode = useAppSelector(selectIsDemoMode);
+    const demoDate = useDemoDate();
 
     const useVideoId = useId();
     const useHomeFilterId = useId();
@@ -62,6 +65,8 @@ export default function Settings() {
         dispatch(updateAPIKey(['']));
         localStorage.removeItem('tmdbApiKey');
         setIsSuccess(false);
+        // Everything loaded so far came from the old key: start over (in demo mode, if this deployment has it)
+        window.location.reload();
     }
 
     function onSubmitClick(evt: React.FormEvent<HTMLFormElement>) {
@@ -88,9 +93,12 @@ export default function Settings() {
                 localStorage.setItem('tmdbApiKey', apiKeyValue);
                 dispatch(updateAPIKey([apiKeyValue]));
                 setIsSuccess(true);
-                // Give the user a moment to see the confirmation, then get out of the way
+                // Give the user a moment to see the confirmation, then start over with live data (the demo's pages are still loaded)
                 clearTimeout(closeTimerRef.current);
-                closeTimerRef.current = setTimeout(() => setIsOpen(false), 1200);
+                closeTimerRef.current = setTimeout(() => {
+                    setIsOpen(false);
+                    if (isDemoMode) { window.location.reload(); }
+                }, 1200);
             })
             .catch((err) => {
                 setError(err);
@@ -136,7 +144,7 @@ export default function Settings() {
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>
                 {/* px sizes: the app's 10px root font-size shrinks rem-based Tailwind sizes (h-12 renders 30px) */}
-                <Button variant='outline' title={existingAPIKey ? 'Open Settings' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
+                <Button variant='outline' title={existingAPIKey ? 'Open Settings' : isDemoMode ? 'Open Settings (demo mode: add an API key for live data)' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
                     className='group relative inline-flex m-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
                     <Settings2 className="transition-transform duration-500 ease-out group-hover:rotate-90" />
                     {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute top-[-4px] right-[-4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
@@ -154,18 +162,42 @@ export default function Settings() {
                 </DialogHeader>
 
                 <div className='settings-body'>
+                    {isDemoMode && (
+                        <section className='settings-card settings-demo' aria-label='Demo mode'>
+                            <div className='settings-card-head'>
+                                <span className='settings-card-icon' data-tone='experimental'><FlaskConical aria-hidden='true' /></span>
+                                <h2>You&apos;re in demo mode</h2>
+                                <span className='settings-pill' data-state='beta'>Demo data</span>
+                            </div>
+                            <p className='settings-text'>
+                                There&apos;s no API key saved in this browser, so you&apos;re browsing a saved snapshot of TMDB{demoDate ? ` from ${demoDate}` : ''}.
+                                It covers a few hundred popular shows, which you can search and open, but ratings and air dates may be out of date
+                                and trailers aren&apos;t included.
+                            </p>
+                            <p className='settings-text'>Add a free TMDB key below to switch to live data: every show on TMDB, up-to-date episodes, trailers and filters.</p>
+                        </section>
+                    )}
                     <section className='settings-card' aria-label='API key'>
                         <div className='settings-card-head'>
                             <span className='settings-card-icon'><KeySquare aria-hidden='true' /></span>
                             <h2>TMDB API Key</h2>
-                            <span className='settings-pill' data-state={isLocallySaved ? 'ok' : 'missing'}>
-                                {isLocallySaved ? 'Key saved' : 'Key needed'}
+                            <span className='settings-pill' data-state={isLocallySaved ? 'ok' : isDemoMode ? 'beta' : 'missing'}>
+                                {isLocallySaved ? 'Key saved' : isDemoMode ? 'Optional' : 'Key needed'}
                             </span>
                         </div>
                         <p className='settings-text'>
-                            A TMDB API key is required to load shows.{' '}
-                            <a className='settings-link' target="_blank" rel="noopener noreferrer" href="https://developer.themoviedb.org/v4/docs/getting-started">
-                                How to get one<ExternalLink aria-hidden='true' />
+                            {isDemoMode ? 'A free TMDB key switches the site from the demo snapshot to live data.' : 'A TMDB API key is required to load shows.'}
+                        </p>
+                        {!isLocallySaved && (
+                            <ol className='settings-steps'>
+                                <li>Create a free account at <a className='settings-link' target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/signup">themoviedb.org<ExternalLink aria-hidden='true' /></a></li>
+                                <li>In your account settings, open <strong>API</strong> and request a key (choose the personal / developer option)</li>
+                                <li>Copy the <strong>API Key</strong> (not the &ldquo;Read Access Token&rdquo;) and paste it below</li>
+                            </ol>
+                        )}
+                        <p className='settings-text'>
+                            <a className='settings-link' target="_blank" rel="noopener noreferrer" href={TMDB_KEY_HELP_URL}>
+                                TMDB&apos;s guide to getting a key<ExternalLink aria-hidden='true' />
                             </a>
                         </p>
                         <form className="settings-key-form" onSubmit={onSubmitClick}>
@@ -187,7 +219,7 @@ export default function Settings() {
                         </form>
                         <div id={`${apiKeyInputId}-status`} role="status" aria-live="polite">
                             {error && <p className='settings-message' data-kind='error'><CircleAlert aria-hidden='true' />{getErrorMessage(error)}</p>}
-                            {isSuccess && <p className='settings-message' data-kind='success'><CircleCheck aria-hidden='true' />Success! Your key has been saved.</p>}
+                            {isSuccess && <p className='settings-message' data-kind='success'><CircleCheck aria-hidden='true' />Success! Your key has been saved.{isDemoMode ? ' Loading live data…' : ''}</p>}
                         </div>
                         <p className='settings-note'>
                             <ShieldCheck aria-hidden='true' />

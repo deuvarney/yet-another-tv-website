@@ -327,3 +327,30 @@
     cursor: pointer;
   }
 }
+
+// Demo mode card and the "how to get a key" steps
+.settings-demo {
+  border-color: rgba(252, 211, 77, 0.3);
+  background: linear-gradient(135deg, rgba(252, 211, 77, 0.08), rgba(90, 169, 245, 0.06));
+}
+
+.settings-steps {
+  margin: 0;
+  padding-left: 2.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  list-style: decimal;
+  font-size: 1.45rem;
+  line-height: 1.45;
+  color: #d4d8e3;
+
+  li::marker {
+    color: #7dbcf8;
+    font-weight: 700;
+  }
+
+  strong {
+    color: #f4f5f8;
+  }
+}

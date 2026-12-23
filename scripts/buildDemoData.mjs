@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+/**
+ * Builds the snapshot of TMDB data that powers the site's demo mode (what visitors without an API key see).
+ *
+ *   TMDB_API_KEY=... node scripts/buildDemoData.mjs [outputDir]      (default: public/demo-data)
+ *
+ * The output is NOT committed: the deploy workflow runs this before `vite build`, so the snapshot is regenerated on every
+ * deploy and always matches what the app reads (src/services/demo). If you add a feature that needs another TMDB endpoint,
+ * add it here and to src/services/demo/demoClient.ts. Images are not saved: the TMDB image CDN needs no key.
+ */
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const API = 'https://api.themoviedb.org/3';
+const KEY = process.env.TMDB_API_KEY;
+const OUT = path.resolve(process.argv[2] || 'public/demo-data');
+
+const POPULAR_PAGES = 8;       // 20 shows a page
+const TRENDING_PAGES = 4;
+const MAX_SHOWS = 300;         // shows that get full detail pages (and are searchable)
+const SEARCH_SEEDS_PER_TERM = 4;
+const FULL_SEASON_LIMIT = 12;  // shows with more seasons keep only the first and the latest few
+const MAX_EPISODES_PER_SEASON = 50; // daily shows have "seasons" of hundreds of episodes
+const CONCURRENCY = 8;
+
+// Search terms whose top results are added to the demo, so common searches find something.
+const SEARCH_SEEDS = [
+    'office', 'breaking', 'game', 'star', 'love', 'house', 'doctor', 'crime', 'family', 'friends', 'the', 'new', 'war', 'life',
+    'dragon', 'money', 'time', 'night', 'black', 'dark', 'girl', 'boys', 'detective', 'police', 'school', 'high', 'big', 'anime',
+    'simpsons', 'stranger', 'witcher', 'last', 'bear', 'ted', 'mandalorian', 'squid', 'wednesday', 'sherlock', 'bad', 'south park',
+];
+
+if (!KEY) {
+    console.error('TMDB_API_KEY is not set: skipping demo data (the site will fall back to the "add an API key" page).');
+    process.exit(0);
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function tmdb(pathname, params = {}, attempt = 0) {
+    const url = new URL(`${API}/${pathname}`);
+    url.searchParams.set('api_key', KEY);
+    url.searchParams.set('language', 'en-US');
+    Object.entries(params).forEach(([name, value]) => url.searchParams.set(name, String(value)));
+    try {
+        const response = await fetch(url);
+        if (response.status === 404) { return null; }
+        if (response.status === 429 || response.status >= 500) { throw new Error(`HTTP ${response.status}`); }
+        if (!response.ok) { throw new Error(`HTTP ${response.status} for ${pathname}`); } // the key is in the URL: never print it
+        return await response.json();
+    } catch (error) {
+        if (attempt >= 4) { throw new Error(`${pathname}: ${error.message}`); }
+        await sleep(600 * (attempt + 1));
+        return tmdb(pathname, params, attempt + 1);
+    }
+}
+
+async function mapLimit(items, limit, fn) {
+    const results = new Array(items.length);
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+        while (next < items.length) {
+            const index = next++;
+            results[index] = await fn(items[index], index);
+        }
+    }));
+    return results;
+}
+
+async function write(file, data) {
+    const target = path.join(OUT, file);
+    await mkdir(path.dirname(target), { recursive: true });
+    await writeFile(target, JSON.stringify(data));
+}
+
+const pick = (object, fields) => Object.fromEntries(fields.filter((field) => object[field] !== undefined).map((field) => [field, object[field]]));
+
+// Only what the UI reads from a list item: keeps the snapshot (and the search index) small
+const SUMMARY_FIELDS = ['id', 'name', 'original_name', 'overview', 'poster_path', 'backdrop_path', 'genre_ids', 'first_air_date', 'original_language', 'origin_country', 'popularity', 'vote_average', 'vote_count', 'media_type'];
+const summarize = (show) => pick(show, SUMMARY_FIELDS);
+
+console.log(`Building demo data into ${OUT}`);
+await rm(OUT, { recursive: true, force: true });
+
+const summaries = new Map(); // id -> list item, in priority order
+const remember = (show) => { if (show?.id && !summaries.has(show.id)) { summaries.set(show.id, summarize(show)); } };
+
+// Lists
+const pageNumbers = (count) => Array.from({ length: count }, (_, index) => index + 1);
+const popularPages = await mapLimit(pageNumbers(POPULAR_PAGES), CONCURRENCY, (page) => tmdb('tv/popular', { page }));
+const trendingPages = await mapLimit(pageNumbers(TRENDING_PAGES), CONCURRENCY, (page) => tmdb('trending/tv/day', { page }));
+
+for (const [index, page] of popularPages.entries()) {
+    await write(`popular/${index + 1}.json`, { page: index + 1, total_pages: POPULAR_PAGES, total_results: POPULAR_PAGES * 20, results: page.results.map(summarize) });
+    page.results.forEach(remember);
+}
+for (const [index, page] of trendingPages.entries()) {
+    await write(`trending/${index + 1}.json`, { page: index + 1, total_pages: TRENDING_PAGES, total_results: TRENDING_PAGES * 20, results: page.results.map(summarize) });
+    page.results.forEach(remember);
+}
+await write('genres.json', await tmdb('genre/tv/list'));
+
+// Search seeds (so the demo can answer common searches)
+const seedResults = await mapLimit(SEARCH_SEEDS, CONCURRENCY, (query) => tmdb('search/tv', { query }));
+for (const response of seedResults) {
+    (response?.results || [])
+        .filter((show) => show.poster_path)
+        .sort((a, b) => b.popularity - a.popularity)
+        .slice(0, SEARCH_SEEDS_PER_TERM)
+        .forEach(remember);
+}
+
+const shows = [...summaries.values()].slice(0, MAX_SHOWS);
+console.log(`${shows.length} shows (${summaries.size} found, capped at ${MAX_SHOWS})`);
+
+// Search index: the shows that have detail pages, so a search result is never a dead end
+await write('index.json', shows);
+
+// Per-show details
+let requests = 0;
+await mapLimit(shows, CONCURRENCY, async (summary) => {
+    const info = await tmdb(`tv/${summary.id}`);
+    if (!info) { return; }
+    requests++;
+    delete info.production_companies;
+    delete info.spoken_languages;
+    delete info.production_countries;
+    await write(`tv/${summary.id}.json`, info);
+
+    const credits = await tmdb(`tv/${summary.id}/aggregate_credits`);
+    await write(`tv/${summary.id}/credits.json`, {
+        id: summary.id,
+        cast: (credits?.cast || []).slice(0, 30).map((person) => ({
+            id: person.id, name: person.name, profile_path: person.profile_path, order: person.order,
+            roles: (person.roles || []).slice(0, 1).map((role) => ({ character: role.character })),
+        })),
+        crew: [],
+    });
+
+    const wanted = (info.seasons || []).map((season) => season.season_number).filter((number) => number > 0);
+    const seasonNumbers = wanted.length <= FULL_SEASON_LIMIT ? wanted : [...new Set([wanted[0], ...wanted.slice(-4)])];
+    for (const seasonNumber of seasonNumbers) {
+        const season = await tmdb(`tv/${summary.id}/season/${seasonNumber}`);
+        if (!season) { continue; }
+        requests++;
+        season.episodes = (season.episodes || []).slice(0, MAX_EPISODES_PER_SEASON).map((episode) => ({
+            ...pick(episode, ['id', 'name', 'overview', 'air_date', 'episode_number', 'season_number', 'still_path', 'runtime', 'vote_average', 'vote_count', 'production_code']),
+            guest_stars: (episode.guest_stars || []).slice(0, 6).map((person) => pick(person, ['id', 'name', 'profile_path', 'character', 'order'])),
+            crew: (episode.crew || []).filter((person) => ['Director', 'Writer', 'Screenplay', 'Creator'].includes(person.job)).slice(0, 6)
+                .map((person) => pick(person, ['id', 'name', 'profile_path', 'job'])),
+        }));
+        delete season._id;
+        await write(`tv/${summary.id}/season/${seasonNumber}.json`, season);
+
+        // The season page's rotating poster carousel (English posters only, like the page)
+        const images = await tmdb(`tv/${summary.id}/season/${seasonNumber}/images`, { include_image_language: 'en' });
+        await write(`tv/${summary.id}/season/${seasonNumber}.images.json`, {
+            id: season.id,
+            posters: (images?.posters || []).slice(0, 12).map((poster) => pick(poster, ['file_path', 'iso_639_1', 'width', 'height', 'vote_average'])),
+        });
+    }
+});
+
+await write('meta.json', {
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    showCount: shows.length,
+    popularPages: POPULAR_PAGES,
+    trendingPages: TRENDING_PAGES,
+});
+console.log(`Done: ${requests} detail requests.`);
