@@ -1,50 +1,176 @@
-# React + TypeScript + Vite
+# Yet Another TV Website (YATW)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Browse trending and popular TV shows, their seasons, episodes, cast and what airs next, powered by [TMDB](https://www.themoviedb.org/).
+It runs entirely in the browser (no server of its own), and works **without an account or API key** thanks to a saved
+snapshot of TMDB data ("demo mode").
 
-Currently, two official plugins are available:
+**Live site: <https://deuvarney.github.io/yet-another-tv-website/>**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| | |
+|---|---|
+| ![Home page on desktop](docs/screenshots/desktop-home.jpg) | ![Show page on desktop](docs/screenshots/desktop-show.jpg) |
+| ![Season page on desktop](docs/screenshots/desktop-season.jpg) | ![Settings dialog on desktop](docs/screenshots/desktop-settings.jpg) |
 
-## Expanding the ESLint configuration
+On a phone (home, show, season, settings):
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+<p>
+  <img src="docs/screenshots/mobile-home.jpg" alt="Home page on a phone" width="195">
+  <img src="docs/screenshots/mobile-show.jpg" alt="Show page on a phone" width="195">
+  <img src="docs/screenshots/mobile-season.jpg" alt="Season page on a phone" width="195">
+  <img src="docs/screenshots/mobile-settings.jpg" alt="Settings dialog on a phone" width="195">
+</p>
 
-- Configure the top-level `parserOptions` property like this:
+(The screenshots were taken from the live demo with the device's "reduce motion" setting on, so Calm mode shows as on.)
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+## Features
+
+- Home: **Popular** and **Trending** lists with infinite scroll; optional filters by country, language and genre (Settings > Features, labelled Experimental).
+- **Search** with a live dropdown and a results page with filters.
+- **Show pages**: details, genres, rating, a **countdown to the next episode**, seasons, the cast (carousel plus full list) and key crew.
+- **Season and episode pages**: episode list with air dates and ratings, a season poster carousel, and an **episode ratings heatmap**
+  for the season (off by default: Settings > Features > Episode ratings).
+- **Trailers and videos** played in YouTube's player, **off by default** because YouTube sets cookies (Settings > Features > Trailers & videos).
+- **Calm mode** (Settings > Accessibility): stops animation and anything that moves by itself. Until you choose, it follows your device's "reduce motion" setting.
+- **Installable and offline**: a service worker makes it installable as an app and lets pages you have already seen open without a connection.
+- **Demo mode**: with no API key the site reads a saved TMDB snapshot instead (a few hundred popular shows, searchable). Add a free key in Settings and it switches to live data.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        App["React app<br/>(Redux Toolkit, React Router)"]
+        SW["Service worker<br/>(Workbox)"]
+        LS[("localStorage<br/>key + settings")]
+        App --- LS
+        App <--> SW
+    end
+    Pages["GitHub Pages<br/>app + /demo-data/ snapshot"]
+    TMDB["TMDB API<br/>api.themoviedb.org"]
+    Img["TMDB image CDN"]
+    SW -->|"no key: demo snapshot"| Pages
+    SW -->|"your own key: live data"| TMDB
+    SW -->|"posters and backdrops"| Img
+
+    subgraph "On every push to main"
+        Check["CI: lint, types, unit tests,<br/>build, browser tests, Lighthouse, audit"]
+        Snap["scripts/buildDemoData.mjs<br/>(repository secret TMDB_API_KEY)"]
+        Build["yarn build"]
+        Check --> Snap --> Build --> Pages
+    end
+    Snap -.->|"fetches once, cached up to a week"| TMDB
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+- With **no key** the app asks `demoClient` (`src/services/demo/`), which answers the same calls as the real client from the
+  JSON files under `/demo-data/`. With **your key** it calls TMDB directly from your browser.
+- The snapshot is built during deploy and never committed. Details: [docs/demo-mode.md](docs/demo-mode.md).
+- The service worker (`src/sw.ts`) saves the app so it opens offline, keeps posters you have seen (up to 200, 30 days), keeps
+  TMDB answers for a day as a fallback when you are offline, and serves the snapshot from its saved copy while it fetches a fresh one.
+- GitHub Pages answers an unknown address (a deep link such as `/show/123`) with a 404 page. The build generates a `404.html`
+  that remembers the address and redirects to the home page, which restores it. See [AGENTS.md](AGENTS.md) for the details.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Why it is built this way
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+- **Client-only.** Nothing to host or pay for beyond static files on GitHub Pages, and nothing of yours on a server.
+- **A saved demo snapshot.** A visitor can use the site in one click, with no sign-up, and the live site does not spend a TMDB key's
+  rate limit on every visitor. It is generated at deploy (never committed) so it always matches the code that reads it.
+- **Your key stays in your browser.** It is stored in `localStorage` and sent only to TMDB. See [Privacy](#privacy).
+- **GitHub Pages.** Free, and the deploy is a workflow in the repository. The cost is the 404 redirect trick above.
+- **React 19, Vite, Redux Toolkit.** A plain single-page app: Vite for fast builds, Redux Toolkit for the few things shared between
+  pages (the key, settings, demo state), React Router for pages, Tailwind CSS 4 plus SCSS and shadcn/Radix components for the UI.
+- **A vendored TMDB client.** The TMDB wrapper `moviedb-promise` is copied into `src/modules/moviedb-promise-main` (since the first commit)
+  instead of being an npm dependency, so the app can use and change a typed, promise-based client without publishing a fork. It has its own `package.json`, lockfile and
+  `prepare` build, and is audited and kept up to date separately (see [AGENTS.md](AGENTS.md)).
+
+## Getting started
+
+Requirements: Node 22 (see `.nvmrc`) and Yarn 1 (`corepack enable` gives you the pinned version).
+
+```sh
+yarn install --frozen-lockfile
+yarn --cwd src/modules/moviedb-promise-main install --frozen-lockfile   # the vendored TMDB client has its own lockfile
+git checkout -- src/modules   # the install rebuilds tracked files in the vendored client: don't commit them
+yarn dev                      # http://localhost:5173
 ```
+
+With no key the site opens in demo mode, but a local checkout has no snapshot (it is only built at deploy), so you will see the
+"API key not found" page. Either:
+
+- **Use your own key.** Create a free account at [themoviedb.org](https://www.themoviedb.org/), request an API key
+  (the **API Key**, not the Read Access Token), and paste it into Settings (the sliders button, top right). It is saved in your browser only.
+- **Or build the demo snapshot locally** (about 1,750 TMDB requests):
+  `TMDB_API_KEY=your_key node scripts/buildDemoData.mjs`, then open the site with no key saved. The snapshot lands in `public/demo-data/`, which is git-ignored.
+
+`src/config/apiKeys.ts` is a tracked file holding an all-zeros placeholder. Do not put a real key in it (see [AGENTS.md](AGENTS.md)); use Settings instead.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `yarn dev` | Vite dev server with hot reload, reachable on your network (`vite --host`) |
+| `yarn build` | Type-check (`tsc -b`), then build to `dist/` for the GitHub Pages sub-path (also writes `404.html`, `sitemap.xml` and the service worker) |
+| `yarn preview` | Serve `dist/` with Vite's preview server |
+| `yarn lint` | ESLint |
+| `yarn typecheck` | `tsc -b` |
+| `yarn test` | Unit tests (Vitest, one run) |
+| `yarn test:watch` | Vitest in watch mode |
+| `yarn test:e2e` | Playwright browser tests against `dist/` (run `yarn build` first; needs `yarn playwright install chromium` once) |
+| `yarn lighthouse` | Lighthouse audit of the built site (run `yarn build` first); fails below the limits in `scripts/lighthouse.mjs` |
+| `yarn build:icons` | Redraw the app icons and social preview image in `public/` from the logo (uses Playwright's Chromium) |
+
+## Testing
+
+- **Unit tests** (`yarn test`): Vitest, next to the code they cover (`*.test.ts`): the demo client, service worker routing, calm mode, credits, date formatting, the 404 and sitemap generators.
+- **Browser tests** (`yarn test:e2e`): Playwright in Chromium, at a desktop and a phone size, against the **built** site served by
+  `e2e/support/pagesServer.mjs`, which behaves like GitHub Pages (unknown addresses get `404.html`), so deep links are tested for real.
+  They run in demo mode on a **made-up snapshot** (`e2e/support/snapshot.ts`: three invented shows, "today" pinned to a fixed date), so they
+  need no API key or network, never change with TMDB, and fail on any console error or request to an outside host.
+- **Accessibility**: `e2e/a11y.spec.ts` runs [axe](https://github.com/dequelabs/axe-core) on every page type, the search dropdown and the Settings dialog, and fails on any violation.
+- **Lighthouse** (`yarn lighthouse`): audits home, show, season, episode and search pages with mobile settings. Accessibility, best practices and
+  SEO must score 100 and layout shift must stay under 0.1; performance is reported and only warns, because it depends on the machine.
+
+## CI/CD
+
+- **CI** (`.github/workflows/ci.yml`) runs on every pull request, as the single required check `check`: install, lint, type check, unit tests, build,
+  browser tests, Lighthouse and `yarn audit` of production dependencies (for the site and for the vendored client). `main` is protected: `check` must pass.
+- **Deploy** (`.github/workflows/deploy.yml`) runs on push to `main`. It runs the same CI first (pushes never skip tests), then builds the demo snapshot
+  (cached up to a week), builds the site and publishes it to GitHub Pages.
+- **`skip-e2e` label**: only a person adds it to a pull request, to skip the slow browser tests and Lighthouse (lint, types, unit tests, build and audit always run).
+  Skipped pull requests get an `e2e-not-run` label, which is removed only after the full run has passed. Deploys never skip.
+- **Dependabot** (`.github/dependabot.yml`) opens weekly pull requests for npm (site and vendored client) and GitHub Actions, grouping minor and patch updates.
+
+## Accessibility
+
+Every page is scanned with axe in CI, and Lighthouse requires a 100 accessibility score. Calm mode and the device's reduce-motion setting are respected.
+Automated tools only catch part of the problems: testing with real screen readers and devices has not been done. No skip-to-content link yet.
+
+## Offline and installing
+
+In a browser that supports it, use "Install" (or "Add to Home Screen") to install the site as an app. Once installed or after the first visit,
+the app opens without a connection, and so do pages you have already viewed (with demo data, or with your own key's answers from the last day).
+A new version waits until you choose to reload, so a page is never swapped out under you. Pages and posters you have not visited cannot load offline.
+
+## Privacy
+
+- Your TMDB key and settings are stored in your browser's `localStorage`. The key is sent only to TMDB (`api.themoviedb.org`), straight from your browser. There is no server of ours to send it to.
+- TMDB answers are saved in your browser's cache for up to a day, and posters for up to 30 days, so pages can open offline. Clearing site data removes them.
+- Trailers are off by default. Turning them on loads thumbnails from, and plays videos in, YouTube's player, which may set cookies or store data (Google).
+- Anything in the browser, such as extensions, can read the key from `localStorage`. The site's own [terms page](https://deuvarney.github.io/yet-another-tv-website/tos) says more.
+- Demo mode makes no request to TMDB's API: it reads the snapshot from this site (posters still come from TMDB's image CDN).
+
+## Known issues and limitations
+
+- [#26](https://github.com/deuvarney/yet-another-tv-website/issues/26): in demo mode, **Popular** does not load after you scroll to the end of **Trending**.
+- Demo mode only has what the snapshot holds: about 300 popular shows, with no episode trailers, and its data ages between deploys. Anything else says "That one isn't in the demo".
+- Pages are built in the browser, so search engines index only the home and terms pages, and a deep link first goes through a 404 response and a redirect.
+- Needs a TMDB key for live data, and TMDB's rate limits apply to that key.
+- Tested in Chromium only. Translations are English only. Not tested with screen readers.
+- Open ideas and smaller issues are tracked in [GitHub issues](https://github.com/deuvarney/yet-another-tv-website/issues). Not tracked yet: a skip-to-content link, windowing very long lists, and image compression.
+
+## Licence and credits
+
+MIT, see [LICENSE](LICENSE). The vendored client in `src/modules/moviedb-promise-main` is `moviedb-promise` (MIT, see its own `LICENSE.md`),
+based on `moviedb` by Dan Zajdband.
+
+**This product uses the TMDB API but is not endorsed or certified by TMDB.** All show data, posters and backdrops come from [TMDB](https://www.themoviedb.org/).
+The repository does not include a TMDB logo; if you add one, follow [TMDB's logo rules](https://www.themoviedb.org/about/logos-attribution).
