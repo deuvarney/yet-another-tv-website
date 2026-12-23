@@ -153,6 +153,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
         <BackgroundPageImages backdropPath={selectedEpisode.still_path || tvShow.backdrop_path || ''}>
             <Helmet>
                 <title>{title}</title>
+                {!!selectedEpisode.overview && <meta name="description" content={selectedEpisode.overview.slice(0, 200)} />}
             </Helmet>
             {
                 !isMobileView && (

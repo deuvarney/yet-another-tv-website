@@ -153,6 +153,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
             {!isMobileView && sideNav}
             <Helmet>
                 <title>{name || 'Loading...'} - YATW</title>
+                {!!overview && <meta name="description" content={overview.slice(0, 200)} />}
             </Helmet>
 
             <TVContentMainContainer>
