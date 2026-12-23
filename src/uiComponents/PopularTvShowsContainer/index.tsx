@@ -1,11 +1,12 @@
 
 
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Flame, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 import { useDynamicScrollExec } from '@/hooks/useScrollPosition';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
 import MovieItem from '../MovieItem';
 
 // import action Creators
@@ -46,8 +47,24 @@ function ShowsGridView(props: ShowsGridViewProps) {
         revealedCount++;
     }
 
+    // The Popular/Trending switch and filters stay reachable while scrolling: hidden on the way down, back as soon as you scroll up a bit
+    const { revealed, scrolled } = useScrollReveal();
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        // Stick just under the app header, whatever its height is (it is taller on phones, where the search drops to its own row)
+        const header = document.querySelector<HTMLElement>('.app-header');
+        const toolbar = toolbarRef.current;
+        if (!header || !toolbar) { return; }
+        const setOffset = () => toolbar.style.setProperty('--toolbar-top', `${header.offsetHeight}px`);
+        setOffset();
+        const observer = new ResizeObserver(setOffset);
+        observer.observe(header);
+        return () => observer.disconnect();
+    }, []);
+
     return (
         <div className="tv-series">
+          <div className="tv-series-toolbar" ref={toolbarRef} data-hidden={revealed ? undefined : 'true'} data-scrolled={scrolled ? 'true' : undefined}>
             <div className="tv-series-filters">
                 <div className="show-type-switch" role="group" aria-label="Show list" data-selected={props.isTrendingSelected ? 'trending' : 'popular'}>
                     <span className="show-type-switch-thumb" aria-hidden="true" />
@@ -57,6 +74,7 @@ function ShowsGridView(props: ShowsGridViewProps) {
                 {/* Same row as the switch: right-aligned on wide screens, wrapping underneath on narrow ones */}
                 {!!props.showHomeFilters && <ShowListFilters />}
             </div>
+          </div>
 
 
             <div className="popular-tv-shows">

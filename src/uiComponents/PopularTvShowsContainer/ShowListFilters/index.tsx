@@ -113,6 +113,16 @@ export function ShowListFilterOption(props: ShowListFilterOptionProps) {
     );
 }
 
+/** "en" -> "English": capitalised language names instead of raw codes */
+function languageLabel(code: string) {
+    try {
+        const name = new Intl.DisplayNames(undefined, { type: 'language' }).of(code) || code;
+        return name.charAt(0).toLocaleUpperCase() + name.slice(1);
+    } catch {
+        return code;
+    }
+}
+
 function ShowListFilters(/*props*/) {
     const availableOriginCountries = useAppSelector(selectAvailableOriginCountries);
     const setOriginCountries = useAppSelector(selectSetOriginCountriesFilter);
@@ -134,8 +144,13 @@ function ShowListFilters(/*props*/) {
         dispatch(updateOriginCountriesFilter(activeItems));
     }
 
+    // The list shows language names; the store keeps the codes, so translate on the way in and out
+    const mappedAvailableLanguages = new Set(Array.from(availableOriginLanguages).map(languageLabel).sort());
+    const mappedSetLanguages = new Set(Array.from(setOriginalLanguages).map(languageLabel));
+
     function onOriginalLanguagesApply(activeItems: Set<string>) {
-        dispatch(updateOriginalLanguagesFilter(activeItems));
+        const codes = Array.from(availableOriginLanguages).filter((code) => activeItems.has(languageLabel(code)));
+        dispatch(updateOriginalLanguagesFilter(new Set(codes)));
     }
 
     function onGenresApply(activeItems: Set<string>) {
@@ -153,8 +168,8 @@ function ShowListFilters(/*props*/) {
         <div className="show-filters" role="group" aria-label="Filter shows">
             <span className="show-filters-label"><Filter aria-hidden="true" />Filters</span>
 
-            <ShowListFilterOption title="Origin Country" listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
-            <ShowListFilterOption title="Origin Language" listSet={availableOriginLanguages} activeItems={setOriginalLanguages} onApply={onOriginalLanguagesApply} />
+            <ShowListFilterOption title="Country" listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
+            <ShowListFilterOption title="Language" listSet={mappedAvailableLanguages} activeItems={mappedSetLanguages} onApply={onOriginalLanguagesApply} />
             <ShowListFilterOption title="Genres" listSet={mappedAvailableGenreIds} activeItems={mappedSetGenreIds} onApply={onGenresApply} />
         </div>
     );
