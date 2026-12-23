@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # labeled/unlabeled: adding or removing the skip-e2e label re-runs the check with or without the browser tests
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -13,6 +15,10 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # The browser tests are the slow part. A person can skip them on a pull request with the skip-e2e label;
+      # everything else (lint, types, unit tests, build, audit) always runs.
+      E2E: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-e2e') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -31,5 +37,44 @@ jobs:
         run: yarn test
       - name: Build
         run: yarn build
+      - name: Note the skipped browser tests
+        if: env.E2E != 'true'
+        run: echo "::warning::Browser tests were skipped (skip-e2e label)"
+      - name: Install the browser
+        if: env.E2E == 'true'
+        run: yarn playwright install --with-deps chromium
+      - name: Browser tests
+        if: env.E2E == 'true'
+        run: yarn test:e2e
+      - name: Keep the browser test report
+        if: ${{ failure() && env.E2E == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
       - name: Audit production dependencies
         run: yarn audit --groups dependencies
+
+  # Marks pull requests whose browser tests were skipped. The mark is only removed once they have run *and passed*,
+  # not just because the skip label went away.
+  label:
+    needs: check
+    if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Record whether the browser tests ran
+        continue-on-error: true # forks and Dependabot get a read-only token
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LABELS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels
+          SKIPPED: ${{ contains(github.event.pull_request.labels.*.name, 'skip-e2e') }}
+          RESULT: ${{ needs.check.result }}
+        run: |
+          if [ "$SKIPPED" = true ]; then
+            gh api "$LABELS" -f "labels[]=e2e-not-run"
+          elif [ "$RESULT" = success ]; then
+            gh api -X DELETE "$LABELS/e2e-not-run" || true
+          fi

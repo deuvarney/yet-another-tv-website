@@ -49,3 +49,8 @@ package-lock.json
 # Demo-mode snapshot, generated at build time (scripts/buildDemoData.mjs)
 /public/demo-data
 /public/demo-data.building
+
+# Playwright output
+/test-results
+/playwright-report
+/blob-report
