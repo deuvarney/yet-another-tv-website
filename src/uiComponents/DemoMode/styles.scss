@@ -3,13 +3,18 @@ $accent: #5aa9f5;
 $amber: #fcd34d;
 
 .demo-banner {
+  // Above the pages' fixed backdrop layers (BackgroundPageImages), which start at the top of the viewport and would otherwise paint over
+  // the banner, since it sits before them in the page flow
+  position: relative;
+  z-index: 45;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: 0.8rem 1.6rem;
   padding: 0.9rem 1.6rem;
-  background: linear-gradient(90deg, rgba(252, 211, 77, 0.16), rgba(90, 169, 245, 0.16));
+  // Opaque base colour: the pages' backdrop image must not show through
+  background: linear-gradient(90deg, rgba(252, 211, 77, 0.16), rgba(90, 169, 245, 0.16)), #292b34;
   border-bottom: 1px solid rgba(252, 211, 77, 0.28);
   color: #eef0f6;
   font-size: 1.4rem;
