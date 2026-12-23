@@ -170,7 +170,7 @@
     svg {
         width: 2.2rem;
         height: 2.2rem;
-        margin-left: 0.2rem; // optical centring of the triangle
+        margin-inline-start: 0.2rem; // optical centring of the triangle
         fill: #fff;
         color: #fff;
     }
@@ -190,7 +190,7 @@
 .VideoDialogList-badge {
     position: absolute;
     z-index: 1;
-    left: 0.8rem;
+    inset-inline-start: 0.8rem;
     bottom: 0.8rem;
     padding: 0.2rem 0.9rem;
     border-radius: 999px;

@@ -8,6 +8,7 @@ import { getLastDemoMiss, subscribeToDemoMisses } from '@/services/demo/demoData
 import { selectDemoListPages, selectIsDemoMode } from '../AppContainer/selectors';
 import { selectCurrentShowType, selectPopularShowsLoadedPages, selectTrendingShowsLoadedPages } from '../PopularTvShowsContainer/selectors';
 import { SHOW_FILTER_TYPE } from '@/types/themoviedbTypes';
+import { useI18n } from '@/i18n';
 import { TMDB_KEY_HELP_URL, useDemoDate } from './useDemo';
 import './styles.scss';
 
@@ -19,18 +20,19 @@ import './styles.scss';
 export function DemoBanner({ expected = false }: { expected?: boolean }) {
     const isDemoMode = useAppSelector(selectIsDemoMode);
     const demoDate = useDemoDate();
+    const { t } = useI18n();
     if (!isDemoMode && !expected) { return null; }
 
     return (
-        <div className="demo-banner" role="region" aria-label="Demo mode">
+        <div className="demo-banner" role="region" aria-label={t('demo.label')}>
             <FlaskConical aria-hidden="true" />
             <p>
-                <strong>Demo mode.</strong>{' '}
-                You&apos;re browsing a saved snapshot of TMDB{demoDate ? ` from ${demoDate}` : ''}, so shows and dates may be out of date.
+                <strong>{t('demo.banner.title')}</strong>{' '}
+                {demoDate ? t('demo.banner.textDated', { date: demoDate }) : t('demo.banner.text')}
             </p>
             <div className="demo-banner-actions">
-                <button type="button" onClick={() => toggleSettingsDialog()}><KeyRound aria-hidden="true" />Use your own key</button>
-                <a href={TMDB_KEY_HELP_URL} target="_blank" rel="noopener noreferrer">Get a free key<ArrowUpRight aria-hidden="true" /></a>
+                <button type="button" onClick={() => toggleSettingsDialog()}><KeyRound aria-hidden="true" />{t('demo.banner.useOwnKey')}</button>
+                <a href={TMDB_KEY_HELP_URL} target="_blank" rel="noopener noreferrer">{t('demo.banner.getKey')}<ArrowUpRight aria-hidden="true" /></a>
             </div>
         </div>
     );
@@ -39,10 +41,11 @@ export function DemoBanner({ expected = false }: { expected?: boolean }) {
 /** Small "Demo" chip next to the settings button, so the mode is visible even after the banner scrolls away */
 export function DemoPill() {
     const isDemoMode = useAppSelector(selectIsDemoMode);
+    const { t } = useI18n();
     if (!isDemoMode) { return null; }
     return (
-        <button type="button" className="demo-pill" onClick={() => toggleSettingsDialog()} title="You're viewing demo data. Open settings to add your own TMDB key.">
-            <FlaskConical aria-hidden="true" />Demo
+        <button type="button" className="demo-pill" onClick={() => toggleSettingsDialog()} title={t('demo.pill.title')}>
+            <FlaskConical aria-hidden="true" />{t('demo.pill.label')}
         </button>
     );
 }
@@ -51,6 +54,7 @@ export function DemoPill() {
 export function DemoMissNotice() {
     const isDemoMode = useAppSelector(selectIsDemoMode);
     const miss = useSyncExternalStore(subscribeToDemoMisses, getLastDemoMiss);
+    const { t } = useI18n();
     useLocation(); // re-evaluate when the route changes
     if (!isDemoMode || !miss || miss.pathname !== window.location.pathname) { return null; }
 
@@ -58,11 +62,11 @@ export function DemoMissNotice() {
         <div className="demo-miss" role="alert">
             <div className="demo-miss-card">
                 <span className="demo-miss-icon"><SearchX aria-hidden="true" /></span>
-                <h1>That one isn&apos;t in the demo</h1>
-                <p>The demo only includes a few hundred popular shows, with their first and latest seasons. Add your own TMDB key to see everything, live.</p>
+                <h1>{t('demo.miss.title')}</h1>
+                <p>{t('demo.miss.text')}</p>
                 <div className="demo-miss-actions">
-                    <Button asChild variant="outline" className="h-[40px] px-5 text-[15px]"><Link to="/">Back to the demo</Link></Button>
-                    <Button className="h-[40px] px-5 text-[15px]" onClick={() => toggleSettingsDialog()}>Add API key</Button>
+                    <Button asChild variant="outline" className="h-[40px] px-5 text-[15px]"><Link to="/">{t('demo.miss.back')}</Link></Button>
+                    <Button className="h-[40px] px-5 text-[15px]" onClick={() => toggleSettingsDialog()}>{t('demo.addKey')}</Button>
                 </div>
             </div>
         </div>
@@ -76,6 +80,7 @@ export function DemoEndNotice() {
     const pages = useAppSelector(selectDemoListPages);
     const loadedPopular = useAppSelector(selectPopularShowsLoadedPages);
     const loadedTrending = useAppSelector(selectTrendingShowsLoadedPages);
+    const { t } = useI18n();
     const isTrending = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
     // Only once every page of the snapshot has been shown
     if (!isDemoMode || (isTrending ? loadedTrending < pages.trending : loadedPopular < pages.popular)) { return null; }
@@ -83,10 +88,10 @@ export function DemoEndNotice() {
         <aside className="demo-end">
             <FlaskConical aria-hidden="true" />
             <div>
-                <h2>That&apos;s the end of the demo list</h2>
-                <p>With your own TMDB key this list keeps going, with live data, filters and every show on TMDB.</p>
+                <h2>{t('demo.end.title')}</h2>
+                <p>{t('demo.end.text')}</p>
             </div>
-            <Button className="h-[40px] px-5 text-[15px]" onClick={() => toggleSettingsDialog()}>Add API key</Button>
+            <Button className="h-[40px] px-5 text-[15px]" onClick={() => toggleSettingsDialog()}>{t('demo.addKey')}</Button>
         </aside>
     );
 }
@@ -94,11 +99,12 @@ export function DemoEndNotice() {
 /** One line on the search page: demo search only covers the snapshot's shows */
 export function DemoSearchNote() {
     const isDemoMode = useAppSelector(selectIsDemoMode);
+    const { rich } = useI18n();
     if (!isDemoMode) { return null; }
     return (
         <p className="demo-search-note">
             <FlaskConical aria-hidden="true" />
-            Demo search only covers a few hundred popular shows. <button type="button" onClick={() => toggleSettingsDialog()}>Add a key</button> to search all of TMDB.
+            {rich('demo.searchNote', {}, { button: (text) => <button type="button" onClick={() => toggleSettingsDialog()}>{text}</button> })}
         </p>
     );
 }

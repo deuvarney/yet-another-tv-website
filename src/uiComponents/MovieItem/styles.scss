@@ -107,11 +107,12 @@ img.movie-image {
 .movie-rating {
   position: absolute;
   top: 1rem;
-  right: 1rem;
+  inset-inline-end: 1rem;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.3rem 0.9rem 0.3rem 0.7rem;
+  padding-block: 0.3rem;
+  padding-inline: 0.7rem 0.9rem;
   border-radius: 999px;
   background: rgba(12, 14, 22, 0.72);
   -webkit-backdrop-filter: blur(8px);
@@ -132,7 +133,7 @@ img.movie-image {
   position: absolute;
   inset: auto 0 0 0;
   padding: 5rem 1.2rem 1.2rem;
-  text-align: left;
+  text-align: start;
   background: linear-gradient(to top, rgba(10, 12, 20, 0.94) 0%, rgba(10, 12, 20, 0.7) 55%, transparent 100%);
 }
 

@@ -9,9 +9,9 @@ export async function settled(page: Page) {
     await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity).length)).toBe(0);
 }
 
-export async function expectNoViolations(page: Page) {
+export async function expectNoViolations(page: Page, disabledRules: string[] = []) {
     await settled(page);
-    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
+    const { violations } = await new AxeBuilder({ page }).withTags(TAGS).disableRules(disabledRules).analyze();
     const report = violations.map((v) => `${v.impact} ${v.id}: ${v.help}\n    ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('\n    ')}`);
     expect(report, 'accessibility violations (axe, WCAG 2.2 AA + best practice)').toEqual([]);
 }

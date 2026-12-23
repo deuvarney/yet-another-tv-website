@@ -4,6 +4,7 @@ import ImageLoader from '../base/ImageLoader';
 import { PlaceholderPosterImageSVG } from '../base/PlaceHolderImageSVG';
 import './styles.scss';
 import { Show } from '@/types/themoviedbTypes';
+import { useI18n } from '@/i18n';
 
 // If a poster hasn't settled after this long (slow network, or it's far below the fold and not requested yet) stop holding the others back
 const SETTLE_TIMEOUT_MS = 4000;
@@ -15,10 +16,11 @@ interface MovieImagePosterProps {
 }
 
 function MovieImagePoster(props: MovieImagePosterProps) {
+    const { t } = useI18n();
     return props.poster_path ?
         <ImageLoader
             src={`https://image.tmdb.org/t/p/w342${props.poster_path}`}
-            alt={`Poster image of ${props.name}`}
+            alt={t('search.posterAlt', { name: props.name })}
             aspectRatio='2/3'
             className='movie-image'
             onSettled={props.onSettled}
@@ -39,6 +41,7 @@ type MovieItemProps = Show & {
 
 function MovieItem(props: MovieItemProps) {
     const { id, poster_path, name, original_name, year, first_air_date, origin_country, vote_average, isRevealed = true, revealDelayMs = 0, onSettled } = props;
+    const { t, formatNumber } = useI18n();
     const subtitle = [year || first_air_date?.slice(0, 4), origin_country?.[0]].filter(Boolean).join(' · ');
 
     // A card with no poster to wait for is ready straight away; every card has a timeout so one stalled image can't block the grid
@@ -55,9 +58,9 @@ function MovieItem(props: MovieItemProps) {
                 <MovieImagePoster poster_path={poster_path} name={name} onSettled={() => onSettled?.(id)} />
             </div>
             {!!vote_average && (
-                <span className="movie-rating" aria-label={`Rated ${vote_average.toFixed(1)} out of 10`}>
+                <span className="movie-rating" aria-label={t('rating.aria', { rating: formatNumber(vote_average, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) })}>
                     <Star aria-hidden="true" />
-                    {vote_average.toFixed(1)}
+                    {formatNumber(vote_average, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
                 </span>
             )}
             <div className='movie-name-cont'>

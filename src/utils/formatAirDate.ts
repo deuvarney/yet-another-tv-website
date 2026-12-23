@@ -1,3 +1,5 @@
+import { formatLocale, translate } from '@/i18n';
+
 /**
  * TMDB dates are plain "YYYY-MM-DD" strings. `new Date('2026-12-29')` is parsed as UTC midnight, which shows as the
  * previous day west of Greenwich, so build the date from its parts in local time instead.
@@ -6,14 +8,14 @@ export function formatAirDate(isoDate: string) {
     const [year, month, day] = isoDate.split('-').map(Number);
     const date = new Date(year, (month || 1) - 1, day || 1);
     const sameYear = date.getFullYear() === new Date().getFullYear();
-    return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
+    return date.toLocaleDateString(formatLocale(), { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
 }
 
 /** "Dec 15, 2026": a full date, always with the year */
 export function formatLongDate(isoDate?: string) {
     if (!isoDate) { return ''; }
     const [year, month, day] = isoDate.split('-').map(Number);
-    return new Date(year, (month || 1) - 1, day || 1).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return new Date(year, (month || 1) - 1, day || 1).toLocaleDateString(formatLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
 /** 95 -> "1h 35m", 42 -> "42m" */
@@ -21,7 +23,7 @@ export function formatRuntime(minutes?: number | null) {
     if (!minutes) { return ''; }
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
-    return hours ? `${hours}h${rest ? ` ${rest}m` : ''}` : `${rest}m`;
+    return hours ? (rest ? translate('format.runtimeHoursMinutes', { hours, minutes: rest }) : translate('format.runtimeHours', { hours })) : translate('format.runtimeMinutes', { minutes: rest });
 }
 
 /** Whole calendar days from today to a TMDB date ("YYYY-MM-DD"): 0 = today, negative = already past */
@@ -41,9 +43,9 @@ export function daysUntil(isoDate?: string | null) {
 export function formatCountdown(isoDate?: string | null) {
     const days = daysUntil(isoDate);
     if (days === null || days < 0) { return ''; }
-    if (days === 0) { return 'Today'; }
-    if (days === 1) { return 'Tomorrow'; }
-    if (days < 14) { return `In ${days} days`; }
-    if (days < 60) { return `In ${Math.round(days / 7)} weeks`; }
-    return `In ${Math.round(days / 30)} months`;
+    if (days === 0) { return translate('countdown.today'); }
+    if (days === 1) { return translate('countdown.tomorrow'); }
+    if (days < 14) { return translate('countdown.inDays', { count: days }); }
+    if (days < 60) { return translate('countdown.inWeeks', { count: Math.round(days / 7) }); }
+    return translate('countdown.inMonths', { count: Math.round(days / 30) });
 }

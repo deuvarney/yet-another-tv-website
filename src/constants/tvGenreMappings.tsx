@@ -1,22 +1,27 @@
-interface GenreIdMapping {
-    [key: string]: string;
-  }
+import type { I18n, MessageKey } from '@/i18n';
 
-export const genreIdMapping: GenreIdMapping = {
-    "10759": "Action & Adventure",
-    "16": "Animation",
-    "35": "Comedy",
-    "80": "Crime",
-    "99": "Documentary",
-    "18": "Drama",
-    "10751": "Family",
-    "10762": "Kids",
-    "9648": "Mystery",
-    "10763": "News",
-    "10764": "Reality",
-    "10765": "Sci-Fi & Fantasy",
-    "10766": "Soap",
-    "10767": "Talk",
-    "10768": "War & Politics",
-    "37": "Western"
+/** TMDB's TV genre ids and the message holding each one's name */
+export const genreMessageKeys: Record<string, MessageKey> = {
+    "10759": "genre.actionAdventure",
+    "16": "genre.animation",
+    "35": "genre.comedy",
+    "80": "genre.crime",
+    "99": "genre.documentary",
+    "18": "genre.drama",
+    "10751": "genre.family",
+    "10762": "genre.kids",
+    "9648": "genre.mystery",
+    "10763": "genre.news",
+    "10764": "genre.reality",
+    "10765": "genre.sciFiFantasy",
+    "10766": "genre.soap",
+    "10767": "genre.talk",
+    "10768": "genre.warPolitics",
+    "37": "genre.western",
+};
+
+/** The genre's name in the current language, or undefined for a genre id we do not know */
+export function genreName(id: string | number, t: I18n['t']): string | undefined {
+    const key = genreMessageKeys[String(id)];
+    return key ? t(key) : undefined;
 }

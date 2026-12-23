@@ -19,8 +19,9 @@
   flex-direction: row; // DialogHeader is a column on mobile
   align-items: center;
   gap: 1.4rem;
-  padding: 2.2rem 5.6rem 1.8rem 2.4rem;
-  text-align: left;
+  padding-block: 2.2rem 1.8rem;
+  padding-inline: 2.4rem 5.6rem;
+  text-align: start;
   background: linear-gradient(135deg, rgba(90, 169, 245, 0.16), transparent 70%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
@@ -127,7 +128,7 @@
   }
 
   &[data-state='beta'] {
-    margin-left: 0.8rem;
+    margin-inline-start: 0.8rem;
     background: rgba(252, 211, 77, 0.16);
     color: var(--yatw-warning);
   }
@@ -178,7 +179,8 @@
   input {
     width: 100%;
     height: 4.4rem;
-    padding: 0 4.8rem 0 1.4rem;
+    padding-block: 0;
+    padding-inline: 1.4rem 4.8rem;
     border-radius: 12px;
     font-size: 1.5rem;
     background: rgba(0, 0, 0, 0.25);
@@ -209,7 +211,7 @@
 .settings-key-toggle {
   position: absolute;
   top: 50%;
-  right: 0.6rem;
+  inset-inline-end: 0.6rem;
   display: grid;
   place-items: center;
   width: 3.4rem;
@@ -319,8 +321,8 @@
     .settings-row-caution {
       display: block;
       margin-top: 0.6rem;
-      padding-left: 1rem;
-      border-left: 2px solid rgba(252, 211, 77, 0.55);
+      padding-inline-start: 1rem;
+      border-inline-start: 2px solid rgba(252, 211, 77, 0.55);
       font-style: italic;
       color: var(--yatw-warning);
     }
@@ -346,7 +348,7 @@
 
 .settings-steps {
   margin: 0;
-  padding-left: 2.2rem;
+  padding-inline-start: 2.2rem;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -362,5 +364,14 @@
 
   strong {
     color: var(--yatw-text);
+  }
+}
+
+// Language: the picker goes on its own line under the icon and text
+.settings-language {
+  flex-wrap: wrap;
+
+  > button.language-field {
+    flex: 1 0 100%;
   }
 }

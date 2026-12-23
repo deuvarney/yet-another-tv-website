@@ -16,7 +16,7 @@
   animation: yatw-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
   &-count {
-    margin-left: 0.8rem;
+    margin-inline-start: 0.8rem;
     font-size: 1.4rem;
     color: var(--yatw-text-muted);
   }
@@ -49,7 +49,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 0.3rem 0.6rem 0.3rem 1.6rem;
+  padding-block: 0.3rem;
+  padding-inline: 1.6rem 0.6rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.07);

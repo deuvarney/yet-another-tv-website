@@ -93,13 +93,13 @@
     }
 
     &-action {
-      margin-left: 5.4rem;
+      margin-inline-start: 5.4rem;
     }
 
     &-dismiss {
       position: absolute;
       top: 0.6rem;
-      right: 0.6rem;
+      inset-inline-end: 0.6rem;
       margin: 0;
     }
   }

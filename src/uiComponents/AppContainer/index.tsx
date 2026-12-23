@@ -1,10 +1,11 @@
 import { BrowserRouter as Router, Route, Routes, Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
-import { DEFAULT_DESCRIPTION } from '@/config/siteMeta';
+import { useI18n } from '@/i18n';
 
 import SearchMovieContainer from '../SearchContainer';
 import './styles.scss';
 import Settings from '../Settings';
+import LanguageMenu from '../LanguageMenu';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -19,9 +20,10 @@ const SearchListContainer = lazy(() => import('../SearchListContainer'));
 const TermsOfServiceContainer = lazy(() => import('../TermsOfServiceContainer'));
 
 function PageLoading() {
+    const { t } = useI18n();
     return (
         <div role="status" aria-live="polite" className="w-full py-24 text-center text-[18px] text-muted-foreground">
-            Loading…
+            {t('common.loading')}
         </div>
     );
 }
@@ -58,18 +60,19 @@ const WrappedSearchShowContainer = (/* props */) => {
 
 // Sizes use px because the app sets `html { font-size: 10px }`, which shrinks Tailwind's rem-based text sizes
 function NoAPIKeyMessage() {
+    const { t, rich } = useI18n();
     return (
         <div className='w-full h-full fixed top-0 content-center shadow-xl pointer-events-none'>
             <Card role="region" aria-labelledby="no-api-key-title" className="m-auto w-[90%] md:w-[640px] pointer-events-auto text-[17px] leading-relaxed">
                 <CardHeader>
-                    <CardTitle id="no-api-key-title" role="heading" aria-level={1} className='text-[28px] leading-tight!'>TMDB API Key Not Found</CardTitle>
-                    <CardDescription className='text-[18px]'>In order to use this application, you must provide a TMDB API key in the settings menu.</CardDescription>
+                    <CardTitle id="no-api-key-title" role="heading" aria-level={1} className='text-[28px] leading-tight!'>{t('noKey.title')}</CardTitle>
+                    <CardDescription className='text-[18px]'>{t('noKey.description')}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p>Note: This key is not shared to the server and is only used to make requests to the TMDB API through your browser. For details, read the <Link className="underline" to='/tos'>usage policy</Link>.</p>
+                    <p>{rich('noKey.note', {}, { link: (text) => <Link className="underline" to='/tos'>{text}</Link> })}</p>
                 </CardContent>
                 <CardFooter className="flex justify-center">
-                    <Button className='font-bold text-[18px] h-11 px-6' onClick={() => { toggleSettingsDialog() }}>Add API Key</Button>
+                    <Button className='font-bold text-[18px] h-11 px-6' onClick={() => { toggleSettingsDialog() }}>{t('noKey.add')}</Button>
                 </CardFooter>
             </Card>
         </div>
@@ -130,6 +133,7 @@ function AppContainerContent(props: AppContainerContentProps) {
     const isTOSPage = location.pathname === '/tos';
     const showSearchBar = !isTOSPage;
     const { hasData, isResolvingMode } = props;
+    const { t, rich } = useI18n();
 
     // The sticky side panels and toolbars sit just below the header, whatever height it has (taller on phones)
     useEffect(() => {
@@ -147,20 +151,21 @@ function AppContainerContent(props: AppContainerContentProps) {
             <ScrollToTop />
             <DemoBanner expected={isResolvingMode && !hasSavedAPIKey()} />
             <header className="app-header">
-                <Link aria-label="Home" className='app-header-logo' to="/"><YATWLogo className='h-12 pt-1' /></Link>
+                <Link aria-label={t('header.home')} className='app-header-logo' to="/"><YATWLogo className='h-12 pt-1' /></Link>
                 {
                     !!showSearchBar &&
                     <nav className="app-header-search">
                         <SearchMovieContainer enabled={hasData} />
                     </nav>
                 }
-                <div className="app-header-actions"><DemoPill /><Settings /></div>
+                <div className="app-header-actions"><DemoPill /><LanguageMenu /><Settings /></div>
             </header>
 
             <main className="main">
                 <HelmetProvider>
-                    {/* Pages that have their own description override this one */}
-                    <Helmet><meta name="description" content={DEFAULT_DESCRIPTION} /></Helmet>
+                    {/* Pages that have their own description override this one. Keep `meta.description` in src/i18n/messages/en.json in step
+                        with the <meta name="description"> in index.html (that static English copy is what link previews and crawlers read). */}
+                    <Helmet><meta name="description" content={t('meta.description')} /></Helmet>
                     <Suspense fallback={<PageLoading />}>
                         {isResolvingMode ? <PageLoading /> : hasData ? <AppRoutes /> : <NoAPIKeyMessageRoutes />}
                     </Suspense>
@@ -168,7 +173,7 @@ function AppContainerContent(props: AppContainerContentProps) {
                 <DemoMissNotice />
             </main>
             <footer className="footer">
-                <p className="footer-text">This product uses the TMDB API but is not endorsed or certified by <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">TMDB</a>.</p>
+                <p className="footer-text">{rich('footer.tmdb', {}, { link: (text) => <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">{text}</a> })}</p>
             </footer>
             <OfflineNotice />
             {/* The service worker only exists in a production build */}

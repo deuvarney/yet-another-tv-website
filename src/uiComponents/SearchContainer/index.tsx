@@ -8,7 +8,8 @@ import Tag from '../base/Tag';
 import ShowRating from '../base/ShowRating';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { PlaceholderPosterImageSVG } from '../base/PlaceHolderImageSVG';
-import { genreIdMapping } from '@/constants/tvGenreMappings';
+import { genreName } from '@/constants/tvGenreMappings';
+import { useI18n } from '@/i18n';
 import { TvResult } from '@/modules/moviedb-promise-main/src';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { selectSearchedTvShows, selectSearchQuery } from './selectors';
@@ -24,10 +25,11 @@ interface SearchImagePosterProps {
 }
 
 function SearchImagePoster(props: SearchImagePosterProps) {
+    const { t } = useI18n();
     return props.poster_path ? (
         <ImageLoader
             src={`https://image.tmdb.org/t/p/w154${props.poster_path}`}
-            alt={`Poster image of ${props.name}`}
+            alt={t('search.posterAlt', { name: props.name })}
             aspectRatio='2/3'
             placeholderComp={<PlaceholderPosterImageSVG className='animate-pulse' />}
             fallbackComp={<PlaceholderPosterImageSVG />}
@@ -47,6 +49,7 @@ interface SearchedBarItemProps {
 // TODO: Temporarily export this item
 export function SearchedBarItem(props: SearchedBarItemProps) {
     const { tvShow, onShowClicked, maxGenreIds = 2 } = props;
+    const { t } = useI18n();
     return (
         <Link className="focusable" to={`/show/${tvShow.id}`} onClick={onShowClicked}>
             <div className="searched-tv-show-list-item-content" style={{ display: 'flex' }}>
@@ -69,7 +72,7 @@ export function SearchedBarItem(props: SearchedBarItemProps) {
                                         return (
                                             <li className="searched-tv-show-list-item-genre" key={genreId}>
                                                 <Tag color='light-gray'>
-                                                    <span>{genreIdMapping[genreId.toString()]}</span>
+                                                    <span>{genreName(genreId, t)}</span>
                                                 </Tag>
                                             </li>
                                         );
@@ -108,6 +111,7 @@ interface InputAreaHandle {
 // TODO: Forward Ref is not needed in React 19
 const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: React.ForwardedRef<InputAreaHandle>) {
 
+    const { t } = useI18n();
     const backButtonDisabled = !props.onBackBtnClick;
     const searchInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -143,16 +147,16 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
                 <Button
                     type="button" variant="ghost" size="icon" className='search-back-btn'
                     onClick={props.onBackBtnClick} disabled={backButtonDisabled} aria-hidden={backButtonDisabled} tabIndex={backButtonDisabled ? -1 : 0}
-                    aria-label="Close search results" title="Close search results (Esc)"
+                    aria-label={t('search.closeResults')} title={t('search.closeResultsEsc')}
                 >
-                    <ChevronLeft aria-hidden="true" />
+                    <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100" />
                 </Button>
             </div>
             <Search aria-hidden="true" className="search-input-icon" />
             <input
                 defaultValue={props.searchQuery}
                 disabled={!props.enabled} type="search" ref={searchInputRef} className={(props.searchedTvShows.length ? 'has-content focusable' : '') + " search-tv-show-input"} tabIndex={0}
-                onChange={props.onSearchInputChange} onKeyDown={props.onSearchInputKeydown} placeholder={props.enabled ? "Search for a tv show!" : "Add a TMDB API key to search"} aria-label="Search for a tv show"
+                onChange={props.onSearchInputChange} onKeyDown={props.onSearchInputKeydown} placeholder={props.enabled ? t('search.placeholder') : t('search.placeholderNoKey')} aria-label={t('search.label')}
                 onSelect={props.onSearchInputSelect}
             />
         </div>
@@ -167,6 +171,7 @@ interface SearchTVContainerProps {
 const SEARCH_DEBOUNCE_MS = 350;
 
 function SearchTVContainer(props: SearchTVContainerProps) {
+    const { t, rich } = useI18n();
     const searchTVContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<InputAreaHandle>(null);
     const { enabled } = props;
@@ -326,7 +331,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                     <DialogOverlay />
 
                     <DialogContentInline
-                        aria-label="Search"
+                        aria-label={t('search.dialogLabel')}
                         onOpenAutoFocus={onOpenAutoFocus}
                         onEscapeKeyDown={onEscapeKeydown}
                         onInteractOutside={onInteractOutside}>
@@ -361,7 +366,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                             {
                                 !searchedTvShows.length && (
                                     <div className="searched-tv-show-list">
-                                        <p className='no-search-results-text'>No results were found for "<em>{searchQuery}</em>"</p>
+                                        <p className='no-search-results-text'>{rich('search.noResults', { query: searchQuery }, { em: (text) => <em>{text}</em> })}</p>
                                     </div>
                                 )
                             }

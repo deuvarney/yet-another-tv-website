@@ -55,7 +55,7 @@
 
     li:not(:first-child)::before {
       content: '•';
-      margin-right: 1.4rem;
+      margin-inline-end: 1.4rem;
       opacity: 0.5;
     }
   }
@@ -65,7 +65,8 @@
 .show-season-link {
   display: flex;
   align-items: center;
-  padding: 0.6rem 1rem 0.6rem 0 !important;
+  padding-block: 0.6rem !important;
+  padding-inline: 0 1rem !important;
   width: 100%;
 }
 
@@ -185,7 +186,8 @@
   align-items: center;
   gap: 1.4rem;
   margin-top: 1.4rem;
-  padding: 1.2rem 1.8rem 1.2rem 1.2rem;
+  padding-block: 1.2rem;
+  padding-inline: 1.2rem 1.8rem;
   border-radius: 16px;
   background: linear-gradient(120deg, rgba(90, 169, 245, 0.16), rgba(255, 255, 255, 0.05));
   border: 1px solid rgba(125, 188, 248, 0.3);
