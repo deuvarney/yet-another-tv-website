@@ -30,6 +30,8 @@ import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useAppSelector } from '@/hooks/redux';
 import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
+import { useGridColumns } from '@/hooks/useGridColumns';
+import SeasonRatings from '../base/SeasonRatings';
 import ImageLoader from '../base/ImageLoader';
 import { PlaceholderPosterImageSVG } from '../base/PlaceHolderImageSVG';
 
@@ -89,6 +91,8 @@ type TVSeasonContainerPropsType = {
 
 const MAX_CAROUSEL_POSTERS = 12;
 
+const EPISODE_PREVIEW_ROWS = 2;
+
 function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const { seasonNumber, showId } = props;
 
@@ -106,6 +110,10 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
 
 
     const [season, setSeason] = useState<Season>({});
+    // The sidebar already lists every episode, so the page only previews a couple of rows (unless asked, or there is little else here)
+    const [episodeGrid, setEpisodeGrid] = useState<HTMLOListElement | null>(null);
+    const gridColumns = useGridColumns(episodeGrid);
+    const [expandedKey, setExpandedKey] = useState('');
     // Which season the data on screen belongs to: until it matches the route, the page shows its loading state
     const [loadedKey, setLoadedKey] = useState('');
     const [api, setApi] = React.useState<CarouselApi>();
@@ -207,6 +215,13 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const lastEpisode = season?.episodes?.at(-1);
     const statusText = getStatusText(season, currentDate, lastEpisode)
     const isLoading = loadedKey !== `${showId}/${seasonNumber}` || !tvShow.name;
+    const pageKey = `${showId}/${seasonNumber}`;
+    const hasLittleContent = !seasonOverview && englishPosters.length === 0;
+    const previewCount = (gridColumns || 4) * EPISODE_PREVIEW_ROWS;
+    // Showing just one or two more would be a silly thing to hide
+    const canCollapse = !hasLittleContent && episodes.length > previewCount + 2;
+    const isExpanded = !canCollapse || expandedKey === pageKey;
+    const visibleEpisodes = isExpanded ? episodes : episodes.slice(0, previewCount);
 
     const title = ((tvShow.name && seasonNumber !== undefined && seasonName) && `${tvShow.name} | ${seasonName} | Overview ` || "Loading ....") + ' - YATW'
 
@@ -304,11 +319,13 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                             </ContentContainer>
                         )}
 
+                        <SeasonRatings episodes={episodes} showId={showId} seasonNumber={seasonNumber} />
+
                         {!!episodes.length &&
                             <ContentContainer className="season-episodes">
                                 <h2 className="section-title">Episodes <span className="section-title-count">{episodes.length}</span></h2>
-                                <ol className="season-episodes-grid">
-                                    {episodes.map((episode, idx) => {
+                                <ol className="season-episodes-grid" ref={setEpisodeGrid}>
+                                    {visibleEpisodes.map((episode, idx) => {
                                         const isUpcoming = !!episode.air_date && new Date(episode.air_date).getTime() > currentDate;
                                         const meta = [formatRuntime(episode.runtime)].filter(Boolean);
                                         return (
@@ -344,6 +361,14 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                                         );
                                     })}
                                 </ol>
+                                {canCollapse && (
+                                    <div className="season-episodes-more">
+                                        <button type="button" aria-expanded={isExpanded} onClick={() => setExpandedKey(isExpanded ? '' : pageKey)}>
+                                            {isExpanded ? 'Show fewer episodes' : `Show all ${episodes.length} episodes`}
+                                        </button>
+                                        {!isExpanded && !isMobileView && <span>Every episode is also listed in the sidebar</span>}
+                                    </div>
+                                )}
                             </ContentContainer>
                         }
 

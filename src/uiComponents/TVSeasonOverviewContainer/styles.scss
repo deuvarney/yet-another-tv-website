@@ -270,3 +270,38 @@
       max-width: 300px;
       margin: 0 auto;
 }
+
+.season-episodes-more {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  margin-top: 1.8rem;
+
+  button {
+    padding: 0.8rem 2rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #f4f5f8;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+
+    &:hover {
+      background: rgba(90, 169, 245, 0.35);
+      border-color: rgba(90, 169, 245, 0.7);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #7dbcf8;
+      outline-offset: 2px;
+    }
+  }
+
+  span {
+    font-size: 1.3rem;
+    color: #aeb4c4;
+  }
+}
