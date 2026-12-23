@@ -1,21 +1,23 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { EpisodeAirDate } from '../base/AirStatus';
+import React, { useEffect, useState } from 'react';
+import { getTVSeasonsNavBarEpisodeItems } from '../TVSeasonsNavBar/episodeNavItems';
 import { Helmet } from 'react-helmet-async';
 
 import { Link } from 'react-router-dom';
 
-import TVSeasonsSideNav, { TvSeasonsNavBarListItem } from '../TVSeasonsNavBar';
+import TVSeasonsSideNav from '../TVSeasonsNavBar';
 
 import './styles.scss';
 import { Season, Episode } from '../../types/themoviedbTypes';
 import { PeopleCarousel } from '../base/PeopleList';
 import ContentContainer from '../base/ContentContainer';
 import IconWithText from '../base/IconWIthText';
-import { ArrowLeftToLine, CalendarDays, ChevronDownIcon } from 'lucide-react';
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent } from '@radix-ui/react-dropdown-menu';
+import { ArrowLeftToLine, CalendarDays, ChevronLeft, ChevronRight, Clock, Star } from 'lucide-react';
+import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
 import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
 
-import BreadCrumbSeasons from '../base/BreadcrumbSeasons';
+import PageHero from '../base/PageHero';
+import { HeroMenu, HeroTrail } from '../base/PageHero/trail';
+import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
 import { EpisodeVideosResponse, Video } from '@/modules/moviedb-promise-main/src';
 import BackgroundPageImages from '../base/BackgroundPageImages';
@@ -27,49 +29,6 @@ import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
 
 
-
-type TVSeasonsNavBarEpisodeItemsProps = {
-    activeItemId: number | string;
-    currentDate: number;
-    epiClickFn: (episodeNumber: number) => void;
-    episodes: Episode[];
-    seasonNumber: number;
-    showId: string;
-}
-
-function getTVSeasonsNavBarEpisodeItems(props: TVSeasonsNavBarEpisodeItemsProps): React.ReactNode[] {
-    const { activeItemId, currentDate, epiClickFn, episodes, seasonNumber, showId } = props;
-    const overviewItem = (
-        <TvSeasonsNavBarListItem
-            key={'overview'}
-            className='TVSeasons-NavBar-List-Item-Overview'
-            isActive={activeItemId === 'overview'}
-        >
-            <Link to={`/show/${showId}/season/${seasonNumber}`}>
-                <div className="TVSeasons-NavBar-List-Item-Overview-Link">{'Overview'}</div>
-            </Link>
-        </TvSeasonsNavBarListItem>
-    );
-
-
-    const episodesList = episodes.map((episode) => (
-        <TvSeasonsNavBarListItem
-            key={episode.id}
-            isActive={episode.id === activeItemId}>
-            <Link
-                to={`/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`}
-                className="season-name"
-                onClick={() => epiClickFn(episode.episode_number as number)}
-            >{episode.name}
-                {episode.air_date && new Date(episode.air_date).getTime() > currentDate ?
-                    <EpisodeAirDate date={episode.air_date} /> : null}
-            </Link>
-        </TvSeasonsNavBarListItem>
-    ));
-    episodesList.unshift(overviewItem);
-
-    return episodesList;
-}
 
 type TVSeasonContainerPropsType = {
     seasonNumber: number;
@@ -115,7 +74,8 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
 
     const [episodes, setEpisodes] = useState<Episode[]>([]);
     const [seasonName, setSeasonName] = useState('');
-    const [selectedEpisode, setSelectedEpisode] = useState<Episode>({});
+    // Which season's data is on screen: until it matches the route the page shows its loading state
+    const [loadedKey, setLoadedKey] = useState('');
     const [currentDate] = useState(new Date().getTime());
     const [tvShow, setTvShow] = useState<ShowResponse>({});
     // const [seasonImages, setSeasonImages] = useState<TvSeasonRequest[]>([]);
@@ -126,25 +86,9 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const isVideoFeatureEnabled = useAppSelector(selectIsYoutubeEnabled);
     const prevIsVideoFeatureEnabled = usePrevious(isVideoFeatureEnabled);
 
-    // Effects below must not re-fetch when the episode changes, but do need the latest episode numbers when they run
-    const episodeNumberRef = useRef(episodeNumberPropValue);
-    const selectedEpisodeNumberRef = useRef(selectedEpisode?.episode_number);
-    useEffect(() => {
-        episodeNumberRef.current = episodeNumberPropValue;
-        selectedEpisodeNumberRef.current = selectedEpisode?.episode_number;
-    });
-
     if (!!prevIsVideoFeatureEnabled && !isVideoFeatureEnabled && !!episodeVideos.length) {
         setEpisodeVideos([]);
     }
-
-
-    const epiClick = useCallback((episodeNumber: number) => {
-        const existingEpisode = episodes.find((episode: Episode) => episode.episode_number === episodeNumber);
-        if (existingEpisode) {
-            setSelectedEpisode(existingEpisode);
-        }
-    }, [episodes]);
 
 
     useEffect(
@@ -154,11 +98,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
             movieDbApi?.seasonInfo({ id: showId, season_number: seasonNumber }).then((season: Season) => {
                 setEpisodes(season.episodes || []);
                 setSeasonName(season.name || '');
-
-                const curEpisode = season.episodes?.find((episode: Episode) => episode.episode_number === episodeNumberRef.current);
-                if (curEpisode || season.episodes?.[0]) {
-                    setSelectedEpisode(curEpisode || (season.episodes as Episode[])[0]);
-                }
+                setLoadedKey(`${showId}/${seasonNumber}`);
             });
 
             movieDbApi?.tvInfo({ id: showId }).then((tvShow: ShowResponse) => {
@@ -168,12 +108,11 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
         [movieDbApi, showId, seasonNumber], // Run Only Once
     );
 
+    // The episode shown comes straight from the route, so links, back/forward and the pager all stay in sync
+    const selectedEpisode: Episode = episodes.find((episode) => episode.episode_number === episodeNumberPropValue) || episodes[0] || {};
+
     useEffect(() => {
-        const currEpisodeNum =
-            episodeNumberPropValue
-            || selectedEpisodeNumberRef.current
-            // || tvShow?.seasons?.[seasonNumber]?.episodes?.[0]?.episode_number
-            || 1;
+        const currEpisodeNum = selectedEpisode.episode_number || episodeNumberPropValue || 1;
         // movieDbApi.episodeImages({ id: showId, season_number: seasonNumber, episode_number: currEpisodeNum }).then((resp) => {
         //     setSeasonImages(resp.stills);
         // });
@@ -187,31 +126,37 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
         });
         return () => { cancelled = true; };
     },
-        [movieDbApi, showId, seasonNumber, episodeNumberPropValue, isVideoFeatureEnabled],
+        [movieDbApi, showId, seasonNumber, episodeNumberPropValue, selectedEpisode.episode_number, isVideoFeatureEnabled],
     );
 
 
     const episodesList = getTVSeasonsNavBarEpisodeItems({
         activeItemId: selectedEpisode.id as number,
         currentDate,
-        epiClickFn: epiClick,
+        epiClickFn: () => undefined,
         episodes,
         seasonNumber,
         showId
     });
 
+    const selectedIndex = episodes.findIndex((episode) => episode.id === selectedEpisode.id);
+    const previousEpisode = selectedIndex > 0 ? episodes[selectedIndex - 1] : undefined;
+    const nextEpisode = selectedIndex >= 0 ? episodes[selectedIndex + 1] : undefined;
+    const isLoading = loadedKey !== `${showId}/${seasonNumber}` || !tvShow.name || !selectedEpisode.id;
+    const isUpcoming = !!selectedEpisode.air_date && new Date(selectedEpisode.air_date).getTime() > currentDate;
+
     const title = (tvShow?.name && Number.isInteger(seasonNumber) && Number.isInteger(selectedEpisode.episode_number) && selectedEpisode.name) &&
-        `${tvShow.name} | Season ${seasonNumber} | (${selectedEpisode.episode_number}) ${selectedEpisode.name}` || 'Loading...' + " - YATW"
+        `${tvShow.name} | Season ${seasonNumber} | (${selectedEpisode.episode_number}) ${selectedEpisode.name} - YATW` || 'Loading... - YATW'
 
     return (
-        <BackgroundPageImages backdropPath={selectedEpisode.still_path || ''}>
+        <BackgroundPageImages backdropPath={selectedEpisode.still_path || tvShow.backdrop_path || ''}>
             <Helmet>
                 <title>{title}</title>
             </Helmet>
             {
                 !isMobileView && (
                     <TvEpisodeSideNav
-                        episodesList={episodesList}
+                        episodesList={isLoading ? [<SidebarSkeleton key="sk" rows={8} />] : episodesList}
                         showId={showId}
                         selectedEpisode={selectedEpisode}
                     />
@@ -219,60 +164,72 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
             }
 
             <TVContentMainContainer>
-                <ContentContainer className='TVSeasonContainerName-Cont'>
-                    <BreadCrumbSeasons showId={showId} seasonNumber={seasonNumber} seasonName={seasonName} tvShow={tvShow} />
-                    {
-                        isMobileView ? (
-                            <DropdownMenu>
-                                <DropdownMenuTrigger style={{ background: 'none' }}>
-                                    <IconWithText>
-                                        <h1 className="TVSeasonContainerName-Name">{selectedEpisode.name}</h1>
-                                        <ChevronDownIcon className='bouncing-element' size={24} style={{ paddingLeft: '.8rem' }} />
-                                    </IconWithText>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="start" style={{ zIndex: 1 }}>
-                                    {
-                                        !!isMobileView && (
-                                            <TvEpisodeSideNav
-                                                episodesList={episodesList}
-                                                showId={showId}
-                                                selectedEpisode={selectedEpisode}
-                                                fullWidth
-                                                showBreadCrumb={false}
-                                            />
-                                        )
-                                    }
+                {isLoading ? (
+                    <>
+                        <HeroSkeleton />
+                        <PanelSkeleton lines={2} />
+                        <PanelSkeleton tall />
+                    </>
+                ) : (
+                    <>
+                        <PageHero image={selectedEpisode.still_path ? `https://image.tmdb.org/t/p/original${selectedEpisode.still_path}` : (tvShow.backdrop_path ? `https://image.tmdb.org/t/p/w1280${tvShow.backdrop_path}` : undefined)} className="episode-hero">
+                            <HeroTrail showId={showId} showName={tvShow.name} seasonNumber={seasonNumber} seasonName={seasonName} />
+                            <h1 className="page-hero-title">{selectedEpisode.name}</h1>
+                            <ul className="page-hero-chips">
+                                <li className="hero-chip" data-tone="accent">S{seasonNumber} · E{selectedEpisode.episode_number}</li>
+                                {!!selectedEpisode.air_date && <li className="hero-chip"><CalendarDays aria-hidden="true" />{isUpcoming ? 'Airs ' : ''}{formatLongDate(selectedEpisode.air_date)}</li>}
+                                {!!selectedEpisode.runtime && <li className="hero-chip"><Clock aria-hidden="true" />{formatRuntime(selectedEpisode.runtime)}</li>}
+                                {!!selectedEpisode.vote_average && !isUpcoming && <li className="hero-chip" data-tone="star"><Star aria-hidden="true" />{selectedEpisode.vote_average.toFixed(1)}</li>}
+                            </ul>
+                            <p className={`page-hero-overview${selectedEpisode.overview ? '' : ' page-hero-overview-empty'}`}>{selectedEpisode.overview || 'No overview is available for this episode yet.'}</p>
+                            {isMobileView && (
+                                <div className="hero-menu-row">
+                                    <HeroMenu
+                                        label="Episodes"
+                                        items={episodes.map((episode) => ({
+                                            key: episode.id ?? episode.episode_number ?? 0,
+                                            to: `/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`,
+                                            badge: episode.episode_number,
+                                            label: episode.name || `Episode ${episode.episode_number}`,
+                                            meta: !!episode.air_date && new Date(episode.air_date).getTime() > currentDate ? `Airs ${formatLongDate(episode.air_date)}` : undefined,
+                                            active: episode.id === selectedEpisode.id,
+                                        }))}
+                                    />
+                                </div>
+                            )}
+                        </PageHero>
 
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                        ) : (
-                            <h1 className="TVSeasonContainerName-Name">{selectedEpisode.name}</h1>
-                        )
-                    }
+                        {(previousEpisode || nextEpisode) && (
+                            <nav className="episode-pager" aria-label="Episodes">
+                                {previousEpisode ? (
+                                    <Link className="episode-pager-link" to={`/show/${showId}/season/${seasonNumber}/episode/${previousEpisode.episode_number}`}>
+                                        <ChevronLeft aria-hidden="true" />
+                                        <span><small>Previous</small><strong>{previousEpisode.episode_number}. {previousEpisode.name}</strong></span>
+                                    </Link>
+                                ) : <span />}
+                                {nextEpisode ? (
+                                    <Link className="episode-pager-link episode-pager-next" to={`/show/${showId}/season/${seasonNumber}/episode/${nextEpisode.episode_number}`}>
+                                        <span><small>Next</small><strong>{nextEpisode.episode_number}. {nextEpisode.name}</strong></span>
+                                        <ChevronRight aria-hidden="true" />
+                                    </Link>
+                                ) : <span />}
+                            </nav>
+                        )}
 
-                    <IconWithText>
-                        <CalendarDays size={14} />
-                        <p className="TVSeasonContainerName-AirDate">Air Date: {selectedEpisode.air_date}</p>
-                    </IconWithText>
-                    <p className="TVSeasonContainerName-Overview">{selectedEpisode.overview}</p>
-                </ContentContainer>
+                        <VideosDialogListContent videos={episodeVideos} title="Episode Videos" />
 
-
-                <VideosDialogListContent videos={episodeVideos} title="Episode Videos" />
-
-
-                {
-                    !!selectedEpisode?.guest_stars?.length &&
-                    <ContentContainer>
-                        <PeopleCarousel peopleList={selectedEpisode.guest_stars} title="Guest Stars" showCharacter />
-                    </ContentContainer>
-                }
-                {
-                    !!selectedEpisode?.crew?.length &&
-                    <ContentContainer>
-                        <PeopleCarousel peopleList={selectedEpisode.crew} title="Crew" showJob />
-                    </ContentContainer>
-                }
+                        {!!selectedEpisode?.guest_stars?.length &&
+                            <ContentContainer>
+                                <PeopleCarousel peopleList={selectedEpisode.guest_stars} title="Guest Stars" showCharacter />
+                            </ContentContainer>
+                        }
+                        {!!selectedEpisode?.crew?.length &&
+                            <ContentContainer>
+                                <PeopleCarousel peopleList={selectedEpisode.crew} title="Crew" showJob />
+                            </ContentContainer>
+                        }
+                    </>
+                )}
             </TVContentMainContainer>
         </BackgroundPageImages>
     );

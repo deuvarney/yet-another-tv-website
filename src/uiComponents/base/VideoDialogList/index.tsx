@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
-import { Play } from "lucide-react";
+import { Maximize2, Play, X } from "lucide-react";
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogHeader,
     DialogTitle,
-    DialogTrigger,
 } from "@/components/ui/dialog";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
@@ -32,10 +31,10 @@ function typeRank(type: Video['type']) {
  * de-duplicated by video key and ordered trailers first.
  */
 function getPlayableVideos(videos: Video[]) {
-    const byKey = new Map<string, Video>();
+    const byKey = new Map<string, Video & { key: string }>();
     for (const video of videos || []) {
         if (video.key && video.site === 'YouTube' && video.iso_639_1 === 'en' && !byKey.has(video.key)) {
-            byKey.set(video.key, video);
+            byKey.set(video.key, video as Video & { key: string });
         }
     }
     // Array.prototype.sort is stable, so TMDB's own order is kept within a type
@@ -43,64 +42,92 @@ function getPlayableVideos(videos: Video[]) {
 }
 
 /**
- * A grid of video thumbnails. Nothing is loaded from YouTube's player until a video is opened: the cards only use a
- * still image, and the embed (which talks to YouTube/Google ad and streaming hosts) is mounted inside the dialog when it opens.
+ * A grid of video thumbnails. Nothing is loaded from YouTube's player until the viewer asks:
+ *  - clicking a thumbnail plays that video right there in its card (one at a time);
+ *  - the expand button opens it in a large dialog instead.
+ * Until then the cards only use a still image: the embed talks to YouTube/Google ad and streaming hosts.
  */
 export default function VideoDialogList(props: VideoDialogListProps) {
     const videos = useMemo(() => getPlayableVideos(props.videos), [props.videos]);
     const [showAll, setShowAll] = useState(false);
+    const [playingKey, setPlayingKey] = useState<string | null>(null);
+    const [dialogKey, setDialogKey] = useState<string | null>(null);
     const visibleVideos = showAll ? videos : videos.slice(0, INITIAL_VISIBLE);
     const hiddenCount = videos.length - visibleVideos.length;
+    const dialogVideo = videos.find((video) => video.key === dialogKey);
 
     if (!videos.length) { return null; }
+
+    function embedUrl(key: string) {
+        // youtube-nocookie: no tracking cookies until the viewer plays; rel=0: only suggest videos from the same channel
+        return `https://www.youtube-nocookie.com/embed/${key}?autoplay=1&rel=0`;
+    }
 
     return (
         <div className="VideoDialogList-cont">
             <div className="VideoDialogList-grid">
-                {visibleVideos.map((video, idx) => (
-                    <Dialog key={video.key}>
-                        <DialogTrigger
+                {visibleVideos.map((video, idx) => {
+                    const isPlaying = playingKey === video.key;
+                    return (
+                        <article
+                            key={video.key}
                             className="VideoDialogList-card"
                             data-featured={idx === 0 && videos.length > 1 ? 'true' : undefined}
+                            data-playing={isPlaying ? 'true' : undefined}
                             style={{ '--i': idx } as React.CSSProperties}
-                            aria-label={`Play ${video.type ? video.type + ': ' : ''}${video.name}`}
                         >
-                            <span className="VideoDialogList-thumb">
-                                <img
-                                    // hqdefault is 4:3 with letterbox bars; cropping it to 16:9 leaves exactly the picture
-                                    src={`https://i.ytimg.com/vi/${video.key}/hqdefault.jpg`}
-                                    alt=""
-                                    loading="lazy"
-                                    decoding="async"
-                                />
-                                <span className="VideoDialogList-play" aria-hidden="true"><Play /></span>
-                                {!!video.type && <span className="VideoDialogList-badge">{video.type}</span>}
-                            </span>
-                            <span className="VideoDialogList-card-title">{video.name}</span>
-                        </DialogTrigger>
-                        <DialogContent className="w-[94vw] max-w-[min(1100px,94vw)] gap-0 overflow-hidden rounded-2xl border-white/10 bg-[#12141b] p-0">
-                            <DialogHeader className="px-[20px] pt-[18px] pb-[14px] pr-[56px]">
-                                <DialogTitle className="text-[22px] leading-snug">{video.name}</DialogTitle>
-                                <DialogDescription className="text-[15px]">
-                                    {video.type}{video.type ? ' · ' : ''}YouTube
-                                </DialogDescription>
-                            </DialogHeader>
-                            <AspectRatio ratio={16 / 9} className="bg-black">
-                                <iframe
-                                    className="VideoDialogList-content-iframe"
-                                    width="100%"
-                                    height="100%"
-                                    // youtube-nocookie: no tracking cookies until the viewer plays; rel=0: only suggest videos from the same channel
-                                    src={`https://www.youtube-nocookie.com/embed/${video.key}?autoplay=1&rel=0`}
-                                    title={video.name}
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    referrerPolicy="strict-origin-when-cross-origin"
-                                    allowFullScreen
-                                />
-                            </AspectRatio>
-                        </DialogContent>
-                    </Dialog>
-                ))}
+                            <div className="VideoDialogList-thumb">
+                                {isPlaying ? (
+                                    <iframe
+                                        className="VideoDialogList-content-iframe"
+                                        src={embedUrl(video.key)}
+                                        title={video.name}
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        referrerPolicy="strict-origin-when-cross-origin"
+                                        allowFullScreen
+                                    />
+                                ) : (
+                                    <button
+                                        type="button"
+                                        className="VideoDialogList-thumb-button"
+                                        onClick={() => setPlayingKey(video.key)}
+                                        aria-label={`Play ${video.type ? video.type + ': ' : ''}${video.name}`}
+                                    >
+                                        <img
+                                            // hqdefault is 4:3 with letterbox bars; cropping it to 16:9 leaves exactly the picture
+                                            src={`https://i.ytimg.com/vi/${video.key}/hqdefault.jpg`}
+                                            alt=""
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+                                        <span className="VideoDialogList-play" aria-hidden="true"><Play /></span>
+                                        {!!video.type && <span className="VideoDialogList-badge">{video.type}</span>}
+                                    </button>
+                                )}
+                            </div>
+                            <div className="VideoDialogList-card-footer">
+                                <span className="VideoDialogList-card-title">{video.name}</span>
+                                <span className="VideoDialogList-card-actions">
+                                    {isPlaying && (
+                                        <button type="button" className="VideoDialogList-icon-button" onClick={() => setPlayingKey(null)} aria-label={`Stop ${video.name}`} title="Stop">
+                                            <X aria-hidden="true" />
+                                        </button>
+                                    )}
+                                    <button
+                                        type="button"
+                                        className="VideoDialogList-icon-button"
+                                        // The dialog gets its own player, so stop the inline one rather than playing both
+                                        onClick={() => { setPlayingKey(null); setDialogKey(video.key); }}
+                                        aria-label={`Open ${video.name} in a larger view`}
+                                        title="Larger view"
+                                    >
+                                        <Maximize2 aria-hidden="true" />
+                                    </button>
+                                </span>
+                            </div>
+                        </article>
+                    );
+                })}
             </div>
             {hiddenCount > 0 && (
                 <div className="VideoDialogList-more">
@@ -109,6 +136,31 @@ export default function VideoDialogList(props: VideoDialogListProps) {
                     </Button>
                 </div>
             )}
+
+            <Dialog open={!!dialogVideo} onOpenChange={(open) => { if (!open) { setDialogKey(null); } }}>
+                {!!dialogVideo && (
+                    <DialogContent className="w-[94vw] max-w-[min(1100px,94vw)] gap-0 overflow-hidden rounded-2xl border-white/10 bg-[#12141b] p-0">
+                        <DialogHeader className="px-[20px] pt-[18px] pb-[14px] pr-[56px]">
+                            <DialogTitle className="text-[22px] leading-snug">{dialogVideo.name}</DialogTitle>
+                            <DialogDescription className="text-[15px]">
+                                {dialogVideo.type}{dialogVideo.type ? ' · ' : ''}YouTube
+                            </DialogDescription>
+                        </DialogHeader>
+                        <AspectRatio ratio={16 / 9} className="bg-black">
+                            <iframe
+                                className="VideoDialogList-content-iframe"
+                                width="100%"
+                                height="100%"
+                                src={embedUrl(dialogVideo.key)}
+                                title={dialogVideo.name}
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                allowFullScreen
+                            />
+                        </AspectRatio>
+                    </DialogContent>
+                )}
+            </Dialog>
         </div>
     );
 }

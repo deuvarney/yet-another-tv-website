@@ -3,6 +3,7 @@ import type { CreatedBy, Crew, GuestStar } from '@/types/themoviedbTypes';
 import './styles.scss';
 import PersonSVG from '../PlaceholderPersonSVG';
 import ImageLoader from '../ImageLoader';
+import { useCarouselPaging } from '@/hooks/useCarouselPaging';
 
 // TODO: Move to centralized location
 function getProfileImageJSX(personItem: CreatedBy | GuestStar | Crew) {
@@ -23,17 +24,19 @@ interface PeopleListProps {
 }
 
 export function PeopleCarousel(props: PeopleListProps) {
+    // Arrow buttons and arrow keys page by what is actually visible, so no one gets skipped
+    const paging = useCarouselPaging();
     return (
-        <div className="PeopleList-createdBy">
-            <div className="PeopleList-createdBy-label">{props.title}</div>
-            <Carousel opts={{dragFree: false, skipSnaps: true}}>
+        <div className="PeopleList-createdBy" onKeyDownCapture={paging.onKeyDownCapture}>
+            <h2 className="section-title">{props.title}</h2>
+            <Carousel opts={{ align: 'start', dragFree: false, skipSnaps: true }} setApi={paging.setApi}>
                 <CarouselContent >
                     {
                         props.peopleList.map((personItem, index) => {
                             return (
                                 // Crew members can appear more than once (one entry per job), so the id alone isn't a unique key
-                                <CarouselItem key={`${personItem.id}-${index}`} className="sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5 2xl:basis-1/6 text-center">
-                                    <div className='PeopleList-createdBy-item flex aspect-square items-center justify-center p-6'>
+                                <CarouselItem key={`${personItem.id}-${index}`} className="basis-auto text-center">
+                                    <div className='PeopleList-createdBy-item flex flex-col items-center' style={{ '--i': Math.min(index, 8) } as React.CSSProperties}>
                                         {getProfileImageJSX(personItem)}
                                         <p className='PeopleList-createdBy-name'>{personItem.name}</p>
 
@@ -58,8 +61,8 @@ export function PeopleCarousel(props: PeopleListProps) {
 
                     }
                 </CarouselContent>
-                <CarouselPrevious className='text-accent-foreground left-0 h-full animate-in fade-in-0 transition opacity-100 transform translate-x-0 disabled:opacity-0 disabled:-translate-x-4 duration-500' />
-                <CarouselNext className='text-accent-foreground right-0 h-full animate-in fade-in-0 transition opacity-100 transform translate-x-0 disabled:opacity-0 disabled:translate-x-4 duration-500' />
+                <CarouselPrevious className='people-nav people-nav-prev' variant='ghost' onClick={paging.onPrevious} />
+                <CarouselNext className='people-nav people-nav-next' variant='ghost' onClick={paging.onNext} />
             </Carousel>
 
         </div>
@@ -75,7 +78,7 @@ export default function PeopleList(props: PeopleListProps) {
     return (
         // TODO: Create a stylesheet
         <div className="PeopleList-createdBy">
-            <div className="PeopleList-createdBy-label">{props.title}</div>
+            <h2 className="section-title">{props.title}</h2>
             {
                 peopleList.map((personItem) => {
                     return (

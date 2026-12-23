@@ -31,8 +31,37 @@
     padding-bottom: 12px;
 }
 
+// Section headings (Cast, Networks, Videos...): bold, with an accent bar so each block reads as a section
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1.8rem;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: #f4f5f8;
+
+    &::before {
+        content: '';
+        flex-shrink: 0;
+        width: 4px;
+        height: 1.1em;
+        border-radius: 4px;
+        background: linear-gradient(#7dbcf8, #3b82d6);
+    }
+
+    &-count {
+        padding: 0.1rem 1rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 1.4rem;
+        font-weight: 600;
+        color: #c4c9d6;
+    }
+}
+
 .content-container-text-h2 {
-    // padding-bottom: 12px
-    font-size: 2rem;;
-    margin-bottom: 24px;
+    margin-bottom: 1.8rem;
 }

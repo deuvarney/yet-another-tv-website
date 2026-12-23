@@ -29,7 +29,7 @@ export function ContextContainerText_H1(props: ContentContainerProps){
 
 export function ContextContainerText_H2(props: ContentContainerProps){
     return (
-        <h1 className={`content-container-text-h2 ${props.className || ''}`}>{props.children}</h1>   
+        <h2 className={`content-container-text-h2 section-title ${props.className || ''}`}>{props.children}</h2>
     )
 }
 

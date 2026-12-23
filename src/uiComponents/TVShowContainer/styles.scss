@@ -1,155 +1,268 @@
 @use '../AppContainer/Animations';
 
-$title-left-margin: 36px;
-$left-bar-width: 20%;
-$text-background-color: rgb(0 0 0 / 6%);
-
-.TVSeasonLinksContainer {
-  display: flex;
-     width: 100%;
-     flex-wrap: wrap;
-     justify-content: center;
-}
-
-
-
-.TVSeasonsContentz {
-
-  &-MainCont .bouncing-element {
-    @include Animations.bounce;
+// Hero: poster beside the title block
+.show-hero {
+  &-layout {
+    display: flex;
+    gap: 3.2rem;
+    align-items: flex-start;
   }
 
-  &-Name, &-OverView, &-TagLine, &-Status, &-Airing {
-    margin-right: $title-left-margin;
-    background: rgb(0 0 0 / 6%);
-    padding: 4px 20px;
+  &-poster {
+    flex-shrink: 0;
+    width: 22rem;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    @media (max-width: 800px) {
+      display: none;
+    }
   }
 
-  // Title, tagline and status share one wrapping row instead of floating apart
-  &-Header {
+  &-poster-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+  }
+
+  &-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &-tagline {
+    margin: 0.8rem 0 0;
+    font-size: 2rem;
+    font-style: italic;
+    color: #d3d8e6;
+  }
+
+  &-genres {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 0.8rem 2.4rem;
-    margin-bottom: 1.2rem;
+    gap: 0.6rem 1.4rem;
+    margin: 1.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #a9b1c4;
 
-    > * {
-      margin: 0;
+    li:not(:first-child)::before {
+      content: '•';
+      margin-right: 1.4rem;
+      opacity: 0.5;
+    }
+  }
+}
+
+// Seasons sidebar rows: name, episode count and year
+.show-season-link {
+  display: flex;
+  align-items: center;
+  padding: 0.6rem 1rem 0.6rem 0 !important;
+  width: 100%;
+}
+
+.show-season-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.show-season-name {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.show-season-meta {
+  font-size: 1.3rem;
+  color: #aeb4c4;
+}
+
+// Networks: logos on light tiles, since most are dark artwork on transparent
+.show-networks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.show-network {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  width: 17rem;
+  text-align: center;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  &-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 8rem;
+    padding: 1.2rem 1.6rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    svg {
+      width: 3rem;
+      height: 3rem;
+      color: #555;
     }
   }
 
-  &-Name {
-    font-size: 3.6rem;
-    display: inline-block;
+  &-name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #e6e9f2;
+  }
+}
+
+// Details: a compact label/value grid
+.show-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+
+  > div {
+    padding: 1rem 1.4rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
-  &-OverView {
-    margin-bottom: 2.4em;
-    display: inline-block;
-    font-size: 1.4em;
+  dt {
+    margin-bottom: 0.3rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #aeb4c4;
   }
 
-  &-Airing {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.8rem;
-    font-size: 1.3rem;
-    padding: 0.4rem 1.2rem 0.4rem 0.6rem;
-    border-radius: 999px;
-    background: rgba(74, 222, 128, 0.12);
+  dd {
+    margin: 0;
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: #f4f5f8;
+  }
+}
 
-    .season-badge {
-      margin-top: 0;
+// Link to the official site: a glass card with an accent edge; the arrow nudges up-right on hover
+.show-site-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  margin-top: 1.4rem;
+  padding: 1.2rem 1.8rem 1.2rem 1.2rem;
+  border-radius: 16px;
+  background: linear-gradient(120deg, rgba(90, 169, 245, 0.16), rgba(255, 255, 255, 0.05));
+  border: 1px solid rgba(125, 188, 248, 0.3);
+  color: #fff;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.25s, box-shadow 0.25s;
+
+  // A light sweep across the card on hover
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, 0.12) 50%, transparent 65%);
+    transform: translateX(-100%);
+    transition: transform 0.7s ease;
+    pointer-events: none;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: #fff;
+    transform: translateY(-2px);
+    border-color: rgba(125, 188, 248, 0.75);
+    box-shadow: 0 14px 32px rgba(59, 130, 214, 0.28);
+
+    &::after {
+      transform: translateX(100%);
     }
 
-    &-name {
-      color: #d8f7e3;
+    .show-site-link-arrow {
+      transform: translate(3px, -3px);
+      color: #fff;
+    }
+
+    .show-site-link-icon {
+      background: #3b82d6;
+    }
+  }
+
+  &-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 50%;
+    background: rgba(90, 169, 245, 0.28);
+    transition: background-color 0.25s;
+
+    svg {
+      width: 2.2rem;
+      height: 2.2rem;
+    }
+  }
+
+  &-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+
+    small {
+      font-size: 1.2rem;
       font-weight: 600;
-    }
-  }
-
-  &-Status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.8rem;
-    font-size: 1.3rem;
-    padding: 0.4rem 1.2rem;
-    border-radius: 999px;
-    background: rgb(90 169 245 / 16%);
-
-    &-label {
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: #aeb4c4;
     }
 
-    &-value {
-      color: #cfe5fb;
-      font-weight: 600;
-    }
-  }
-
-  &-TagLine {
-    display: inline-block;
-    font-size: 1.5rem;
-    font-style: italic;
-    color: #c9cedb;
-  }
-
-  &-misc {
-    &-label {
+    strong {
       font-size: 1.8rem;
-      padding: 1rem 2rem; // TODO: Centralize label padding or use shared component
-    }
-
-    &-homepage-link {
-      font-size: 1.4rem;
-      padding: 1rem 2rem; // TODO: Centralize label padding or use shared component
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 
-  &-networks {
-
-    &-label {
-      font-size: 1.6rem;
-      padding: 1rem 2rem; // TODO: Centralize label padding or use shared component
-    }
-
-    &-items {
-      padding: 0 4rem; // TODO: Centralize label padding or use shared component
-    }
-
-    &-item {
-      
-      text-align: center;
-      display: inline-block;
-      margin: 1rem;
-
-      &-logo {
-        width: 150px;
-        height: 60px;
-      }
-
-      &-name {
-        font-size: 1rem;
-        padding-top: .5rem
-      }
-    }
-
+  &-arrow {
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    color: #7dbcf8;
+    transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.25s;
   }
-}
-
-.TVSeasonLinkContainer {
-  display: inline-block;
-  width: 224px;
-  height: 232px;
-  text-align: center;
-  background-color: rgba(41, 44, 51, 0.8);
-  border-radius: 16px;
-  margin: 24px;
-  padding: 12px 0;
-  color: #efefef;
-    p {
-      margin: 0;
-      padding: 0;
-      padding-top: 12px;
-    }
 }

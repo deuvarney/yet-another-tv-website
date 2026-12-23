@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 import { useDynamicScrollExec } from '@/hooks/useScrollPosition';
+import { useStickyToolbar } from '@/hooks/useScrollReveal';
 import MovieItem from '../MovieItem';
 
 // import action Creators
@@ -46,17 +47,23 @@ function ShowsGridView(props: ShowsGridViewProps) {
         revealedCount++;
     }
 
+    // The Popular/Trending switch and filters stay reachable while scrolling: hidden on the way down, back as soon as you scroll up a bit
+    const toolbarProps = useStickyToolbar();
+
     return (
         <div className="tv-series">
+          <div className="sticky-toolbar tv-series-toolbar" {...toolbarProps}>
             <div className="tv-series-filters">
                 <div className="show-type-switch" role="group" aria-label="Show list" data-selected={props.isTrendingSelected ? 'trending' : 'popular'}>
                     <span className="show-type-switch-thumb" aria-hidden="true" />
                     <button type="button" aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}><Sparkles aria-hidden="true" />Popular</button>
                     <button type="button" aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}><Flame aria-hidden="true" />Trending</button>
                 </div>
+                {/* Same row as the switch: right-aligned on wide screens, wrapping underneath on narrow ones */}
+                {!!props.showHomeFilters && <ShowListFilters />}
             </div>
+          </div>
 
-            {!!props.showHomeFilters && <ShowListFilters />}
 
             <div className="popular-tv-shows">
                 {

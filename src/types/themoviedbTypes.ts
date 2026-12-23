@@ -51,6 +51,12 @@ export type Show = {
     seasons: Season[];
     status: string;
     tagline?: string;
+    genres?: { id: number; name: string }[];
+    number_of_episodes?: number;
+    last_air_date?: string;
+    in_production?: boolean;
+    type?: string;
+    episode_run_time?: number[];
 }
 
 export type Season = {
@@ -60,9 +66,13 @@ export type Season = {
     season_number?: number;
     episodes?: Episode[];
     vote_average?: number;
+    overview?: string;
+    poster_path?: string | null;
+    episode_count?: number;
 }
 
 export type Episode = MovieDBEpisode & {
+    runtime?: number | null;
     // air_date: string;
     // episode_number: number;
     // id: string;

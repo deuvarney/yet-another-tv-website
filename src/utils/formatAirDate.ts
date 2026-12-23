@@ -8,3 +8,18 @@ export function formatAirDate(isoDate: string) {
     const sameYear = date.getFullYear() === new Date().getFullYear();
     return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(sameYear ? {} : { year: 'numeric' }) });
 }
+
+/** "Dec 15, 2026": a full date, always with the year */
+export function formatLongDate(isoDate?: string) {
+    if (!isoDate) { return ''; }
+    const [year, month, day] = isoDate.split('-').map(Number);
+    return new Date(year, (month || 1) - 1, day || 1).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+/** 95 -> "1h 35m", 42 -> "42m" */
+export function formatRuntime(minutes?: number | null) {
+    if (!minutes) { return ''; }
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    return hours ? `${hours}h${rest ? ` ${rest}m` : ''}` : `${rest}m`;
+}
