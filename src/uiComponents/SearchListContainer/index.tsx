@@ -6,6 +6,7 @@ import { genreIdMapping } from "@/constants/tvGenreMappings";
 import { ShowListFilterOption } from "../PopularTvShowsContainer/ShowListFilters";
 import "./styles.scss";
 import { SearchedBarItem } from "../SearchContainer";
+import { DemoSearchNote } from "../DemoMode";
 import { useStickyToolbar } from "@/hooks/useScrollReveal";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { selectSearchedTVShowsListPageCanLoadMorePages, selectSearchedTVShowsListPageLoadedCount, selectSearchedTVShowsListPageResults, selectSearchListRequestIsLoading } from "../SearchContainer/selectors";
@@ -94,6 +95,7 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
     return (
         <div className="search-results-page">
             <h1 className="text-4xl text-center my-4">{!results.length ? 'No ' : ''}Search Results for: <em>&quot;{query}&quot;</em></h1>
+            <DemoSearchNote />
 
             {results.length > 1 && (
                 <div className="sticky-toolbar search-filters-bar" {...toolbarProps}>

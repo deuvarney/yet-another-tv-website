@@ -30,3 +30,24 @@ export const selectIsYoutubeEnabled = createSelector(
         return appState.isYoutubeEnabled;
     }
 )
+
+export const selectDemoState = createSelector(
+    appSettings,
+    (appState) => appState.demoState
+)
+
+export const selectDemoGeneratedAt = createSelector(
+    appSettings,
+    (appState) => appState.demoGeneratedAt
+)
+
+/** Visitors without an API key browse the bundled demo snapshot (when this deployment has one) */
+export const selectIsDemoMode = createSelector(
+    appSettings,
+    (appState) => !appState.apiKey && appState.demoState === 'ready'
+)
+
+export const selectDemoListPages = createSelector(
+    appSettings,
+    (appState) => ({ popular: appState.demoPopularPages, trending: appState.demoTrendingPages })
+)

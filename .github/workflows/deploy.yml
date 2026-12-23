@@ -33,6 +33,25 @@ jobs:
       - name: Install dependencies for moviedb-promise-main
         working-directory: src/modules/moviedb-promise-main
         run: yarn install
+      # Snapshot of TMDB data for demo mode (visitors without an API key). Generated here, never committed. It is cached
+      # for up to a week (and rebuilt as soon as scripts/buildDemoData.mjs changes), so most deploys skip the ~1,750 TMDB
+      # requests. Without the TMDB_API_KEY repository secret, or if TMDB is down, the step is skipped/fails softly and the
+      # site falls back to the "add an API key" page.
+      - name: Get the current week
+        id: week
+        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      - name: Restore demo data cache
+        id: demo-cache
+        uses: actions/cache@v4
+        with:
+          path: public/demo-data
+          key: demo-data-${{ hashFiles('scripts/buildDemoData.mjs') }}-${{ steps.week.outputs.week }}
+      - name: Build demo data
+        if: steps.demo-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: node scripts/buildDemoData.mjs
       - name: Build
         run: yarn build
       - name: Setup Pages
