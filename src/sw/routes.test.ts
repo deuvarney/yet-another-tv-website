@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAppPage, isDemoData, isImage, isTmdbApi } from './routes';
+import { isAppPage, isDemoData, isTmdbApi } from './routes';
 
 const ORIGIN = 'https://deuvarney.github.io';
 const BASE = '/yet-another-tv-website/';
@@ -39,14 +39,8 @@ describe('isDemoData', () => {
     });
 });
 
-describe('isImage / isTmdbApi', () => {
-    it('knows the image hosts', () => {
-        expect(isImage(new URL('https://image.tmdb.org/t/p/w342/a.jpg'))).toBe(true);
-        expect(isImage(new URL('https://i.ytimg.com/vi/abc/hqdefault.jpg'))).toBe(true);
-        expect(isImage(new URL('https://api.themoviedb.org/3/tv/1'))).toBe(false);
-    });
-
-    it('knows the API host', () => {
+describe('isTmdbApi', () => {
+    it('knows the API host, and leaves images to the browser', () => {
         expect(isTmdbApi(new URL('https://api.themoviedb.org/3/tv/1?api_key=x'))).toBe(true);
         expect(isTmdbApi(new URL('https://image.tmdb.org/t/p/w342/a.jpg'))).toBe(false);
     });

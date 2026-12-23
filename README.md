@@ -65,7 +65,7 @@ flowchart LR
 - With **no key** the app asks `demoClient` (`src/services/demo/`), which answers the same calls as the real client from the
   JSON files under `/demo-data/`. With **your key** it calls TMDB directly from your browser.
 - The snapshot is built during deploy and never committed. Details: [docs/demo-mode.md](docs/demo-mode.md).
-- The service worker (`src/sw.ts`) saves the app so it opens offline, keeps posters you have seen (up to 200, 30 days), keeps
+- The service worker (`src/sw.ts`) saves the app so it opens offline, leaves posters to the browser's own cache (routing them through the worker made scrolling slower), keeps
   TMDB answers for a day as a fallback when you are offline, and serves the snapshot from its saved copy while it fetches a fresh one.
 - GitHub Pages answers an unknown address (a deep link such as `/show/123`) with a 404 page. The build generates a `404.html`
   that remembers the address and redirects to the home page, which restores it. See [AGENTS.md](AGENTS.md) for the details.
@@ -149,12 +149,12 @@ Automated tools only catch part of the problems: testing with real screen reader
 
 In a browser that supports it, use "Install" (or "Add to Home Screen") to install the site as an app. Once installed or after the first visit,
 the app opens without a connection, and so do pages you have already viewed (with demo data, or with your own key's answers from the last day).
-A new version waits until you choose to reload, so a page is never swapped out under you. Pages and posters you have not visited cannot load offline.
+A new version waits until you choose to reload, so a page is never swapped out under you. Pages you have not visited cannot load offline, and posters come from your browser's own cache, so they may be missing.
 
 ## Privacy
 
 - Your TMDB key and settings are stored in your browser's `localStorage`. The key is sent only to TMDB (`api.themoviedb.org`), straight from your browser. There is no server of ours to send it to.
-- TMDB answers are saved in your browser's cache for up to a day, and posters for up to 30 days, so pages can open offline. Clearing site data removes them.
+- TMDB answers are saved in your browser's cache for up to a day, so pages can open offline (posters are kept by the browser's normal cache). Clearing site data removes them.
 - Trailers are off by default. Turning them on loads thumbnails from, and plays videos in, YouTube's player, which may set cookies or store data (Google).
 - Anything in the browser, such as extensions, can read the key from `localStorage`. The site's own [terms page](https://deuvarney.github.io/yet-another-tv-website/tos) says more.
 - Demo mode makes no request to TMDB's API: it reads the snapshot from this site (posters still come from TMDB's image CDN).
