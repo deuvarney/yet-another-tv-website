@@ -73,6 +73,11 @@ export const updateCalmMode: DispatchThunk<[CalmModeSetting, boolean?]> = ([sett
     };
 }
 
+/** Whether this browser has a TMDB key of its own saved (read straight from storage, so it works before settings are loaded) */
+export function hasSavedAPIKey(): boolean {
+    try { return !!localStorage.getItem(LOCAL_STORAGE_KEYS.TMDB_API_KEY); } catch { return false; }
+}
+
 export const loadApplicationSettings: DispatchThunk = () => {
     return (dispatch/*, getState*/) => {
         // Check if the tmdb API Key is already set in the user's browser and add it to redux state

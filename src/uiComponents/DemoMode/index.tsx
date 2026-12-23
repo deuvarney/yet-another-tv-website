@@ -11,11 +11,15 @@ import { SHOW_FILTER_TYPE } from '@/types/themoviedbTypes';
 import { TMDB_KEY_HELP_URL, useDemoDate } from './useDemo';
 import './styles.scss';
 
-/** Slim bar above the header: says what demo mode is, and how to get out of it */
-export function DemoBanner() {
+/**
+ * Slim bar above the header: says what demo mode is, and how to get out of it.
+ * `expected` shows it before demo mode has finished starting: a visitor with no key of their own is going to be in demo mode,
+ * and waiting for it would push the whole page down by the banner's height once it arrives.
+ */
+export function DemoBanner({ expected = false }: { expected?: boolean }) {
     const isDemoMode = useAppSelector(selectIsDemoMode);
     const demoDate = useDemoDate();
-    if (!isDemoMode) { return null; }
+    if (!isDemoMode && !expected) { return null; }
 
     return (
         <div className="demo-banner" role="region" aria-label="Demo mode">

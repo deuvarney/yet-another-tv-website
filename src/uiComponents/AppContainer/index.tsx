@@ -27,7 +27,7 @@ function PageLoading() {
 }
 
 import YATWLogo from '@/assets/yatwLogo';
-import { loadApplicationSettings, loadDemoMode } from './actionCreators';
+import { hasSavedAPIKey, loadApplicationSettings, loadDemoMode } from './actionCreators';
 import { useApplyCalmMotion } from '@/hooks/useCalmMotion';
 import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
 import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
@@ -144,7 +144,7 @@ function AppContainerContent(props: AppContainerContentProps) {
     return (
         <div className="AppContainer">
             <ScrollToTop />
-            <DemoBanner />
+            <DemoBanner expected={isResolvingMode && !hasSavedAPIKey()} />
             <header className="app-header">
                 <Link aria-label="Home" className='app-header-logo' to="/"><YATWLogo className='h-12 pt-1' /></Link>
                 {
