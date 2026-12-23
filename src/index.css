@@ -7,6 +7,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Design tokens: the colours the site's own components share (the shadcn/Radix ones are the --background, --primary...
+  variables below). Components use these names instead of hex values, so a colour changes in one place. The site is dark.
+*/
+:root {
+  /* Brand blue. Use -solid behind white text (4.5:1 contrast), -light for text and highlights on dark surfaces */
+  --yatw-accent: #5aa9f5;
+  --yatw-accent-light: #7dbcf8;
+  --yatw-accent-deep: #3b82d6;
+  --yatw-accent-solid: #2b76cf;
+  /* Text on dark surfaces, strongest first */
+  --yatw-text: #f4f5f8;
+  --yatw-text-strong: #e6e9f2;
+  --yatw-text-soft: #c4c9d6;
+  --yatw-text-muted: #aeb4c4;
+  /* Status colours: ratings and "now airing" (warning), success */
+  --yatw-warning: #fcd34d;
+  --yatw-warning-strong: #fbbf24;
+  --yatw-success: #86efac;
+  /* Near-black blue for text on the light accent colours */
+  --yatw-ink: #0d1726;
+}
+
 @theme {
   /*
     Tailwind 3 paired each font size with an absolute line-height (e.g. text-sm = 1.25rem) that children inherit as-is.
@@ -128,7 +151,7 @@
 }
 
 @layer base {
-  /* Single dark theme. Page #31343f, surface #3d4150, accent #5aa9f5 */
+  /* Single dark theme. Page #31343f, surface #3d4150, accent var(--yatw-accent) */
   :root {
     --background: 227 13% 22%;
     --foreground: 228 25% 96%;

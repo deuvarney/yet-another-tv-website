@@ -31,8 +31,8 @@ export default function PersonSVG(props: React.SVGProps<SVGSVGElement>) {
                     <stop offset="1" stopColor="#1a1e2c" />
                 </linearGradient>
                 <radialGradient id={id('glow')} cx="0.5" cy="0.42" r="0.55">
-                    <stop offset="0" stopColor="#5aa9f5" stopOpacity="0.38" />
-                    <stop offset="1" stopColor="#5aa9f5" stopOpacity="0" />
+                    <stop offset="0" stopColor="var(--yatw-accent)" stopOpacity="0.38" />
+                    <stop offset="1" stopColor="var(--yatw-accent)" stopOpacity="0" />
                 </radialGradient>
                 <linearGradient id={id('shirt')} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="#7b86a8" />
@@ -61,8 +61,8 @@ export default function PersonSVG(props: React.SVGProps<SVGSVGElement>) {
                 {/* Slowly turning dashed halo + a few specks, for depth */}
                 <g className="person-ph-halo">
                     <circle cx="60" cy="74" r="54" fill="none" stroke="#fff" strokeOpacity="0.14" strokeWidth="0.8" strokeDasharray="2 5" />
-                    <circle cx="60" cy="74" r="44" fill="none" stroke="#7dbcf8" strokeOpacity="0.16" strokeWidth="0.6" />
-                    <circle cx="114" cy="74" r="1.6" fill="#7dbcf8" fillOpacity="0.7" />
+                    <circle cx="60" cy="74" r="44" fill="none" stroke="var(--yatw-accent-light)" strokeOpacity="0.16" strokeWidth="0.6" />
+                    <circle cx="114" cy="74" r="1.6" fill="var(--yatw-accent-light)" fillOpacity="0.7" />
                 </g>
                 <circle cx="16" cy="30" r="1.2" fill="#fff" fillOpacity="0.35" className="person-ph-spark" />
                 <circle cx="102" cy="22" r="1" fill="#fff" fillOpacity="0.35" className="person-ph-spark person-ph-spark-2" />

@@ -86,7 +86,7 @@
     }
 
     &:focus-visible {
-        outline: 2px solid #5aa9f5;
+        outline: 2px solid var(--yatw-accent);
         outline-offset: 2px;
     }
 }
@@ -113,7 +113,7 @@
         cursor: pointer;
 
         &:focus-visible {
-            outline: 2px solid #5aa9f5;
+            outline: 2px solid var(--yatw-accent);
             outline-offset: -2px;
         }
 
@@ -177,12 +177,12 @@
 
     .VideoDialogList-thumb-button:hover & {
         transform: translate(-50%, -50%) scale(1.15);
-        background: #5aa9f5;
-        border-color: #5aa9f5;
+        background: var(--yatw-accent);
+        border-color: var(--yatw-accent);
 
         svg {
-            fill: #0d1726;
-            color: #0d1726;
+            fill: var(--yatw-ink);
+            color: var(--yatw-ink);
         }
     }
 }

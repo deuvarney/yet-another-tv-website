@@ -31,7 +31,7 @@
         font-size: 1.6rem;
         font-weight: 600;
         line-height: 1.3;
-        color: #f4f5f8;
+        color: var(--yatw-text);
     }
 
     &-episodes {
@@ -39,14 +39,14 @@
         font-size: 1.2rem;
         font-weight: 600;
         letter-spacing: 0.04em;
-        color: #7dbcf8;
+        color: var(--yatw-accent-light);
     }
 
     &-detail {
         margin: 0.2rem 0 0;
         font-size: 1.4rem;
         line-height: 1.3;
-        color: #aeb4c4;
+        color: var(--yatw-text-muted);
     }
 }
 
@@ -88,20 +88,20 @@
     // Hover styling only where hover exists: on touch it would stay "stuck" blue after a tap
     @media (hover: hover) {
         &:hover:not(:disabled) {
-            background: #3b82d6;
-            border-color: #3b82d6;
+            background: var(--yatw-accent-deep);
+            border-color: var(--yatw-accent-deep);
             transform: translateY(-50%) scale(1.1);
         }
     }
 
     &:active:not(:disabled) {
-        background: #3b82d6;
-        border-color: #3b82d6;
+        background: var(--yatw-accent-deep);
+        border-color: var(--yatw-accent-deep);
         transform: translateY(-50%) scale(0.92);
     }
 
     &:focus-visible {
-        outline: 2px solid #7dbcf8;
+        outline: 2px solid var(--yatw-accent-light);
         outline-offset: 2px;
     }
 
@@ -145,7 +145,7 @@
         background: rgba(255, 255, 255, 0.07);
         font-size: 1.4rem;
         font-weight: 600;
-        color: #f4f5f8;
+        color: var(--yatw-text);
         cursor: pointer;
         list-style: none;
         transition: background-color 0.2s;
@@ -159,20 +159,20 @@
         }
 
         &:focus-visible {
-            outline: 2px solid #7dbcf8;
+            outline: 2px solid var(--yatw-accent-light);
             outline-offset: 2px;
         }
     }
 
     &-count {
         font-weight: 500;
-        color: #aeb4c4;
+        color: var(--yatw-text-muted);
     }
 
     &[open] summary span:first-child::after {
         content: ' (hide)';
         font-weight: 500;
-        color: #aeb4c4;
+        color: var(--yatw-text-muted);
     }
 
     &-list {
@@ -196,13 +196,13 @@
         grid-column: 1;
         font-size: 1.5rem;
         font-weight: 600;
-        color: #f4f5f8;
+        color: var(--yatw-text);
     }
 
     &-role {
         grid-column: 1;
         font-size: 1.3rem;
-        color: #aeb4c4;
+        color: var(--yatw-text-muted);
     }
 
     &-episodes {
@@ -211,7 +211,7 @@
         align-self: center;
         font-size: 1.2rem;
         font-weight: 600;
-        color: #7dbcf8;
+        color: var(--yatw-accent-light);
         white-space: nowrap;
     }
 }

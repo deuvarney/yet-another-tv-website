@@ -84,7 +84,7 @@
 
 .show-season-meta {
   font-size: 1.3rem;
-  color: #aeb4c4;
+  color: var(--yatw-text-muted);
 }
 
 // Networks: logos on light tiles, since most are dark artwork on transparent
@@ -137,7 +137,7 @@
   &-name {
     font-size: 1.5rem;
     font-weight: 600;
-    color: #e6e9f2;
+    color: var(--yatw-text-strong);
   }
 }
 
@@ -161,20 +161,20 @@
     font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #aeb4c4;
+    color: var(--yatw-text-muted);
   }
 
   dd small {
     font-size: 1.3rem;
     font-weight: 500;
-    color: #aeb4c4;
+    color: var(--yatw-text-muted);
   }
 
   dd {
     margin: 0;
     font-size: 1.7rem;
     font-weight: 600;
-    color: #f4f5f8;
+    color: var(--yatw-text);
   }
 }
 
@@ -221,7 +221,7 @@
     }
 
     .show-site-link-icon {
-      background: #3b82d6;
+      background: var(--yatw-accent-deep);
     }
   }
 
@@ -252,7 +252,7 @@
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: #aeb4c4;
+      color: var(--yatw-text-muted);
     }
 
     strong {
@@ -268,7 +268,7 @@
     flex-shrink: 0;
     width: 2.4rem;
     height: 2.4rem;
-    color: #7dbcf8;
+    color: var(--yatw-accent-light);
     transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.5, 1), color 0.25s;
   }
 }

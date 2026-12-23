@@ -70,7 +70,7 @@
     margin-bottom: 1.2rem;
     font-size: 1.6rem;
     font-weight: 500;
-    color: #c4c9d6;
+    color: var(--yatw-text-soft);
 
     a {
       color: #dfe3ee;
@@ -122,11 +122,11 @@
   svg {
     width: 1.6rem;
     height: 1.6rem;
-    color: #7dbcf8;
+    color: var(--yatw-accent-light);
   }
 
   &[data-tone='accent'] {
-    background: #2b76cf;
+    background: var(--yatw-accent-solid);
     border-color: transparent;
     color: #fff;
     font-weight: 700;
@@ -139,8 +139,8 @@
   }
 
   &[data-tone='star'] svg {
-    fill: #fbbf24;
-    color: #fbbf24;
+    fill: var(--yatw-warning-strong);
+    color: var(--yatw-warning-strong);
   }
 }
 
@@ -214,7 +214,7 @@
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  color: #e6e9f2;
+  color: var(--yatw-text-strong);
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
   animation: yatw-pop-in 0.18s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -238,7 +238,7 @@
   gap: 1.2rem;
   padding: 0.9rem 1.2rem;
   border-radius: 10px;
-  color: #e6e9f2;
+  color: var(--yatw-text-strong);
   outline: none;
   transition: background-color 0.15s;
 
@@ -253,7 +253,7 @@
     color: #fff;
 
     .hero-menu-badge {
-      background: #2b76cf;
+      background: var(--yatw-accent-solid);
       color: #fff;
     }
 
@@ -273,7 +273,7 @@
   svg {
     width: 1.8rem;
     height: 1.8rem;
-    color: #7dbcf8;
+    color: var(--yatw-accent-light);
   }
 }
 
@@ -289,7 +289,7 @@
   font-size: 1.3rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: #c4c9d6;
+  color: var(--yatw-text-soft);
 }
 
 .hero-menu-text {
@@ -306,7 +306,7 @@
 
 .hero-menu-meta {
   font-size: 1.3rem;
-  color: #aeb4c4;
+  color: var(--yatw-text-muted);
 }
 
 
