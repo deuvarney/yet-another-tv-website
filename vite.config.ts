@@ -1,6 +1,7 @@
 import path from "path"
 import { defineConfig, loadEnv } from 'vite'
 import reactPlugin from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig((config) => {
@@ -13,6 +14,34 @@ export default defineConfig((config) => {
     base: basepath,
     plugins: [
       reactPlugin(),
+      // Installable and usable offline: the worker is src/sw.ts, which this plugin builds and gives the list of files to save
+      VitePWA({
+        strategies: 'injectManifest',
+        srcDir: 'src',
+        filename: 'sw.ts',
+        registerType: 'prompt', // a new version waits until the visitor reloads (UpdateNotice)
+        injectRegister: false, // registered by UpdateNotice, in production only
+        manifest: {
+          id: basepath,
+          name: 'Yet Another TV Website',
+          short_name: 'YATW',
+          description: 'Browse trending and popular TV shows, seasons, episodes, cast and what airs next. Powered by TMDB.',
+          theme_color: '#262a38',
+          background_color: '#262a38',
+          display: 'standalone',
+          icons: [
+            { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+            { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          ],
+        },
+        injectManifest: {
+          // Saved when the worker installs: the app and its icons. Not the 1200x630 preview image (only crawlers want it),
+          // the 404 page, or the demo snapshot (thousands of files, added at deploy: saved as it is used instead).
+          globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+          globIgnores: ['404.html', 'og-image.png', 'demo-data/**'],
+        },
+      }),
       {
         name: 'add-github-redirect-logic',
         apply: 'build', // Only run this plugin in 'build' mode not when dev serving

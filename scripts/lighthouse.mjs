@@ -83,7 +83,7 @@ const site = http.createServer((request, response) => {
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'lighthouse-'));
 execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1', '-subj', '/CN=localhost', '-keyout', path.join(temp, 'key.pem'), '-out', path.join(temp, 'cert.pem')], { stdio: 'ignore' });
 const images = https.createServer({ key: fs.readFileSync(path.join(temp, 'key.pem')), cert: fs.readFileSync(path.join(temp, 'cert.pem')) }, (request, response) => {
-    response.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000' }).end(PICTURE);
+    response.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=31536000', 'access-control-allow-origin': '*' }).end(PICTURE);
 });
 
 const listen = (server) => new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(server.address().port)));

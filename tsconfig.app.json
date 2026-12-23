@@ -26,5 +26,7 @@
       "@/*": ["./src/*"]
     },
   },
-  "include": ["src"]
+  "include": ["src"],
+  // The service worker runs in a different environment (no window), so it has its own config: tsconfig.sw.json
+  "exclude": ["src/sw.ts", "src/sw"]
 }
