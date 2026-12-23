@@ -23,14 +23,14 @@ $left-bar-width: 20%;
       font-size: 1.6rem;
       padding-top: 0.8rem;
       padding-bottom: 0.8rem;
-      padding-left: 1rem;
+      padding-inline-start: 1rem;
 
       &-header {
         font-size: 2rem;
       }
 
       &-value {
-        padding-left: 1rem;
+        padding-inline-start: 1rem;
         font-size: 2rem;
       }
     }
@@ -65,19 +65,19 @@ $left-bar-width: 20%;
 
 
     &-item {
-      transition: background-color 0.2s, padding-left 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition: background-color 0.2s, padding-inline-start 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
 
       &:hover {
         background-color: rgba(255, 255, 255, 0.07);
-        padding-left: 30px;
+        padding-inline-start: 30px;
       }
 
       &-active:hover {
-        padding-left: 6px;
+        padding-inline-start: 6px;
       }
 
       padding: .6rem 0;
-      padding-left: 24px; // Space holder for the active dot
+      padding-inline-start: 24px; // Space holder for the active dot
       border-color: rgba(113, 113, 122, .6);
       border-bottom: 1px solid rgba(113, 113, 122, .6);
 
@@ -86,7 +86,7 @@ $left-bar-width: 20%;
         border-top: 1px solid rgba(113, 113, 122, .6);
       }
       &-active {
-        padding-left: 0;
+        padding-inline-start: 0;
 
         &-icon {
           color: var(--yatw-accent);

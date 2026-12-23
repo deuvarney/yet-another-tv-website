@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useI18n } from '@/i18n';
 import './styles.scss';
 
 /**
@@ -8,6 +9,7 @@ import './styles.scss';
  */
 export default function PersonSVG(props: React.SVGProps<SVGSVGElement>) {
     const { className = '', ...rest } = props;
+    const { t } = useI18n();
     // Gradient ids must be unique per instance: a whole row of these can be on the page at once
     const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
     const id = (name: string) => `${name}-${uid}`;
@@ -21,7 +23,7 @@ export default function PersonSVG(props: React.SVGProps<SVGSVGElement>) {
             height={180}
             preserveAspectRatio="xMidYMid slice"
             role="img"
-            aria-label="No photo available"
+            aria-label={t('image.noPhoto')}
             className={`person-ph ${className}`}
             {...rest}
         >

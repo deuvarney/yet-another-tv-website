@@ -51,7 +51,7 @@ $container-width: 200px;
   flex-shrink: 0;
   width: 2rem;
   height: 2rem;
-  margin-right: 1rem;
+  margin-inline-end: 1rem;
   color: var(--yatw-text-muted);
   transition: color 0.25s, transform 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
 
@@ -62,7 +62,7 @@ $container-width: 200px;
 }
 
 .search-close-btn-cont {
-  transition: width .5s, padding-right .5s;
+  transition: width .5s, padding-inline-end .5s;
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -104,24 +104,24 @@ $container-width: 200px;
 
 [role="dialog"][data-state="open"] > .search-input-wrapper > .search-close-btn-cont {
   width: 3.2rem;
-  padding-right: 0.8rem;
+  padding-inline-end: 0.8rem;
   box-sizing: content-box;
 
   @starting-style {
     width: 0;
-    padding-right: 0;
+    padding-inline-end: 0;
   }
 }
 
 .search-input-wrapper.initial > .search-close-btn-cont {
   width: 0;
-  padding-right: 0;
+  padding-inline-end: 0;
   transition: none;
 }
 
 .search-input-wrapper.not-initial > .search-close-btn-cont {
   width: 0;
-  padding-right: 0;
+  padding-inline-end: 0;
   transition-delay: 1s;
   & button {
     opacity: .5;
@@ -130,7 +130,7 @@ $container-width: 200px;
 
   @starting-style {
     width: 3.2rem;
-    padding-right: 0.8rem;
+    padding-inline-end: 0.8rem;
     & button {
       opacity: 1;
     }
@@ -214,8 +214,8 @@ $container-width: 200px;
 
   &-info {
     flex-grow: 1;
-    padding-left: 1.2rem;
-    padding-right: .8rem;
+    padding-inline-start: 1.2rem;
+    padding-inline-end: .8rem;
     overflow: hidden;
   }
 
@@ -248,7 +248,7 @@ $container-width: 200px;
 
   &-genres {
     list-style-type: none;
-    padding-left: 0;
+    padding-inline-start: 0;
     white-space: nowrap;
   }
 
@@ -258,7 +258,7 @@ $container-width: 200px;
   }
 
   &-genre + &-genre {
-    margin-left: 16px;
+    margin-inline-start: 16px;
   }
 
   &-rating {

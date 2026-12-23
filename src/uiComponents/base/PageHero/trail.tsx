@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal } from '@radix-ui/react-dropdown-menu';
 import type { Season } from '@/types/themoviedbTypes';
+import { useI18n } from '@/i18n';
 
 interface HeroTrailProps {
     showId: number | string;
@@ -16,16 +17,18 @@ interface HeroTrailProps {
 
 /** The line above a page title: where you are (Show > Season), as links. Optional children sit at the end of the row. */
 export function HeroTrail(props: HeroTrailProps) {
-    const { showId, showName = 'Show', seasonNumber, seasonName, backOnly, children } = props;
+    const { showId, showName, seasonNumber, seasonName, backOnly, children } = props;
+    const { t } = useI18n();
+    const show = showName ?? t('trail.show');
     return (
-        <nav className="page-hero-eyebrow" aria-label="Breadcrumb">
+        <nav className="page-hero-eyebrow" aria-label={t('trail.label')}>
             {backOnly
-                ? <Link className="page-hero-eyebrow-back" to={`/show/${showId}`}><ArrowLeft aria-hidden="true" />{showName}</Link>
-                : <Link to={`/show/${showId}`}>{showName}</Link>}
+                ? <Link className="page-hero-eyebrow-back" to={`/show/${showId}`}><ArrowLeft aria-hidden="true" className="rtl:-scale-x-100" />{show}</Link>
+                : <Link to={`/show/${showId}`}>{show}</Link>}
             {seasonNumber !== undefined && !backOnly && (
                 <>
-                    <ChevronRight className="page-hero-eyebrow-sep" aria-hidden="true" />
-                    <Link to={`/show/${showId}/season/${seasonNumber}`}>{seasonName || `Season ${seasonNumber}`}</Link>
+                    <ChevronRight className="page-hero-eyebrow-sep rtl:-scale-x-100" aria-hidden="true" />
+                    <Link to={`/show/${showId}/season/${seasonNumber}`}>{seasonName || t('season.number', { number: seasonNumber })}</Link>
                 </>
             )}
             {children}
@@ -105,16 +108,17 @@ interface SeasonSwitcherProps {
 /** The season picker beside the trail. Hidden for single-season shows. */
 export function SeasonSwitcher(props: SeasonSwitcherProps) {
     const { showId, seasons = [], currentSeasonNumber } = props;
+    const { t } = useI18n();
     if (seasons.length < 2) { return null; }
     return (
         <HeroMenu
-            label="Seasons"
+            label={t('trail.seasons')}
             alignEnd
             items={seasons.map((season) => ({
                 key: season.id ?? season.season_number ?? 0,
                 to: `/show/${showId}/season/${season.season_number}`,
-                label: season.name || `Season ${season.season_number}`,
-                meta: [season.episode_count ? `${season.episode_count} episodes` : '', season.air_date?.slice(0, 4)].filter(Boolean).join(' · '),
+                label: season.name || t('season.number', { number: season.season_number ?? 0 }),
+                meta: [season.episode_count ? t('season.episodeCount', { count: season.episode_count }) : '', season.air_date?.slice(0, 4)].filter(Boolean).join(' · '),
                 active: season.season_number === currentSeasonNumber,
             }))}
         />

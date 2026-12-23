@@ -40,6 +40,13 @@
     background:
       linear-gradient(90deg, rgba(12, 14, 22, 0.92) 0%, rgba(12, 14, 22, 0.72) 45%, rgba(12, 14, 22, 0.25) 100%),
       linear-gradient(180deg, transparent 55%, rgba(12, 14, 22, 0.85) 100%);
+
+    // The text is on the right when reading right to left, so the dark side moves there
+    html[dir='rtl'] & {
+      background:
+        linear-gradient(270deg, rgba(12, 14, 22, 0.92) 0%, rgba(12, 14, 22, 0.72) 45%, rgba(12, 14, 22, 0.25) 100%),
+        linear-gradient(180deg, transparent 55%, rgba(12, 14, 22, 0.85) 100%);
+    }
   }
 
   &-content {
@@ -199,7 +206,7 @@
   }
 
   &[data-align-end='true'] {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
 }
 

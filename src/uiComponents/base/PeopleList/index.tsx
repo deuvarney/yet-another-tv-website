@@ -4,13 +4,15 @@ import './styles.scss';
 import PersonSVG from '../PlaceholderPersonSVG';
 import ImageLoader from '../ImageLoader';
 import { useCarouselPaging } from '@/hooks/useCarouselPaging';
+import { useI18n } from '@/i18n';
 
 // TODO: Move to centralized location
-function getProfileImageJSX(personItem: PersonCard) {
+function ProfileImage({ personItem }: { personItem: PersonCard }) {
+    const { t } = useI18n();
     return personItem.profile_path ?
         <ImageLoader
             src={`https://image.tmdb.org/t/p/w200${personItem.profile_path}`}
-            alt={`Headshot of ${personItem.name}`}
+            alt={t('people.headshotAlt', { name: personItem.name })}
             className='PeopleList-createdBy-image'
         />
         : <PersonSVG className='PeopleList-createdBy-image'/>;
@@ -28,6 +30,7 @@ interface PeopleListProps {
 export function PeopleCarousel(props: PeopleListProps) {
     // Arrow buttons and arrow keys page by what is actually visible, so no one gets skipped
     const paging = useCarouselPaging();
+    const { t } = useI18n();
     return (
         <div className="PeopleList-createdBy" onKeyDownCapture={paging.onKeyDownCapture}>
             <h2 className="section-title">{props.title}</h2>
@@ -39,7 +42,7 @@ export function PeopleCarousel(props: PeopleListProps) {
                                 // Crew members can appear more than once (one entry per job), so the id alone isn't a unique key
                                 <CarouselItem key={`${personItem.id}-${index}`} className="basis-auto text-center">
                                     <div className='PeopleList-createdBy-item flex flex-col items-center' style={{ '--i': Math.min(index, 8) } as React.CSSProperties}>
-                                        {getProfileImageJSX(personItem)}
+                                        <ProfileImage personItem={personItem} />
                                         <p className='PeopleList-createdBy-name'>{personItem.name}</p>
 
                                         {
@@ -55,7 +58,7 @@ export function PeopleCarousel(props: PeopleListProps) {
                                         }
 
                                         {!!props.showEpisodes && !!personItem.episodeCount && personItem.episodeCount > 1 &&
-                                            <p className='PeopleList-createdBy-episodes'>{personItem.episodeCount} episodes</p>
+                                            <p className='PeopleList-createdBy-episodes'>{t('season.episodeCount', { count: personItem.episodeCount })}</p>
                                         }
 
                                     </div>
@@ -89,7 +92,7 @@ export default function PeopleList(props: PeopleListProps) {
                 peopleList.map((personItem) => {
                     return (
                         <div key={personItem.id} className='PeopleList-createdBy-item'>
-                            {getProfileImageJSX(personItem)}
+                            <ProfileImage personItem={personItem} />
                             <p className='PeopleList-createdBy-name'>{personItem.name}</p>
 
                             {
@@ -116,19 +119,20 @@ export default function PeopleList(props: PeopleListProps) {
 
 /** The rest of the cast beyond the carousel: a compact list that opens on demand */
 export function FullCastList(props: { people: PersonCard[] }) {
+    const { t } = useI18n();
     if (!props.people.length) { return null; }
     return (
         <details className="full-cast">
             <summary>
-                <span>Show full cast</span>
-                <span className="full-cast-count">{props.people.length} more</span>
+                <span>{t('people.showFullCast')}</span>
+                <span className="full-cast-count">{t('people.more', { count: props.people.length })}</span>
             </summary>
             <ul className="full-cast-list">
                 {props.people.map((person, index) => (
                     <li key={`${person.id}-${index}`}>
                         <span className="full-cast-name">{person.name}</span>
                         <span className="full-cast-role">{person.character}</span>
-                        {!!person.episodeCount && person.episodeCount > 1 && <span className="full-cast-episodes">{person.episodeCount} ep</span>}
+                        {!!person.episodeCount && person.episodeCount > 1 && <span className="full-cast-episodes">{t('people.episodesShort', { count: person.episodeCount })}</span>}
                     </li>
                 ))}
             </ul>

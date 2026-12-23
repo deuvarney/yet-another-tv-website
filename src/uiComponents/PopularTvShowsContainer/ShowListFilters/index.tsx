@@ -22,7 +22,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { updateOriginalLanguagesFilter, updateOriginCountriesFilter, updateGenresFilter } from "../actionCreators";
-import { genreIdMapping } from "@/constants/tvGenreMappings";
+import { genreMessageKeys, genreName } from "@/constants/tvGenreMappings";
+import { useI18n } from "@/i18n";
+import { languageLabel } from "@/utils/languageLabel";
 import { ChevronDown, Filter } from "lucide-react";
 import './styles.scss';
 
@@ -54,6 +56,7 @@ interface ShowListFilterOptionProps {
  */
 export function ShowListFilterOption(props: ShowListFilterOptionProps) {
     const { title, listSet, activeItems, onApply } = props;
+    const { t } = useI18n();
     const [isOpen, setIsOpen] = useState(false);
     const [draft, setDraft] = useState(() => new Set<string>(activeItems));
     const activeCount = activeItems?.size ?? 0;
@@ -86,14 +89,14 @@ export function ShowListFilterOption(props: ShowListFilterOptionProps) {
             <PopoverTrigger asChild>
                 <button type="button" className="filter-chip" data-active={activeCount > 0 ? 'true' : undefined}>
                     {title}
-                    {!!activeCount && <span className="filter-chip-count" aria-label={`${activeCount} selected`}>{activeCount}</span>}
+                    {!!activeCount && <span className="filter-chip-count" aria-label={t('filters.selected', { count: activeCount })}>{activeCount}</span>}
                     <ChevronDown className="filter-chip-chevron" aria-hidden="true" />
                 </button>
             </PopoverTrigger>
             <PopoverContent className="filter-popover" align="start" sideOffset={10} collisionPadding={12}>
                 <div className="filter-popover-head">
                     <h3>{title}</h3>
-                    <span aria-live="polite">{draft.size ? `${draft.size} selected` : 'None selected'}</span>
+                    <span aria-live="polite">{draft.size ? t('filters.selected', { count: draft.size }) : t('filters.noneSelected')}</span>
                 </div>
                 <ul className="filter-options">
                     {Array.from(listSet).map((item) => (
@@ -102,28 +105,19 @@ export function ShowListFilterOption(props: ShowListFilterOptionProps) {
                             <Label className="filter-option-label" htmlFor={`terms-${item}`}>{item}</Label>
                         </li>
                     ))}
-                    {!listSet.size && <li className="filter-options-empty">Nothing to filter by yet.</li>}
+                    {!listSet.size && <li className="filter-options-empty">{t('filters.nothingYet')}</li>}
                 </ul>
                 <div className="filter-popover-actions">
-                    <Button variant="ghost" disabled={isClearDisabled} onClick={() => setDraft(new Set())}>Clear</Button>
-                    <Button disabled={isApplyDisabled} onClick={onApplyClick}>Apply</Button>
+                    <Button variant="ghost" disabled={isClearDisabled} onClick={() => setDraft(new Set())}>{t('common.clear')}</Button>
+                    <Button disabled={isApplyDisabled} onClick={onApplyClick}>{t('common.apply')}</Button>
                 </div>
             </PopoverContent>
         </Popover>
     );
 }
 
-/** "en" -> "English": capitalised language names instead of raw codes */
-function languageLabel(code: string) {
-    try {
-        const name = new Intl.DisplayNames(undefined, { type: 'language' }).of(code) || code;
-        return name.charAt(0).toLocaleUpperCase() + name.slice(1);
-    } catch {
-        return code;
-    }
-}
-
 function ShowListFilters(/*props*/) {
+    const { t, formatLocale } = useI18n();
     const availableOriginCountries = useAppSelector(selectAvailableOriginCountries);
     const setOriginCountries = useAppSelector(selectSetOriginCountriesFilter);
 
@@ -133,8 +127,8 @@ function ShowListFilters(/*props*/) {
     const availableGenreIds = useAppSelector(selectAvailableGenreIds);
     const setGenreIds = useAppSelector(selectSetGenresFilter);
 
-    const mappedAvailableGenreIds = new Set(Array.from(availableGenreIds).map((id) => genreIdMapping[id] || id));
-    const mappedSetGenreIds = new Set(Array.from(setGenreIds).map((id) => genreIdMapping[id]));
+    const mappedAvailableGenreIds = new Set(Array.from(availableGenreIds).map((id) => genreName(id, t) || String(id)));
+    const mappedSetGenreIds = new Set(Array.from(setGenreIds).map((id) => genreName(id, t) ?? String(id)));
 
     // console.log('### mappedSetGenreIds', mappedSetGenreIds);
     const dispatch = useAppDispatch();
@@ -145,18 +139,19 @@ function ShowListFilters(/*props*/) {
     }
 
     // The list shows language names; the store keeps the codes, so translate on the way in and out
-    const mappedAvailableLanguages = new Set(Array.from(availableOriginLanguages).map(languageLabel).sort());
-    const mappedSetLanguages = new Set(Array.from(setOriginalLanguages).map(languageLabel));
+    const label = (code: string) => languageLabel(code, formatLocale);
+    const mappedAvailableLanguages = new Set(Array.from(availableOriginLanguages).map(label).sort((a, b) => a.localeCompare(b, formatLocale)));
+    const mappedSetLanguages = new Set(Array.from(setOriginalLanguages).map(label));
 
     function onOriginalLanguagesApply(activeItems: Set<string>) {
-        const codes = Array.from(availableOriginLanguages).filter((code) => activeItems.has(languageLabel(code)));
+        const codes = Array.from(availableOriginLanguages).filter((code) => activeItems.has(label(code)));
         dispatch(updateOriginalLanguagesFilter(new Set(codes)));
     }
 
     function onGenresApply(activeItems: Set<string>) {
         const unmappedActiveItems = Array.from(activeItems).map(
             (stringVal) => {
-                const [key] = Object.entries(genreIdMapping).find(([ , val]) => val === stringVal) || [];
+                const [key] = Object.keys(genreMessageKeys).filter((id) => genreName(id, t) === stringVal);
                 return key;
             }
         ).filter(n => n !== undefined);
@@ -165,12 +160,12 @@ function ShowListFilters(/*props*/) {
     }
 
     return (
-        <div className="show-filters" role="group" aria-label="Filter shows">
-            <span className="show-filters-label"><Filter aria-hidden="true" />Filters</span>
+        <div className="show-filters" role="group" aria-label={t('filters.label')}>
+            <span className="show-filters-label"><Filter aria-hidden="true" />{t('filters.heading')}</span>
 
-            <ShowListFilterOption title="Country" listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
-            <ShowListFilterOption title="Language" listSet={mappedAvailableLanguages} activeItems={mappedSetLanguages} onApply={onOriginalLanguagesApply} />
-            <ShowListFilterOption title="Genres" listSet={mappedAvailableGenreIds} activeItems={mappedSetGenreIds} onApply={onGenresApply} />
+            <ShowListFilterOption title={t('filters.country')} listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
+            <ShowListFilterOption title={t('filters.language')} listSet={mappedAvailableLanguages} activeItems={mappedSetLanguages} onApply={onOriginalLanguagesApply} />
+            <ShowListFilterOption title={t('filters.genres')} listSet={mappedAvailableGenreIds} activeItems={mappedSetGenreIds} onApply={onGenresApply} />
         </div>
     );
 }

@@ -22,6 +22,7 @@ import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import ShowListFilters from './ShowListFilters';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { selectIsHomeFiltersEnabled } from '../AppContainer/selectors';
+import { useI18n } from '@/i18n';
 
 type ShowsGridViewProps = {
     isPopularSelected: boolean;
@@ -37,6 +38,7 @@ const REVEAL_STAGGER_MS = 55;
 const REVEAL_COLUMNS = 6;
 
 function ShowsGridView(props: ShowsGridViewProps) {
+    const { t } = useI18n();
     // Posters arrive in whatever order the network delivers them. Reveal cards strictly in grid order instead: a card is
     // shown only once it and every card before it are ready, so a poster further down never appears before the ones above it.
     const [settledIds, setSettledIds] = useState<ReadonlySet<number>>(() => new Set());
@@ -55,10 +57,10 @@ function ShowsGridView(props: ShowsGridViewProps) {
         <div className="tv-series">
           <div className="sticky-toolbar tv-series-toolbar" {...toolbarProps}>
             <div className="tv-series-filters">
-                <div className="show-type-switch" role="group" aria-label="Show list" data-selected={props.isTrendingSelected ? 'trending' : 'popular'}>
+                <div className="show-type-switch" role="group" aria-label={t('home.showList')} data-selected={props.isTrendingSelected ? 'trending' : 'popular'}>
                     <span className="show-type-switch-thumb" aria-hidden="true" />
-                    <button type="button" aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}><Sparkles aria-hidden="true" />Popular</button>
-                    <button type="button" aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}><Flame aria-hidden="true" />Trending</button>
+                    <button type="button" aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}><Sparkles aria-hidden="true" />{t('home.popular')}</button>
+                    <button type="button" aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}><Flame aria-hidden="true" />{t('home.trending')}</button>
                 </div>
                 {/* Same row as the switch: right-aligned on wide screens, wrapping underneath on narrow ones */}
                 {!!props.showHomeFilters && <ShowListFilters />}
@@ -86,6 +88,7 @@ function PopularTvShowsContainer(/*props*/) {
     const showHomeFilters = useAppSelector(selectIsHomeFiltersEnabled);
     const [theMovieDB] = useTheMovieDB();
     const dispatch = useAppDispatch();
+    const { t } = useI18n();
 
     useEffect(() => {
         // this.props.updatePopularShows();
@@ -118,16 +121,16 @@ function PopularTvShowsContainer(/*props*/) {
 
     const isTrendingSelected = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
     const isPopularSelected = !isTrendingSelected;
-    const pageName = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING ? 'Trending' : 'Popular';
+    const isTrending = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
 
     return (
         <>
 
             <Helmet>
-                <title>{`${pageName} TV Shows - YATW`}</title>
+                <title>{isTrending ? t('home.titleTrending') : t('home.titlePopular')}</title>
             </Helmet>
             {/* The page has no visible heading (the Popular/Trending switch is the title): give screen readers one */}
-            <h1 className="sr-only">{`${pageName} TV shows`}</h1>
+            <h1 className="sr-only">{isTrending ? t('home.headingTrending') : t('home.headingPopular')}</h1>
             <ShowsGridView
                 shows={popularTvShows}
                 onPopularClicked={onPopularClicked}

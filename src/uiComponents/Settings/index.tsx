@@ -1,4 +1,4 @@
-import { Accessibility, CircleAlert, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, CirclePlay } from 'lucide-react';
+import { Accessibility, CircleAlert, Languages, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, CirclePlay } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -16,9 +16,12 @@ import { Link } from 'react-router-dom';
 import { updateAPIKey, updateCalmMode, updateIsHomeFiltersEnabled, updateIsSeasonRatingsEnabled, updateIsYoutubeEnabled } from '../AppContainer/actionCreators';
 import { selectAPIKey, selectIsDemoMode, selectIsHomeFiltersEnabled, selectIsSeasonRatingsEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import { TMDB_KEY_HELP_URL, useDemoDate } from '../DemoMode/useDemo';
+import LanguageMenu from '../LanguageMenu';
+import { useI18n } from '@/i18n';
 
-export default function Settings() {    
+export default function Settings() {
     const dispatch = useAppDispatch();
+    const { t, rich } = useI18n();
 
     const existingAPIKey = useAppSelector(selectAPIKey);
     const isYoutubeVideosEnabled = useAppSelector(selectIsYoutubeEnabled);
@@ -132,9 +135,9 @@ export default function Settings() {
     function getErrorMessage(err: unknown) {
         const message = err instanceof Error ? err.message : '';
         if (/\b(401|403)\b/.test(message)) {
-            return 'TMDB rejected that key. Double-check it and try again.';
+            return t('settings.key.rejected');
         }
-        return 'Could not reach TMDB. Check your connection and try again.';
+        return t('settings.key.unreachable');
     }
 
     const onYoutubeEnabledChanged = useCallback((isChecked: boolean) => {
@@ -157,108 +160,117 @@ export default function Settings() {
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>
                 {/* px sizes: the app's 10px root font-size shrinks rem-based Tailwind sizes (h-12 renders 30px) */}
-                <Button variant='outline' title={existingAPIKey ? 'Open Settings' : isDemoMode ? 'Open Settings (demo mode: add an API key for live data)' : 'Open Settings (API key needed)'} aria-label='Open Settings' ref={settingsButtonRef}
+                <Button variant='outline' title={existingAPIKey ? t('settings.open') : isDemoMode ? t('settings.openDemo') : t('settings.openNeedsKey')} aria-label={t('settings.open')} ref={settingsButtonRef}
                     className='group relative inline-flex m-0 h-[44px] w-[44px] p-0 rounded-[10px] border-primary/45 bg-white/10 text-primary shadow-none hover:bg-white/20 hover:text-primary [&_svg]:w-[24px] [&_svg]:h-[24px]'>
                     <Settings2 className="transition-transform duration-500 ease-out group-hover:rotate-90" />
-                    {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute top-[-4px] right-[-4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
+                    {!existingAPIKey && <span aria-hidden='true' data-testid='settings-no-key-dot' className='absolute top-[-4px] -end-[4px] h-[12px] w-[12px] rounded-full bg-destructive ring-2 ring-[#292b34]' />}
                 </Button>
             </DialogTrigger>
             <DialogContent className='settings-dialog' onInteractOutside={onInteractOutside}>
                 <DialogHeader className='settings-header'>
                     <span className='settings-header-icon' aria-hidden='true'><Settings2 /></span>
                     <div>
-                        <DialogTitle className='settings-title'>Settings</DialogTitle>
+                        <DialogTitle className='settings-title'>{t('settings.title')}</DialogTitle>
                         <DialogDescription className='settings-subtitle'>
-                            Your key and preferences are saved in this browser only.
+                            {t('settings.subtitle')}
                         </DialogDescription>
                     </div>
                 </DialogHeader>
 
                 <div className='settings-body'>
                     {isDemoMode && (
-                        <section className='settings-card settings-demo' aria-label='Demo mode'>
+                        <section className='settings-card settings-demo' aria-label={t('demo.label')}>
                             <div className='settings-card-head'>
                                 <span className='settings-card-icon' data-tone='experimental'><FlaskConical aria-hidden='true' /></span>
-                                <h2>You&apos;re in demo mode</h2>
-                                <span className='settings-pill' data-state='beta'>Demo data</span>
+                                <h2>{t('settings.demo.title')}</h2>
+                                <span className='settings-pill' data-state='beta'>{t('settings.demo.pill')}</span>
                             </div>
                             <p className='settings-text'>
-                                There&apos;s no API key saved in this browser, so you&apos;re browsing a saved snapshot of TMDB{demoDate ? ` from ${demoDate}` : ''}.
-                                It covers a few hundred popular shows, which you can search and open, but ratings and air dates may be out of date
-                                and trailers aren&apos;t included.
+                                {demoDate ? t('settings.demo.textDated', { date: demoDate }) : t('settings.demo.text')}
                             </p>
-                            <p className='settings-text'>Add a free TMDB key below to switch to live data: every show on TMDB, up-to-date episodes, trailers and filters.</p>
+                            <p className='settings-text'>{t('settings.demo.addKey')}</p>
                         </section>
                     )}
-                    <section className='settings-card' aria-label='API key'>
+                    <section className='settings-card' aria-label={t('settings.key.sectionLabel')}>
                         <div className='settings-card-head'>
                             <span className='settings-card-icon'><KeySquare aria-hidden='true' /></span>
-                            <h2>TMDB API Key</h2>
+                            <h2>{t('settings.key.title')}</h2>
                             <span className='settings-pill' data-state={isLocallySaved ? 'ok' : isDemoMode ? 'beta' : 'missing'}>
-                                {isLocallySaved ? 'Key saved' : isDemoMode ? 'Optional' : 'Key needed'}
+                                {isLocallySaved ? t('settings.key.saved') : isDemoMode ? t('settings.key.optional') : t('settings.key.needed')}
                             </span>
                         </div>
                         <p className='settings-text'>
-                            {isDemoMode ? 'A free TMDB key switches the site from the demo snapshot to live data.' : 'A TMDB API key is required to load shows.'}
+                            {isDemoMode ? t('settings.key.introDemo') : t('settings.key.intro')}
                         </p>
                         {!isLocallySaved && (
                             <ol className='settings-steps'>
-                                <li>Create a free account at <a className='settings-link' target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/signup">themoviedb.org<ExternalLink aria-hidden='true' /></a></li>
-                                <li>In your account settings, open <strong>API</strong> and request a key (choose the personal / developer option)</li>
-                                <li>Copy the <strong>API Key</strong> (not the &ldquo;Read Access Token&rdquo;) and paste it below</li>
+                                <li>{rich('settings.key.step1', {}, { link: (text) => <a className='settings-link' target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/signup">{text}<ExternalLink aria-hidden='true' /></a> })}</li>
+                                <li>{rich('settings.key.step2', {}, { strong: (text) => <strong>{text}</strong> })}</li>
+                                <li>{rich('settings.key.step3', {}, { strong: (text) => <strong>{text}</strong> })}</li>
                             </ol>
                         )}
                         <p className='settings-text'>
                             <a className='settings-link' target="_blank" rel="noopener noreferrer" href={TMDB_KEY_HELP_URL}>
-                                TMDB&apos;s guide to getting a key<ExternalLink aria-hidden='true' />
+                                {t('settings.key.guide')}<ExternalLink aria-hidden='true' />
                             </a>
                         </p>
                         <form className="settings-key-form" onSubmit={onSubmitClick}>
-                            <Label htmlFor={apiKeyInputId} className='sr-only'>TMDB API Key</Label>
+                            <Label htmlFor={apiKeyInputId} className='sr-only'>{t('settings.key.title')}</Label>
                             <div className='settings-key-field'>
-                                <Input id={apiKeyInputId} name="tmdbApiKey" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? `${apiKeyInputId}-status` : undefined} onDoubleClick={onAPIKeyInputDoubleClick} disabled={!!isLocallySaved} type={isKeyVisible && !isLocallySaved ? 'text' : 'password'} placeholder={isLocallySaved ? '(Unchanged)' : "Paste your TMDB API key"} />
+                                <Input id={apiKeyInputId} name="tmdbApiKey" autoComplete="off" spellCheck={false} aria-invalid={!!error} aria-describedby={error ? `${apiKeyInputId}-status` : undefined} onDoubleClick={onAPIKeyInputDoubleClick} disabled={!!isLocallySaved} type={isKeyVisible && !isLocallySaved ? 'text' : 'password'} placeholder={isLocallySaved ? t('settings.key.unchanged') : t('settings.key.placeholder')} />
                                 {!isLocallySaved && (
-                                    <button type="button" className='settings-key-toggle' onClick={() => setIsKeyVisible((v) => !v)} aria-pressed={isKeyVisible} aria-label={isKeyVisible ? 'Hide key' : 'Show key'}>
+                                    <button type="button" className='settings-key-toggle' onClick={() => setIsKeyVisible((v) => !v)} aria-pressed={isKeyVisible} aria-label={isKeyVisible ? t('settings.key.hide') : t('settings.key.show')}>
                                         {isKeyVisible ? <EyeOff aria-hidden='true' /> : <Eye aria-hidden='true' />}
                                     </button>
                                 )}
                             </div>
                             <div className='settings-key-actions'>
-                                <Button type="submit" disabled={isLoading || !!isLocallySaved}>Submit
+                                <Button type="submit" disabled={isLoading || !!isLocallySaved}>{t('settings.key.submit')}
                                     {isLoading && <LoaderCircle className='animate-spin' />}
                                 </Button>
-                                <Button type="button" variant="destructive" disabled={!isLocallySaved} onClick={onClearClick}>Remove</Button>
+                                <Button type="button" variant="destructive" disabled={!isLocallySaved} onClick={onClearClick}>{t('settings.key.remove')}</Button>
                             </div>
                         </form>
                         <div id={`${apiKeyInputId}-status`} role="status" aria-live="polite">
                             {error && <p className='settings-message' data-kind='error'><CircleAlert aria-hidden='true' />{getErrorMessage(error)}</p>}
-                            {isSuccess && <p className='settings-message' data-kind='success'><CircleCheck aria-hidden='true' />Success! Your key has been saved.{isDemoMode ? ' Loading live data…' : ''}</p>}
+                            {isSuccess && <p className='settings-message' data-kind='success'><CircleCheck aria-hidden='true' />{isDemoMode ? t('settings.key.successDemo') : t('settings.key.success')}</p>}
                         </div>
                         <p className='settings-note'>
                             <ShieldCheck aria-hidden='true' />
-                            <span>Your key is never sent to our server. <Link className='settings-link' to="/tos" onClick={toggleSettingsDialog}>Read the usage policy</Link></span>
+                            <span>{rich('settings.key.privacy', {}, { link: (text) => <Link className='settings-link' to="/tos" onClick={toggleSettingsDialog}>{text}</Link> })}</span>
                         </p>
                     </section>
 
-                    <section className='settings-card' aria-label='Accessibility'>
+                    <section className='settings-card' aria-label={t('settings.language.label')}>
+                        <div className='settings-row settings-language'>
+                            <span className='settings-card-icon'><Languages aria-hidden='true' /></span>
+                            <div className='settings-row-text'>
+                                <span className='settings-row-title'>{t('settings.language.label')}</span>
+                                <p>{rich('settings.language.help', {}, { link: (text) => <a className='settings-link' target="_blank" rel="noopener noreferrer" href="https://github.com/deuvarney/yet-another-tv-website/issues">{text}<ExternalLink aria-hidden='true' /></a> })}</p>
+                            </div>
+                            <LanguageMenu variant='field' />
+                        </div>
+                    </section>
+
+                    <section className='settings-card' aria-label={t('settings.accessibility.label')}>
                         <div className='settings-row'>
                             <span className='settings-card-icon'><Accessibility aria-hidden='true' /></span>
                             <div className='settings-row-text'>
-                                <Label className='settings-row-title' htmlFor={useCalmId}>Calm mode</Label>
-                                <p id={`${useCalmId}-desc`}>Stops animations and anything that moves by itself, like the season carousel. It starts on if your device is set to reduce motion.</p>
+                                <Label className='settings-row-title' htmlFor={useCalmId}>{t('settings.calm.title')}</Label>
+                                <p id={`${useCalmId}-desc`}>{t('settings.calm.description')}</p>
                             </div>
                             <Switch id={useCalmId} aria-describedby={`${useCalmId}-desc`} checked={isCalm} onCheckedChange={onCalmChanged} />
                         </div>
                     </section>
 
-                    <section className='settings-card' aria-label='Features'>
+                    <section className='settings-card' aria-label={t('settings.features.label')}>
                         <div className='settings-row'>
                             <span className='settings-card-icon'><CirclePlay aria-hidden='true' /></span>
                             <div className='settings-row-text'>
-                                <Label className='settings-row-title' htmlFor={useVideoId}>Trailers &amp; videos</Label>
+                                <Label className='settings-row-title' htmlFor={useVideoId}>{t('settings.videos.title')}</Label>
                                 <p id={`${useVideoId}-desc`}>
-                                    Show trailers and clips on season and episode pages, played in YouTube&apos;s player.
-                                    <span className='settings-row-caution'>Video thumbnails load from YouTube&apos;s servers when a page lists videos, and playing one loads YouTube&apos;s player, which may set cookies or store data from YouTube (Google).</span>
+                                    {t('settings.videos.description')}
+                                    <span className='settings-row-caution'>{t('settings.videos.caution')}</span>
                                 </p>
                             </div>
                             <Switch id={useVideoId} aria-describedby={`${useVideoId}-desc`} checked={isYoutubeVideosEnabled} onCheckedChange={onYoutubeEnabledChanged} />
@@ -266,16 +278,16 @@ export default function Settings() {
                         <div className='settings-row'>
                             <span className='settings-card-icon' data-tone='experimental'><FlaskConical aria-hidden='true' /></span>
                             <div className='settings-row-text'>
-                                <Label className='settings-row-title' htmlFor={useHomeFilterId}>Home filters <span className='settings-pill' data-state='beta'>Experimental</span></Label>
-                                <p id={`${useHomeFilterId}-desc`}>Filter the home page by origin country, language and genre. Still in development, so some visual quirks may appear.</p>
+                                <Label className='settings-row-title' htmlFor={useHomeFilterId}>{t('settings.homeFilters.title')} <span className='settings-pill' data-state='beta'>{t('settings.experimental')}</span></Label>
+                                <p id={`${useHomeFilterId}-desc`}>{t('settings.homeFilters.description')}</p>
                             </div>
                             <Switch id={useHomeFilterId} aria-describedby={`${useHomeFilterId}-desc`} checked={isHomeFiltersEnabled} onCheckedChange={onHomeFiltersEnabledChanged} />
                         </div>
                         <div className='settings-row'>
                             <span className='settings-card-icon' data-tone='experimental'><Grid3x3 aria-hidden='true' /></span>
                             <div className='settings-row-text'>
-                                <Label className='settings-row-title' htmlFor={useSeasonRatingsId}>Episode ratings <span className='settings-pill' data-state='beta'>Experimental</span></Label>
-                                <p id={`${useSeasonRatingsId}-desc`}>Show a heatmap of every episode&apos;s rating on season pages, with the best and lowest episode marked.</p>
+                                <Label className='settings-row-title' htmlFor={useSeasonRatingsId}>{t('settings.ratings.title')} <span className='settings-pill' data-state='beta'>{t('settings.experimental')}</span></Label>
+                                <p id={`${useSeasonRatingsId}-desc`}>{t('settings.ratings.description')}</p>
                             </div>
                             <Switch id={useSeasonRatingsId} aria-describedby={`${useSeasonRatingsId}-desc`} checked={isSeasonRatingsEnabled} onCheckedChange={onSeasonRatingsEnabledChanged} />
                         </div>

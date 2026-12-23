@@ -10,6 +10,7 @@ import {
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Video } from "@/modules/moviedb-promise-main/dist";
+import { useI18n, type MessageKey } from "@/i18n";
 
 import './styles.scss';
 
@@ -20,6 +21,16 @@ interface VideoDialogListProps {
 // Most interesting first: a trailer beats a recap
 const TYPE_ORDER = ['Trailer', 'Teaser', 'Clip', 'Featurette', 'Behind the Scenes', 'Bloopers'];
 const INITIAL_VISIBLE = 6;
+
+/** TMDB's video types are English words; the ones we know are shown in the site's language, others as they come */
+const TYPE_LABELS: Record<string, MessageKey> = {
+    'Trailer': 'video.type.trailer',
+    'Teaser': 'video.type.teaser',
+    'Clip': 'video.type.clip',
+    'Featurette': 'video.type.featurette',
+    'Behind the Scenes': 'video.type.behindTheScenes',
+    'Bloopers': 'video.type.bloopers',
+};
 
 function typeRank(type: Video['type']) {
     const rank = TYPE_ORDER.indexOf(type ?? '');
@@ -48,6 +59,8 @@ function getPlayableVideos(videos: Video[]) {
  * Until then the cards only use a still image: the embed talks to YouTube/Google ad and streaming hosts.
  */
 export default function VideoDialogList(props: VideoDialogListProps) {
+    const { t } = useI18n();
+    const typeLabel = (type: Video['type']) => (type && TYPE_LABELS[type] ? t(TYPE_LABELS[type]) : type ?? '');
     const videos = useMemo(() => getPlayableVideos(props.videos), [props.videos]);
     const [showAll, setShowAll] = useState(false);
     const [playingKey, setPlayingKey] = useState<string | null>(null);
@@ -91,7 +104,7 @@ export default function VideoDialogList(props: VideoDialogListProps) {
                                         type="button"
                                         className="VideoDialogList-thumb-button"
                                         onClick={() => setPlayingKey(video.key)}
-                                        aria-label={`Play ${video.type ? video.type + ': ' : ''}${video.name}`}
+                                        aria-label={video.type ? t('video.playTyped', { type: typeLabel(video.type), name: video.name }) : t('video.play', { name: video.name })}
                                     >
                                         <img
                                             // hqdefault is 4:3 with letterbox bars; cropping it to 16:9 leaves exactly the picture
@@ -101,7 +114,7 @@ export default function VideoDialogList(props: VideoDialogListProps) {
                                             decoding="async"
                                         />
                                         <span className="VideoDialogList-play" aria-hidden="true"><Play /></span>
-                                        {!!video.type && <span className="VideoDialogList-badge">{video.type}</span>}
+                                        {!!video.type && <span className="VideoDialogList-badge">{typeLabel(video.type)}</span>}
                                     </button>
                                 )}
                             </div>
@@ -109,7 +122,7 @@ export default function VideoDialogList(props: VideoDialogListProps) {
                                 <span className="VideoDialogList-card-title">{video.name}</span>
                                 <span className="VideoDialogList-card-actions">
                                     {isPlaying && (
-                                        <button type="button" className="VideoDialogList-icon-button" onClick={() => setPlayingKey(null)} aria-label={`Stop ${video.name}`} title="Stop">
+                                        <button type="button" className="VideoDialogList-icon-button" onClick={() => setPlayingKey(null)} aria-label={t('video.stopNamed', { name: video.name })} title={t('video.stop')}>
                                             <X aria-hidden="true" />
                                         </button>
                                     )}
@@ -118,8 +131,8 @@ export default function VideoDialogList(props: VideoDialogListProps) {
                                         className="VideoDialogList-icon-button"
                                         // The dialog gets its own player, so stop the inline one rather than playing both
                                         onClick={() => { setPlayingKey(null); setDialogKey(video.key); }}
-                                        aria-label={`Open ${video.name} in a larger view`}
-                                        title="Larger view"
+                                        aria-label={t('video.largerNamed', { name: video.name })}
+                                        title={t('video.larger')}
                                     >
                                         <Maximize2 aria-hidden="true" />
                                     </button>
@@ -132,7 +145,7 @@ export default function VideoDialogList(props: VideoDialogListProps) {
             {hiddenCount > 0 && (
                 <div className="VideoDialogList-more">
                     <Button variant="secondary" className="h-[40px] px-[24px] text-[15px]" onClick={() => setShowAll(true)}>
-                        Show {hiddenCount} more video{hiddenCount === 1 ? '' : 's'}
+                        {t('video.showMore', { count: hiddenCount })}
                     </Button>
                 </div>
             )}
@@ -140,10 +153,10 @@ export default function VideoDialogList(props: VideoDialogListProps) {
             <Dialog open={!!dialogVideo} onOpenChange={(open) => { if (!open) { setDialogKey(null); } }}>
                 {!!dialogVideo && (
                     <DialogContent className="w-[94vw] max-w-[min(1100px,94vw)] gap-0 overflow-hidden rounded-2xl border-white/10 bg-[#12141b] p-0">
-                        <DialogHeader className="px-[20px] pt-[18px] pb-[14px] pr-[56px]">
+                        <DialogHeader className="px-[20px] pt-[18px] pb-[14px] pe-[56px]">
                             <DialogTitle className="text-[22px] leading-snug">{dialogVideo.name}</DialogTitle>
                             <DialogDescription className="text-[15px]">
-                                {dialogVideo.type}{dialogVideo.type ? ' · ' : ''}YouTube
+                                {typeLabel(dialogVideo.type)}{dialogVideo.type ? ' · ' : ''}YouTube
                             </DialogDescription>
                         </DialogHeader>
                         <AspectRatio ratio={16 / 9} className="bg-black">

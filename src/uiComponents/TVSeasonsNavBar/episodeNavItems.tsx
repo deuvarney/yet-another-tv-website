@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Episode } from '@/types/themoviedbTypes';
 import { TvSeasonsNavBarListItem } from '.';
 import { EpisodeAirDate } from '../base/AirStatus';
+import { EpisodeNumber, OverviewLabel } from './labels';
 
 export interface TVSeasonsNavBarEpisodeItemsProps {
     activeItemId: number | string;
@@ -22,7 +23,7 @@ export function getTVSeasonsNavBarEpisodeItems(props: TVSeasonsNavBarEpisodeItem
             isActive={activeItemId === 'overview'}
         >
             <Link to={`/show/${showId}/season/${seasonNumber}`}>
-                <div className="TVSeasons-NavBar-List-Item-Overview-Link">{'Overview'}</div>
+                <div className="TVSeasons-NavBar-List-Item-Overview-Link"><OverviewLabel /></div>
             </Link>
         </TvSeasonsNavBarListItem>
     );
@@ -36,7 +37,7 @@ export function getTVSeasonsNavBarEpisodeItems(props: TVSeasonsNavBarEpisodeItem
                 className="season-name episode-nav-link"
                 onClick={() => epiClickFn(episode.episode_number as number)}
             >
-                <span className="episode-nav-number" aria-label={`Episode ${episode.episode_number}`}>{episode.episode_number}</span>
+                <EpisodeNumber number={episode.episode_number as number} />
                 <span className="episode-nav-text">
                     <span className="episode-nav-title">{episode.name}</span>
                     {episode.air_date && new Date(episode.air_date).getTime() > currentDate ?

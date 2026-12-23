@@ -3,6 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { useI18n } from "@/i18n"
 
 const Dialog = DialogPrimitive.Root
 
@@ -30,7 +31,9 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+>(({ className, children, ...props }, ref) => {
+  const { t } = useI18n()
+  return (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
@@ -43,13 +46,14 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {/* A round glass button (inline padding: a global button rule would otherwise push the icon off-centre; px sizes: the page root font is 10px, so rem classes run small) */}
-      <DialogPrimitive.Close style={{ padding: 0 }} className="group absolute right-[14px] top-[14px] z-10 grid h-[40px] w-[40px] place-items-center rounded-full border border-white/15 bg-black/40 text-white/80 backdrop-blur-md transition-all duration-200 hover:rotate-90 hover:border-white/30 hover:bg-white/20 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(color:--yatw-accent) active:scale-90 disabled:pointer-events-none">
+      <DialogPrimitive.Close style={{ padding: 0 }} className="group absolute end-[14px] top-[14px] z-10 grid h-[40px] w-[40px] place-items-center rounded-full border border-white/15 bg-black/40 text-white/80 backdrop-blur-md transition-all duration-200 hover:rotate-90 hover:border-white/30 hover:bg-white/20 hover:text-white focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-(color:--yatw-accent) active:scale-90 disabled:pointer-events-none">
         <X className="h-[20px] w-[20px]" strokeWidth={2.25} />
-        <span className="sr-only">Close</span>
+        <span className="sr-only">{t('common.close')}</span>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>
-))
+  )
+})
 DialogContent.displayName = DialogPrimitive.Content.displayName
 
 const DialogContentInline = React.forwardRef<
@@ -84,7 +88,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col gap-1.5 text-center sm:text-left",
+      "flex flex-col gap-1.5 text-center sm:text-start",
       className
     )}
     {...props}

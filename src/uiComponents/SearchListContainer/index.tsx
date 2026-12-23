@@ -2,7 +2,9 @@ import useTheMovieDB from "@/hooks/useTheMovieDB";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Filter, X } from "lucide-react";
 import type { TvResult } from "@/modules/moviedb-promise-main/src";
-import { genreIdMapping } from "@/constants/tvGenreMappings";
+import { genreName } from "@/constants/tvGenreMappings";
+import { useI18n } from "@/i18n";
+import { languageLabel } from "@/utils/languageLabel";
 import { ShowListFilterOption } from "../PopularTvShowsContainer/ShowListFilters";
 import "./styles.scss";
 import { SearchedBarItem } from "../SearchContainer";
@@ -25,17 +27,13 @@ const MIN_RATINGS = [0, 6, 7, 8];
 const FILTER_AUTOLOAD_MIN_RESULTS = 12;
 const FILTER_AUTOLOAD_MAX_PAGES = 8;
 
-const languageNames = typeof Intl !== 'undefined' && 'DisplayNames' in Intl ? new Intl.DisplayNames(undefined, { type: 'language' }) : undefined;
-function languageLabel(code: string) {
-    try { return languageNames?.of(code) || code; } catch { return code; }
-}
-
 const decadeOf = (date?: string) => (date && date.length >= 4 ? `${date.slice(0, 3)}0s` : '');
 
 /** The results for one query, with filters over what's loaded so far. Keyed by query, so filters reset for a new search. */
 function FilteredResults(props: { query: string; results: TvResult[]; canLoadMore: boolean; isLoading: boolean; loadedPages: number; onLoadMore: () => void }) {
     // The filters stay reachable while scrolling: tucked away on the way down, back as soon as you scroll up a bit
     const toolbarProps = useStickyToolbar();
+    const { t, rich, formatLocale } = useI18n();
     const { query, canLoadMore, isLoading, loadedPages, onLoadMore } = props;
     // TMDB's pages can overlap when results shift between requests, which would repeat a show (and its React key)
     const results = useMemo(() => Array.from(new Map(props.results.map((show) => [show.id, show])).values()), [props.results]);
@@ -51,30 +49,30 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
         const decadeSet = new Set<string>();
         const languageSet = new Set<string>();
         for (const show of results) {
-            show.genre_ids?.forEach((id) => { if (genreIdMapping[id.toString()]) { genreSet.add(genreIdMapping[id.toString()]); } });
+            show.genre_ids?.forEach((id) => { const name = genreName(id, t); if (name) { genreSet.add(name); } });
             const decade = decadeOf(show.first_air_date);
             if (decade) { decadeSet.add(decade); }
-            if (show.original_language) { languageSet.add(languageLabel(show.original_language)); }
+            if (show.original_language) { languageSet.add(languageLabel(show.original_language, formatLocale)); }
         }
         return {
-            genres: new Set(Array.from(genreSet).sort()),
+            genres: new Set(Array.from(genreSet).sort((a, b) => a.localeCompare(b, formatLocale))),
             decades: new Set(Array.from(decadeSet).sort().reverse()),
-            languages: new Set(Array.from(languageSet).sort()),
+            languages: new Set(Array.from(languageSet).sort((a, b) => a.localeCompare(b, formatLocale))),
         };
-    }, [results]);
+    }, [results, t, formatLocale]);
 
     const filtered = useMemo(() => {
         const list = results.filter((show) => {
-            if (genres.size && !show.genre_ids?.some((id) => genres.has(genreIdMapping[id.toString()]))) { return false; }
+            if (genres.size && !show.genre_ids?.some((id) => genres.has(genreName(id, t) ?? ''))) { return false; }
             if (decades.size && !decades.has(decadeOf(show.first_air_date))) { return false; }
-            if (languages.size && !languages.has(languageLabel(show.original_language || ''))) { return false; }
+            if (languages.size && !languages.has(languageLabel(show.original_language || '', formatLocale))) { return false; }
             if (minRating && (show.vote_average || 0) < minRating) { return false; }
             return true;
         });
         if (sort === 'rating') { return [...list].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)); }
         if (sort === 'newest') { return [...list].sort((a, b) => (b.first_air_date || '').localeCompare(a.first_air_date || '')); }
         return list;
-    }, [results, genres, decades, languages, minRating, sort]);
+    }, [results, genres, decades, languages, minRating, sort, t, formatLocale]);
 
     const hasActiveFilters = genres.size > 0 || decades.size > 0 || languages.size > 0 || minRating > 0;
 
@@ -94,32 +92,32 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
 
     return (
         <div className="search-results-page">
-            <h1 className="text-4xl text-center my-4">{!results.length ? 'No ' : ''}Search Results for: <em>&quot;{query}&quot;</em></h1>
+            <h1 className="text-4xl text-center my-4">{rich(results.length ? 'searchResults.title' : 'searchResults.titleNone', { query }, { em: (text) => <em>{text}</em> })}</h1>
             <DemoSearchNote />
 
             {results.length > 1 && (
                 <div className="sticky-toolbar search-filters-bar" {...toolbarProps}>
-                <div className="search-filters" role="group" aria-label="Filter results">
-                    <span className="show-filters-label"><Filter aria-hidden="true" />Filter</span>
-                    <ShowListFilterOption title="Genres" listSet={options.genres} activeItems={genres} onApply={setGenres} />
-                    <ShowListFilterOption title="Decade" listSet={options.decades} activeItems={decades} onApply={setDecades} />
-                    <ShowListFilterOption title="Language" listSet={options.languages} activeItems={languages} onApply={setLanguages} />
+                <div className="search-filters" role="group" aria-label={t('searchResults.filterLabel')}>
+                    <span className="show-filters-label"><Filter aria-hidden="true" />{t('searchResults.filter')}</span>
+                    <ShowListFilterOption title={t('filters.genres')} listSet={options.genres} activeItems={genres} onApply={setGenres} />
+                    <ShowListFilterOption title={t('searchResults.decade')} listSet={options.decades} activeItems={decades} onApply={setDecades} />
+                    <ShowListFilterOption title={t('filters.language')} listSet={options.languages} activeItems={languages} onApply={setLanguages} />
                     <label className="search-select">
-                        <span>Rating</span>
+                        <span>{t('searchResults.rating')}</span>
                         <select value={minRating} onChange={(evt) => setMinRating(Number(evt.target.value))}>
-                            {MIN_RATINGS.map((rating) => <option key={rating} value={rating}>{rating ? `${rating}+` : 'Any'}</option>)}
+                            {MIN_RATINGS.map((rating) => <option key={rating} value={rating}>{rating ? t('searchResults.ratingMin', { rating }) : t('searchResults.any')}</option>)}
                         </select>
                     </label>
                     <label className="search-select">
-                        <span>Sort</span>
+                        <span>{t('searchResults.sort')}</span>
                         <select value={sort} onChange={(evt) => setSort(evt.target.value as SortOrder)}>
-                            <option value="relevance">Best match</option>
-                            <option value="rating">Highest rated</option>
-                            <option value="newest">Newest</option>
+                            <option value="relevance">{t('searchResults.sortRelevance')}</option>
+                            <option value="rating">{t('searchResults.sortRating')}</option>
+                            <option value="newest">{t('searchResults.sortNewest')}</option>
                         </select>
                     </label>
-                    {hasActiveFilters && <button type="button" className="search-filters-clear" onClick={clearAll}><X aria-hidden="true" />Clear</button>}
-                    <span className="search-filters-count" aria-live="polite">{hasActiveFilters ? `${filtered.length} of ${results.length} shown` : `${results.length} shown`}</span>
+                    {hasActiveFilters && <button type="button" className="search-filters-clear" onClick={clearAll}><X aria-hidden="true" />{t('common.clear')}</button>}
+                    <span className="search-filters-count" aria-live="polite">{hasActiveFilters ? t('searchResults.shownOf', { count: filtered.length, total: results.length }) : t('searchResults.shown', { count: results.length })}</span>
                 </div>
                 </div>
             )}
@@ -137,12 +135,12 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
 
             {hasActiveFilters && !filtered.length && (
                 <p className="search-no-matches">
-                    {isLoading || canLoadMore ? 'Looking for matches in more results...' : 'No results match these filters.'}
-                    {!isLoading && <button type="button" onClick={clearAll}>Clear filters</button>}
+                    {isLoading || canLoadMore ? t('searchResults.lookingForMatches') : t('searchResults.noMatches')}
+                    {!isLoading && <button type="button" onClick={clearAll}>{t('searchResults.clearFilters')}</button>}
                 </p>
             )}
             {hasActiveFilters && canLoadMore && !isLoading && filtered.length > 0 && (
-                <div className="search-load-more"><button type="button" onClick={onLoadMore}>Load more results</button></div>
+                <div className="search-load-more"><button type="button" onClick={onLoadMore}>{t('searchResults.loadMore')}</button></div>
             )}
         </div>
     );
@@ -151,6 +149,7 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
 function SearchListContainer(props: SearchListContainerProps) {
 
     const [movieDbApi] = useTheMovieDB();
+    const { t } = useI18n();
 
     const dispatch = useAppDispatch();
     const searchBarSearchTvResults = useAppSelector(selectSearchedTVShowsListPageResults);
@@ -176,7 +175,7 @@ function SearchListContainer(props: SearchListContainerProps) {
     return (
         <>
             <Helmet>
-                <title>{searchQuery} - YATW Search</title>
+                <title>{t('searchResults.pageTitle', { query: searchQuery })}</title>
             </Helmet>
             <FilteredResults
                 key={searchQuery}

@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import './styles.scss';
 
 /** A shimmering bar. Width is any CSS length; sizes are in rem-of-10px to match the rest of the styles. */
@@ -7,8 +8,9 @@ export function SkeletonLine(props: { width?: string; height?: string; className
 
 /** Stand-in for a PageHero while the page's data loads: same size and position, so the page doesn't jump when it arrives */
 export function HeroSkeleton(props: { withPoster?: boolean }) {
+    const { t } = useI18n();
     return (
-        <div className="sk-hero" role="status" aria-label="Loading">
+        <div className="sk-hero" role="status" aria-label={t('common.loadingShort')}>
             {props.withPoster && <div className="sk-hero-poster skeleton" />}
             <div className="sk-hero-text">
                 <SkeletonLine width="55%" height="4.4rem" />

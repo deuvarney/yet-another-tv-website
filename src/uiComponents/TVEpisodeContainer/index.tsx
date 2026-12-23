@@ -28,6 +28,7 @@ import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useAppSelector } from '@/hooks/redux';
 import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
+import { useI18n } from '@/i18n';
 
 
 
@@ -47,13 +48,14 @@ type TvEpisodeSideNavProps = {
 
 function TvEpisodeSideNav(props: TvEpisodeSideNavProps) {
     const { showBreadCrumb = true } = props;
+    const { t } = useI18n();
 
     const breadCrumbElem = !!showBreadCrumb && (
         <Link to={`/show/${props.showId}/`}>
             <div className="navbar-back icon-back TVSeasonsNavBar-title">
                 <IconWithText>
-                    <ArrowLeftToLine /> {/** Centralize this logic? */}
-                    <span className='TVSeasonsNavBar-title-value'>Show</span>
+                    <ArrowLeftToLine className="rtl:-scale-x-100" /> {/** Centralize this logic? */}
+                    <span className='TVSeasonsNavBar-title-value'>{t('trail.show')}</span>
                 </IconWithText>
             </div>
         </Link>
@@ -72,6 +74,7 @@ function TvEpisodeSideNav(props: TvEpisodeSideNavProps) {
 
 function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const { seasonNumber, showId, episodeNumber: episodeNumberPropValue } = props;
+    const { t, formatNumber, formatRating } = useI18n();
 
     const [episodes, setEpisodes] = useState<Episode[]>([]);
     const [seasonName, setSeasonName] = useState('');
@@ -146,8 +149,9 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const isLoading = loadedKey !== `${showId}/${seasonNumber}` || !tvShow.name || !selectedEpisode.id;
     const isUpcoming = !!selectedEpisode.air_date && new Date(selectedEpisode.air_date).getTime() > currentDate;
 
-    const title = (tvShow?.name && Number.isInteger(seasonNumber) && Number.isInteger(selectedEpisode.episode_number) && selectedEpisode.name) &&
-        `${tvShow.name} | Season ${seasonNumber} | (${selectedEpisode.episode_number}) ${selectedEpisode.name} - YATW` || 'Loading... - YATW'
+    const title = (tvShow?.name && Number.isInteger(seasonNumber) && Number.isInteger(selectedEpisode.episode_number) && selectedEpisode.name)
+        ? t('episode.pageTitle', { show: tvShow.name, season: t('season.number', { number: seasonNumber }), number: String(selectedEpisode.episode_number), name: selectedEpisode.name })
+        : t('episode.pageTitleLoading')
 
     return (
         <BackgroundPageImages backdropPath={selectedEpisode.still_path || tvShow.backdrop_path || ''}>
@@ -178,22 +182,22 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                             <HeroTrail showId={showId} showName={tvShow.name} seasonNumber={seasonNumber} seasonName={seasonName} />
                             <h1 className="page-hero-title">{selectedEpisode.name}</h1>
                             <ul className="page-hero-chips">
-                                <li className="hero-chip" data-tone="accent">S{seasonNumber} · E{selectedEpisode.episode_number}</li>
-                                {!!selectedEpisode.air_date && <li className="hero-chip"><CalendarDays aria-hidden="true" />{isUpcoming ? 'Airs ' : ''}{formatLongDate(selectedEpisode.air_date)}</li>}
+                                <li className="hero-chip" data-tone="accent">{t('episode.chip', { season: seasonNumber, episode: selectedEpisode.episode_number ?? 0 })}</li>
+                                {!!selectedEpisode.air_date && <li className="hero-chip"><CalendarDays aria-hidden="true" />{isUpcoming ? t('airs.visible', { date: formatLongDate(selectedEpisode.air_date) }) : formatLongDate(selectedEpisode.air_date)}</li>}
                                 {!!selectedEpisode.runtime && <li className="hero-chip"><Clock aria-hidden="true" />{formatRuntime(selectedEpisode.runtime)}</li>}
-                                {!!selectedEpisode.vote_average && !isUpcoming && <li className="hero-chip" data-tone="star"><Star aria-hidden="true" />{selectedEpisode.vote_average.toFixed(1)}</li>}
+                                {!!selectedEpisode.vote_average && !isUpcoming && <li className="hero-chip" data-tone="star"><Star aria-hidden="true" />{formatRating(selectedEpisode.vote_average)}</li>}
                             </ul>
-                            <p className={`page-hero-overview${selectedEpisode.overview ? '' : ' page-hero-overview-empty'}`}>{selectedEpisode.overview || 'No overview is available for this episode yet.'}</p>
+                            <p className={`page-hero-overview${selectedEpisode.overview ? '' : ' page-hero-overview-empty'}`}>{selectedEpisode.overview || t('episode.noOverview')}</p>
                             {isMobileView && (
                                 <div className="hero-menu-row">
                                     <HeroMenu
-                                        label="Episodes"
+                                        label={t('season.episodes')}
                                         items={episodes.map((episode) => ({
                                             key: episode.id ?? episode.episode_number ?? 0,
                                             to: `/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`,
                                             badge: episode.episode_number,
-                                            label: episode.name || `Episode ${episode.episode_number}`,
-                                            meta: !!episode.air_date && new Date(episode.air_date).getTime() > currentDate ? `Airs ${formatLongDate(episode.air_date)}` : undefined,
+                                            label: episode.name || t('episode.number', { number: episode.episode_number ?? 0 }),
+                                            meta: !!episode.air_date && new Date(episode.air_date).getTime() > currentDate ? t('airs.visible', { date: formatLongDate(episode.air_date) }) : undefined,
                                             active: episode.id === selectedEpisode.id,
                                         }))}
                                     />
@@ -202,33 +206,33 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                         </PageHero>
 
                         {(previousEpisode || nextEpisode) && (
-                            <nav className="episode-pager" aria-label="Episodes">
+                            <nav className="episode-pager" aria-label={t('season.episodes')}>
                                 {previousEpisode ? (
                                     <Link className="episode-pager-link" to={`/show/${showId}/season/${seasonNumber}/episode/${previousEpisode.episode_number}`}>
-                                        <ChevronLeft aria-hidden="true" />
-                                        <span><small>Previous</small><strong>{previousEpisode.episode_number}. {previousEpisode.name}</strong></span>
+                                        <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100" />
+                                        <span><small>{t('episode.pagerPrevious')}</small><strong>{t('episode.pagerItem', { number: formatNumber(previousEpisode.episode_number ?? 0, { useGrouping: false }), name: previousEpisode.name ?? '' })}</strong></span>
                                     </Link>
                                 ) : <span />}
                                 {nextEpisode ? (
                                     <Link className="episode-pager-link episode-pager-next" to={`/show/${showId}/season/${seasonNumber}/episode/${nextEpisode.episode_number}`}>
-                                        <span><small>Next</small><strong>{nextEpisode.episode_number}. {nextEpisode.name}</strong></span>
-                                        <ChevronRight aria-hidden="true" />
+                                        <span><small>{t('episode.pagerNext')}</small><strong>{t('episode.pagerItem', { number: formatNumber(nextEpisode.episode_number ?? 0, { useGrouping: false }), name: nextEpisode.name ?? '' })}</strong></span>
+                                        <ChevronRight aria-hidden="true" className="rtl:-scale-x-100" />
                                     </Link>
                                 ) : <span />}
                             </nav>
                         )}
 
-                        <VideosDialogListContent videos={episodeVideos} title="Episode Videos" />
+                        <VideosDialogListContent videos={episodeVideos} title={t('episode.videos')} />
                         <VideosOptInNotice scope="episode" />
 
                         {!!selectedEpisode?.guest_stars?.length &&
                             <ContentContainer>
-                                <PeopleCarousel peopleList={selectedEpisode.guest_stars} title="Guest Stars" showCharacter />
+                                <PeopleCarousel peopleList={selectedEpisode.guest_stars} title={t('episode.guestStars')} showCharacter />
                             </ContentContainer>
                         }
                         {!!selectedEpisode?.crew?.length &&
                             <ContentContainer>
-                                <PeopleCarousel peopleList={selectedEpisode.crew} title="Crew" showJob />
+                                <PeopleCarousel peopleList={selectedEpisode.crew} title={t('episode.crew')} showJob />
                             </ContentContainer>
                         }
                     </>

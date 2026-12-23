@@ -3,6 +3,7 @@ import { CirclePlay, X } from 'lucide-react';
 import { toggleSettingsDialog } from '@/utils/actionsHander';
 import { useAppSelector } from '@/hooks/redux';
 import { selectIsDemoMode, selectIsInitialStateLoaded, selectIsYoutubeEnabled } from '../AppContainer/selectors';
+import { useI18n } from '@/i18n';
 import ContentContainer from '../base/ContentContainer';
 
 import './styles.scss';
@@ -22,6 +23,7 @@ export default function VideosOptInNotice(props: VideosOptInNoticeProps) {
     const isEnabled = useAppSelector(selectIsYoutubeEnabled);
     const isSettingsLoaded = useAppSelector(selectIsInitialStateLoaded);
     const isDemoMode = useAppSelector(selectIsDemoMode);
+    const { t, rich } = useI18n();
     const [dismissed, setDismissed] = useState(() => {
         try { return localStorage.getItem(DISMISSED_KEY) === '1'; } catch { return false; }
     });
@@ -37,11 +39,11 @@ export default function VideosOptInNotice(props: VideosOptInNoticeProps) {
         <ContentContainer className="videos-opt-in">
             <span className="videos-opt-in-icon"><CirclePlay aria-hidden="true" /></span>
             <div className="videos-opt-in-text">
-                <strong>Trailers and clips are turned off</strong>
-                <p>Turn on <em>Trailers &amp; videos</em> in Settings to watch this {props.scope}&apos;s trailers and clips here, when TMDB has any.</p>
+                <strong>{t('videosNotice.title')}</strong>
+                <p>{rich(props.scope === 'season' ? 'videosNotice.textSeason' : 'videosNotice.textEpisode', {}, { em: (text) => <em>{text}</em> })}</p>
             </div>
-            <button type="button" className="videos-opt-in-action" onClick={() => toggleSettingsDialog()}>Turn on in Settings</button>
-            <button type="button" className="videos-opt-in-dismiss" onClick={dismiss} aria-label="Hide this message" title="Hide this message">
+            <button type="button" className="videos-opt-in-action" onClick={() => toggleSettingsDialog()}>{t('videosNotice.turnOn')}</button>
+            <button type="button" className="videos-opt-in-dismiss" onClick={dismiss} aria-label={t('videosNotice.hide')} title={t('videosNotice.hide')}>
                 <X aria-hidden="true" />
             </button>
         </ContentContainer>

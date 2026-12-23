@@ -9,6 +9,7 @@ import { EpisodeAirDate } from "../base/AirStatus";
 import './styles.scss';
 import ImageLoader from "../base/ImageLoader";
 import { formatLongDate, formatRuntime } from "@/utils/formatAirDate";
+import { useI18n } from "@/i18n";
 
 interface RecentEpisodeImageProps {
     still_path: Episode["still_path"];
@@ -16,10 +17,11 @@ interface RecentEpisodeImageProps {
 }
 
 function RecentEpisodeImage(props: RecentEpisodeImageProps) {
+    const { t } = useI18n();
     return props.still_path ?
         <ImageLoader
             src={`https://image.tmdb.org/t/p/w500${props.still_path}`}
-            alt={`Episode Image for ${props.name}`}
+            alt={t('episode.imageAlt', { name: props.name })}
             className='RecentEpisodeTabContent-image'
             placeholderComp={<div className='RecentEpisodeTabContent-image skeleton' />}
             fallbackComp={<div className='RecentEpisodeTabContent-image RecentEpisodeTabContent-image-empty image-empty'><Tv aria-hidden="true" /></div>}
@@ -39,22 +41,23 @@ interface RecentEpisodeTabContentProps {
 
 function RecentEpisodeTabContent(props: RecentEpisodeTabContentProps) {
     const { episode, isUpcoming, seasonName, seasonNumber = 1, showId } = props;
+    const { t, formatNumber } = useI18n();
     const runtime = formatRuntime(episode.runtime);
     return (
         <Link className='RecentEpisodeTabContent' to={`/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`}>
             <RecentEpisodeImage still_path={episode.still_path} name={episode.name} />
             <div className='RecentEpisodeTabContent-info'>
-                <p className='RecentEpisodeTabContent-season'>{seasonName || `Season ${seasonNumber}`}</p>
-                <p className='RecentEpisodeTabContent-name'><span className='RecentEpisodeTabContent-number'>E{episode.episode_number}</span>{episode.name}</p>
+                <p className='RecentEpisodeTabContent-season'>{seasonName || t('season.number', { number: seasonNumber })}</p>
+                <p className='RecentEpisodeTabContent-name'><span className='RecentEpisodeTabContent-number'>{t('episode.short', { number: episode.episode_number })}</span>{episode.name}</p>
                 <ul className='RecentEpisodeTabContent-meta'>
                     {isUpcoming && episode.air_date
                         ? <li><EpisodeAirDate date={episode.air_date} withCountdown /></li>
                         : !!episode.air_date && <li><CalendarDays aria-hidden="true" />{formatLongDate(episode.air_date)}</li>}
                     {!!runtime && <li><Clock aria-hidden="true" />{runtime}</li>}
-                    {!!episode.vote_average && !isUpcoming && <li className="RecentEpisodeTabContent-rating"><Star aria-hidden="true" />{episode.vote_average.toFixed(1)}</li>}
+                    {!!episode.vote_average && !isUpcoming && <li className="RecentEpisodeTabContent-rating"><Star aria-hidden="true" />{formatNumber(episode.vote_average, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</li>}
                 </ul>
                 <p className={`RecentEpisodeTabContent-overview${episode.overview ? '' : ' RecentEpisodeTabContent-overview-empty'}`}>
-                    {episode.overview || 'No description available yet.'}
+                    {episode.overview || t('episode.noDescription')}
                 </p>
             </div>
         </Link>
@@ -75,6 +78,7 @@ export default function RecentEpisodesTabs(props: RecentEpisodesTabsProps){
     const {lastAired, lastToAirSeason, nextToAir, nextToAirSeason, showId} = props;
     // Which tab the viewer picked (null until they do). Only honoured while that episode exists.
     const [picked, setPicked] = useState<TabValue | null>(null);
+    const { t } = useI18n();
 
     if(!lastAired && !nextToAir){return null;}
 
@@ -91,7 +95,7 @@ export default function RecentEpisodesTabs(props: RecentEpisodesTabsProps){
     if (!lastAired || !nextToAir) {
         return (
             <ContentContainer className='RecentEpisodesTabs-cont'>
-                <ContextContainerText_H2>{lastAired ? 'Previous episode' : 'Next episode'}</ContextContainerText_H2>
+                <ContextContainerText_H2>{lastAired ? t('episode.previous') : t('episode.next')}</ContextContainerText_H2>
                 {lastContent || nextContent}
             </ContentContainer>
         );
@@ -100,9 +104,9 @@ export default function RecentEpisodesTabs(props: RecentEpisodesTabsProps){
     return (
         <ContentContainer className='RecentEpisodesTabs-cont'>
             <Tabs value={activeTab} onValueChange={(value) => setPicked(value as TabValue)}>
-                <TabsList className="RecentEpisodesTabs-triggers" aria-label="Latest episodes">
-                    <TabsTrigger className="RecentEpisodesTabs-trigger" value="next" tabIndex={0}>Next episode</TabsTrigger>
-                    <TabsTrigger className="RecentEpisodesTabs-trigger" value="last" tabIndex={0}>Previous episode</TabsTrigger>
+                <TabsList className="RecentEpisodesTabs-triggers" aria-label={t('episode.latest')}>
+                    <TabsTrigger className="RecentEpisodesTabs-trigger" value="next" tabIndex={0}>{t('episode.next')}</TabsTrigger>
+                    <TabsTrigger className="RecentEpisodesTabs-trigger" value="last" tabIndex={0}>{t('episode.previous')}</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="last">{lastContent}</TabsContent>

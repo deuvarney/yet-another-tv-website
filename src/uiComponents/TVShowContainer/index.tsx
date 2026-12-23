@@ -27,6 +27,10 @@ import { formatCountdown, formatLongDate, formatRuntime } from '@/utils/formatAi
 import type { Season } from '@/types/themoviedbTypes';
 import type { AggregateCreditsResponse } from '@/modules/moviedb-promise-main/src';
 import { keyCrew, splitCast, type PersonCard } from '@/utils/credits';
+import { useI18n, type I18n } from '@/i18n';
+import { genreName } from '@/constants/tvGenreMappings';
+import { showStatusLabel, showTypeLabel } from '@/constants/tmdbTerms';
+import { languageLabel } from '@/utils/languageLabel';
 
 interface SideNavProps {
     fullWidth?: boolean;
@@ -34,8 +38,9 @@ interface SideNavProps {
 }
 
 function SideNav(props: SideNavProps) {
+    const { t } = useI18n();
     return (
-        <TVSeasonsSideNav fullWidth={props.fullWidth} header={'Seasons'}>
+        <TVSeasonsSideNav fullWidth={props.fullWidth} header={t('trail.seasons')}>
             {props.seasonsList}
         </TVSeasonsSideNav>
     );
@@ -43,14 +48,9 @@ function SideNav(props: SideNavProps) {
 
 const MAX_CAST = 24;
 
-/** Language codes are shown by name ("English") where the browser knows it */
-function languageName(code?: string) {
-    if (!code) { return ''; }
-    try {
-        return new Intl.DisplayNames(undefined, { type: 'language' }).of(code) || code;
-    } catch {
-        return code;
-    }
+/** "10 episodes · 2021 · ★ 8.1": what the season lists show under a season's name */
+function seasonMeta(season: Season, t: I18n['t'], formatRating: I18n['formatRating']) {
+    return [season.episode_count ? t('season.episodeCount', { count: season.episode_count }) : '', season.air_date?.slice(0, 4), season.vote_average ? `★ ${formatRating(season.vote_average)}` : ''].filter(Boolean).join(' · ');
 }
 
 type TVSeasonsContainerPropsType = {
@@ -58,6 +58,7 @@ type TVSeasonsContainerPropsType = {
 }
 function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     const { showId } = props;
+    const { t, rich, formatLocale, formatNumber, formatRating } = useI18n();
     const tvShow = useSelector(selectCurrentShow);
     const dispatch = useAppDispatch();
     const isMobileView = useScreenWidth(600);
@@ -111,8 +112,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     const now = new Date().getTime();
     const seasonsList = seasons.map((season: Season) => {
         const hasAired = !!season.air_date && new Date(season.air_date).getTime() < now;
-        const year = season.air_date?.slice(0, 4);
-        const details = [season.episode_count ? `${season.episode_count} episode${season.episode_count === 1 ? '' : 's'}` : '', year, season.vote_average ? `★ ${season.vote_average.toFixed(1)}` : ''].filter(Boolean).join(' · ');
+        const details = seasonMeta(season, t, formatRating);
 
         return (
             <TvSeasonsNavBarListItem key={season.id}>
@@ -138,21 +138,27 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     const runtime = formatRuntime(tvShow?.episode_run_time?.[0]);
     const seasonCount = tvShow?.number_of_seasons;
     const countdown = formatCountdown(nextToAir?.air_date);
-    const spokenLanguages = (tvShow?.spoken_languages || []).map((language) => language.english_name || language.name).filter(Boolean).join(', ');
+    // TMDB names each spoken language in English; the site's language is used where it knows the code
+    const spokenLanguages = (tvShow?.spoken_languages || []).map((language) => {
+        const code = language.iso_639_1 ?? '';
+        const local = code ? languageLabel(code, formatLocale) : '';
+        return local && local.toLowerCase() !== code.toLowerCase() ? local : language.english_name || language.name;
+    }).filter(Boolean).join(', ');
+    const originalLanguage = tvShow?.original_language ? languageLabel(tvShow.original_language, formatLocale) : '';
     const productionCompanies = tvShow?.production_companies || [];
 
     // "www." is noise in a label
     let siteHost: string;
     try { siteHost = homepage ? new URL(homepage).hostname.replace(/^www\./, '') : ''; } catch { siteHost = ''; }
 
-    const sideNav = isLoading ? <TVSeasonsSideNav header="Seasons"><SidebarSkeleton rows={6} /></TVSeasonsSideNav> : <SideNav seasonsList={seasonsList} />;
+    const sideNav = isLoading ? <TVSeasonsSideNav header={t('trail.seasons')}><SidebarSkeleton rows={6} /></TVSeasonsSideNav> : <SideNav seasonsList={seasonsList} />;
 
     return (
         <BackgroundPageImages backdropPath={backdropPath || ''}>
 
             {!isMobileView && sideNav}
             <Helmet>
-                <title>{name || 'Loading...'} - YATW</title>
+                <title>{t('show.pageTitle', { name: name || t('common.loading') })}</title>
                 {!!overview && <meta name="description" content={overview.slice(0, 200)} />}
             </Helmet>
 
@@ -169,7 +175,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                             <div className="show-hero-layout">
                                 {!!posterPath && (
                                     <div className="show-hero-poster">
-                                        <ImageLoader src={`https://image.tmdb.org/t/p/w342${posterPath}`} alt={`Poster of ${name}`} aspectRatio="2/3" className="show-hero-poster-img" placeholderComp={<div className="show-hero-poster-img skeleton" />} fallbackComp={<div className="show-hero-poster-img skeleton" />} />
+                                        <ImageLoader src={`https://image.tmdb.org/t/p/w342${posterPath}`} alt={t('show.posterAlt', { name: name ?? '' })} aspectRatio="2/3" className="show-hero-poster-img" placeholderComp={<div className="show-hero-poster-img skeleton" />} fallbackComp={<div className="show-hero-poster-img skeleton" />} />
                                     </div>
                                 )}
                                 <div className="show-hero-info">
@@ -177,18 +183,18 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                     {!!tagline && <p className="show-hero-tagline">{tagline}</p>}
 
                                     <ul className="page-hero-chips">
-                                        {!!status && <li className="hero-chip" data-tone={status === 'Returning Series' ? 'live' : undefined}>{status}</li>}
-                                        {!!airingSeason && <li className="hero-chip" data-tone="live"><span className="season-badge" data-state="airing">Now airing</span>{airingSeason.name}</li>}
+                                        {!!status && <li className="hero-chip" data-tone={status === 'Returning Series' ? 'live' : undefined}>{showStatusLabel(status, t)}</li>}
+                                        {!!airingSeason && <li className="hero-chip" data-tone="live"><span className="season-badge" data-state="airing">{t('show.nowAiring')}</span>{airingSeason.name}</li>}
                                         {!!years && <li className="hero-chip"><CalendarDays aria-hidden="true" />{years}</li>}
-                                        {!!seasonCount && <li className="hero-chip"><Layers aria-hidden="true" />{seasonCount} season{seasonCount === 1 ? '' : 's'}</li>}
-                                        {!!runtime && <li className="hero-chip"><Clock aria-hidden="true" />{runtime} / ep</li>}
-                                        {!!countdown && <li className="hero-chip" data-tone="live"><CalendarClock aria-hidden="true" />Next episode: {countdown}</li>}
-                                        {!!tvShow?.vote_average && <li className="hero-chip" data-tone="star"><Star aria-hidden="true" />{tvShow.vote_average.toFixed(1)}</li>}
+                                        {!!seasonCount && <li className="hero-chip"><Layers aria-hidden="true" />{t('show.seasonCount', { count: seasonCount })}</li>}
+                                        {!!runtime && <li className="hero-chip"><Clock aria-hidden="true" />{t('show.runtimePerEpisode', { runtime })}</li>}
+                                        {!!countdown && <li className="hero-chip" data-tone="live"><CalendarClock aria-hidden="true" />{t('show.nextEpisode', { countdown })}</li>}
+                                        {!!tvShow?.vote_average && <li className="hero-chip" data-tone="star"><Star aria-hidden="true" />{formatRating(tvShow.vote_average)}</li>}
                                     </ul>
 
                                     {genres.length > 0 && (
-                                        <ul className="show-hero-genres" aria-label="Genres">
-                                            {genres.map((genre) => <li key={genre.id}>{genre.name}</li>)}
+                                        <ul className="show-hero-genres" aria-label={t('show.genres')}>
+                                            {genres.map((genre) => <li key={genre.id}>{genreName(genre.id, t) ?? genre.name}</li>)}
                                         </ul>
                                     )}
 
@@ -197,12 +203,12 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                     {isMobileView && seasons.length > 0 && (
                                         <div className="hero-menu-row">
                                             <HeroMenu
-                                                label="Seasons"
+                                                label={t('trail.seasons')}
                                                 items={seasons.map((season: Season) => ({
                                                     key: season.id ?? season.season_number ?? 0,
                                                     to: `/show/${showId}/season/${season.season_number}`,
-                                                    label: season.name || `Season ${season.season_number}`,
-                                                    meta: [season.episode_count ? `${season.episode_count} episodes` : '', season.air_date?.slice(0, 4), season.vote_average ? `★ ${season.vote_average.toFixed(1)}` : ''].filter(Boolean).join(' · '),
+                                                    label: season.name || t('season.number', { number: season.season_number }),
+                                                    meta: seasonMeta(season, t, formatRating),
                                                 }))}
                                             />
                                         </div>
@@ -212,22 +218,22 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                         </PageHero>
 
                         <ContentContainer className="show-details-panel">
-                            <ContextContainerText_H2>Details</ContextContainerText_H2>
+                            <ContextContainerText_H2>{t('show.details')}</ContextContainerText_H2>
                             <dl className="show-details">
-                                {!!tvShow?.first_air_date && <div><dt>First aired</dt><dd>{formatLongDate(tvShow.first_air_date)}</dd></div>}
-                                {!!tvShow?.last_air_date && <div><dt>Last aired</dt><dd>{formatLongDate(tvShow.last_air_date)}</dd></div>}
-                                {!!tvShow?.number_of_episodes && <div><dt>Episodes</dt><dd>{tvShow.number_of_episodes}</dd></div>}
-                                {!!tvShow?.type && <div><dt>Type</dt><dd>{tvShow.type}</dd></div>}
-                                {!!tvShow?.vote_average && !!tvShow?.vote_count && <div><dt>Rating</dt><dd>{tvShow.vote_average.toFixed(1)} <small>from {tvShow.vote_count.toLocaleString()} votes</small></dd></div>}
-                                {!!tvShow?.original_language && <div><dt>Original language</dt><dd>{languageName(tvShow.original_language)}</dd></div>}
-                                {!!spokenLanguages && spokenLanguages !== languageName(tvShow?.original_language) && <div><dt>Spoken languages</dt><dd>{spokenLanguages}</dd></div>}
-                                {!!tvShow?.origin_country?.length && <div><dt>Country</dt><dd>{tvShow.origin_country.join(', ')}</dd></div>}
+                                {!!tvShow?.first_air_date && <div><dt>{t('show.firstAired')}</dt><dd>{formatLongDate(tvShow.first_air_date)}</dd></div>}
+                                {!!tvShow?.last_air_date && <div><dt>{t('show.lastAired')}</dt><dd>{formatLongDate(tvShow.last_air_date)}</dd></div>}
+                                {!!tvShow?.number_of_episodes && <div><dt>{t('show.episodes')}</dt><dd>{formatNumber(tvShow.number_of_episodes)}</dd></div>}
+                                {!!tvShow?.type && <div><dt>{t('show.type')}</dt><dd>{showTypeLabel(tvShow.type, t)}</dd></div>}
+                                {!!tvShow?.vote_average && !!tvShow?.vote_count && <div><dt>{t('show.rating')}</dt><dd>{rich('show.ratingVotes', { rating: formatRating(tvShow.vote_average), count: tvShow.vote_count }, { small: (text) => <small>{text}</small> })}</dd></div>}
+                                {!!tvShow?.original_language && <div><dt>{t('show.originalLanguage')}</dt><dd>{originalLanguage}</dd></div>}
+                                {!!spokenLanguages && spokenLanguages !== originalLanguage && <div><dt>{t('show.spokenLanguages')}</dt><dd>{spokenLanguages}</dd></div>}
+                                {!!tvShow?.origin_country?.length && <div><dt>{t('show.country')}</dt><dd>{tvShow.origin_country.join(', ')}</dd></div>}
                             </dl>
                             {!!siteHost && (
                                 <a className="show-site-link" target="_blank" rel="noreferrer" href={homepage}>
                                     <span className="show-site-link-icon"><Globe aria-hidden="true" /></span>
                                     <span className="show-site-link-text">
-                                        <small>Official website</small>
+                                        <small>{t('show.officialWebsite')}</small>
                                         <strong>{siteHost}</strong>
                                     </span>
                                     <ArrowUpRight className="show-site-link-arrow" aria-hidden="true" />
@@ -239,26 +245,26 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
                         {cast.length > 0 &&
                             <ContentContainer>
-                                <PeopleCarousel peopleList={cast} title="Cast" showCharacter showEpisodes />
+                                <PeopleCarousel peopleList={cast} title={t('show.cast')} showCharacter showEpisodes />
                                 <FullCastList people={moreCast} />
                             </ContentContainer>
                         }
 
                         {crew.length > 0 &&
                             <ContentContainer>
-                                <PeopleCarousel peopleList={crew} title="Key crew" showJob showEpisodes />
+                                <PeopleCarousel peopleList={crew} title={t('show.keyCrew')} showJob showEpisodes />
                             </ContentContainer>
                         }
 
                         {!!createdBy.length &&
                             <ContentContainer>
-                                <PeopleList title="Created by" peopleList={createdBy} />
+                                <PeopleList title={t('show.createdBy')} peopleList={createdBy} />
                             </ContentContainer>
                         }
 
                         {networks.length > 0 &&
                             <ContentContainer>
-                                <ContextContainerText_H2>{networks.length > 1 ? 'Networks' : 'Network'}</ContextContainerText_H2>
+                                <ContextContainerText_H2>{networks.length > 1 ? t('show.networks') : t('show.network')}</ContextContainerText_H2>
                                 <ul className="show-networks">
                                     {networks.map((network) => (
                                         <li className="show-network" key={network.id}>
@@ -276,7 +282,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
                         {productionCompanies.length > 0 &&
                             <ContentContainer>
-                                <ContextContainerText_H2>Production</ContextContainerText_H2>
+                                <ContextContainerText_H2>{t('show.production')}</ContextContainerText_H2>
                                 <ul className="show-networks">
                                     {productionCompanies.map((company) => (
                                         <li className="show-network" key={company.id}>

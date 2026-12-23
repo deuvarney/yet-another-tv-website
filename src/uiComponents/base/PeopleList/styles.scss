@@ -113,19 +113,27 @@
 }
 
 .people-nav.people-nav-prev {
-    left: -0.8rem;
+    inset-inline-start: -0.8rem;
 
     &:disabled {
         transform: translate(-8px, -50%);
+
+        html[dir='rtl'] & {
+            transform: translate(8px, -50%);
+        }
     }
 }
 
 .people-nav.people-nav-next {
-    right: -0.8rem;
-    left: auto;
+    inset-inline-end: -0.8rem;
+    inset-inline-start: auto;
 
     &:disabled {
         transform: translate(8px, -50%);
+
+        html[dir='rtl'] & {
+            transform: translate(-8px, -50%);
+        }
     }
 }
 
