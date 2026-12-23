@@ -242,6 +242,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
             <Helmet>
 
                 <title>{title}</title>
+                {!!seasonOverview && <meta name="description" content={seasonOverview.slice(0, 200)} />}
             </Helmet>
 
             {

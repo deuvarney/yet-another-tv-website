@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Route, Routes, Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
+import { Helmet, HelmetProvider } from 'react-helmet-async';
+import { DEFAULT_DESCRIPTION } from '@/config/siteMeta';
 
 import SearchMovieContainer from '../SearchContainer';
 import './styles.scss';
@@ -157,6 +158,8 @@ function AppContainerContent(props: AppContainerContentProps) {
 
             <main className="main">
                 <HelmetProvider>
+                    {/* Pages that have their own description override this one */}
+                    <Helmet><meta name="description" content={DEFAULT_DESCRIPTION} /></Helmet>
                     <Suspense fallback={<PageLoading />}>
                         {isResolvingMode ? <PageLoading /> : hasData ? <AppRoutes /> : <NoAPIKeyMessageRoutes />}
                     </Suspense>
@@ -177,6 +180,11 @@ function App() {
     const demoState = useAppSelector(selectDemoState);
     const dispatch = useAppDispatch();
     useApplyCalmMotion();
+
+    // index.html carries a description for crawlers that do not run the app; from here on Helmet owns it (one tag, per page)
+    useEffect(() => {
+        document.querySelectorAll('meta[data-static-meta]').forEach((tag) => tag.remove());
+    }, []);
 
     useEffect(() => {
         dispatch(loadApplicationSettings());

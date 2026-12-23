@@ -3,9 +3,33 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="%BASE_URL%vite.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#262a38" />
+
+  <!-- Icons (drawn by scripts/buildIcons.mjs). %BASE_URL% keeps them working under the GitHub Pages sub-path. -->
+  <link rel="icon" href="%BASE_URL%favicon.ico" sizes="48x48 32x32 16x16" />
+  <link rel="icon" type="image/svg+xml" href="%BASE_URL%icon.svg" sizes="any" />
+  <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
+
+  <!-- Finding and sharing. Link previews and search crawlers read this file as it is (they do not run the app), so it
+       describes the home page. Once the app runs it removes the data-static-meta tag and manages the description per
+       page itself (src/config/siteMeta.ts), so there is only ever one. -->
+  <meta name="description" data-static-meta content="Browse trending and popular TV shows, seasons and episodes. A saved TMDB demo needs no sign-up; add your own TMDB key for live data." />
+  <link rel="canonical" href="%VITE_SITE_URL%%BASE_URL%" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Yet Another TV Website" />
+  <meta property="og:title" content="Yet Another TV Website" />
+  <meta property="og:description" content="Browse trending and popular TV shows, seasons and episodes. A saved TMDB demo needs no sign-up; add your own TMDB key for live data." />
+  <meta property="og:url" content="%VITE_SITE_URL%%BASE_URL%" />
+  <meta property="og:image" content="%VITE_SITE_URL%%BASE_URL%og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="YATW logo with the text Yet Another TV Website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Yet Another TV Website" />
+  <meta name="twitter:description" content="Browse trending and popular TV shows, seasons and episodes, with a saved TMDB demo." />
+  <meta name="twitter:image" content="%VITE_SITE_URL%%BASE_URL%og-image.png" />
   <!-- React Scan -->
   <!-- <script src="https://unpkg.com/react-scan/dist/auto.global.js"></script> -->
   <title>Yet Another TV Website</title>

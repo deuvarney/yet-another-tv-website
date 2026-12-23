@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { writeSitemap } from './seoFiles';
 
 const defaultDistDir = path.resolve(import.meta.dirname, '../dist');
 
@@ -47,4 +48,6 @@ export function postBuildSteps(env: Record<string, string>, distDir = defaultDis
     const webBasePath = (env.VITE_WEB_BASEPATH || '').replace(/\/+$/, '');
     generate404Page(webBasePath, distDir);
     updateRedirectInIndexHtml(webBasePath, distDir);
+    // The sitemap needs the site address (VITE_SITE_URL) to write absolute addresses
+    if (env.VITE_SITE_URL) { writeSitemap(env.VITE_SITE_URL, webBasePath, distDir); }
 }
