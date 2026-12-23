@@ -57,6 +57,8 @@ export type Show = {
     in_production?: boolean;
     type?: string;
     episode_run_time?: number[];
+    production_companies?: { id: number; name: string; logo_path?: string | null; origin_country?: string }[];
+    spoken_languages?: { english_name?: string; iso_639_1?: string; name?: string }[];
 }
 
 export type Season = {

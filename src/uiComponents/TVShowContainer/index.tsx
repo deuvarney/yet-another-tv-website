@@ -11,9 +11,9 @@ import { useSelector } from 'react-redux';
 import './styles.scss';
 import { getCurrentShowInfo } from '../PopularTvShowsContainer/actionCreators';
 import { selectCurrentShow } from '../PopularTvShowsContainer/selectors';
-import PeopleList, { PeopleCarousel } from '../base/PeopleList';
+import PeopleList, { FullCastList, PeopleCarousel } from '../base/PeopleList';
 import ContentContainer, { ContextContainerText_H2 } from '../base/ContentContainer';
-import { ArrowUpRight, CalendarDays, Clock, Globe, Layers, Star, Tv } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, CalendarClock, Clock, Globe, Layers, Star, Tv } from 'lucide-react';
 import BackgroundPageImages from '../base/BackgroundPageImages';
 import TVRecentEpisodesTabs from '../RecentEpisodeTabs';
 import TVContentMainContainer from '../TVContentMainContainer';
@@ -23,9 +23,10 @@ import PageHero from '../base/PageHero';
 import { HeroMenu } from '../base/PageHero/trail';
 import ImageLoader from '../base/ImageLoader';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
-import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
-import type { GuestStar, Season } from '@/types/themoviedbTypes';
+import { formatCountdown, formatLongDate, formatRuntime } from '@/utils/formatAirDate';
+import type { Season } from '@/types/themoviedbTypes';
 import type { AggregateCreditsResponse } from '@/modules/moviedb-promise-main/src';
+import { keyCrew, splitCast, type PersonCard } from '@/utils/credits';
 
 interface SideNavProps {
     fullWidth?: boolean;
@@ -62,7 +63,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     const isMobileView = useScreenWidth(600);
     const [tmdbInstance] = useTheMovieDB();
     // The cast, tagged with the show it belongs to so a previous show's cast is never shown while the next one loads
-    const [castState, setCastState] = useState<{ showId: number; cast: GuestStar[] }>({ showId: 0, cast: [] });
+    const [castState, setCastState] = useState<{ showId: number; cast: PersonCard[]; moreCast: PersonCard[]; crew: PersonCard[] }>({ showId: 0, cast: [], moreCast: [], crew: [] });
 
     useEffect(() => {
         if (tmdbInstance) {
@@ -75,17 +76,17 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
         let cancelled = false;
         tmdbInstance.tvAggregateCredits({ id: showId }).then((credits: AggregateCreditsResponse) => {
             if (cancelled) { return; }
-            const cast = (credits.cast || [])
-                .slice(0, MAX_CAST)
-                .map((person) => ({ id: person.id, name: person.name, profile_path: person.profile_path, character: person.roles?.[0]?.character }) as GuestStar);
-            setCastState({ showId, cast });
-        }).catch(() => { if (!cancelled) { setCastState({ showId, cast: [] }); } });
+            const { featured, rest } = splitCast(credits, MAX_CAST);
+            setCastState({ showId, cast: featured, moreCast: rest, crew: keyCrew(credits, 16) });
+        }).catch(() => { if (!cancelled) { setCastState({ showId, cast: [], moreCast: [], crew: [] }); } });
         return () => { cancelled = true; };
     }, [showId, tmdbInstance]);
 
     // The store still holds the previous show until the new one arrives
     const isLoading = !tvShow || Number(tvShow.id) !== Number(showId);
-    const cast = castState.showId === showId ? castState.cast : [];
+    const castLoaded = castState.showId === showId;
+    const cast = castLoaded ? castState.cast : [];
+    const moreCast = castLoaded ? castState.moreCast : [];
 
     const {
         backdrop_path: backdropPath,
@@ -103,11 +104,15 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
         poster_path: posterPath,
     } = (isLoading ? {} : tvShow) as Partial<NonNullable<typeof tvShow>>;
 
+    // Creators have their own row
+    const createdByIds = createdBy.map((person) => person.id);
+    const crew = (castLoaded ? castState.crew : []).filter((person) => !createdByIds.includes(person.id ?? -1));
+
     const now = new Date().getTime();
     const seasonsList = seasons.map((season: Season) => {
         const hasAired = !!season.air_date && new Date(season.air_date).getTime() < now;
         const year = season.air_date?.slice(0, 4);
-        const details = [season.episode_count ? `${season.episode_count} episode${season.episode_count === 1 ? '' : 's'}` : '', year].filter(Boolean).join(' · ');
+        const details = [season.episode_count ? `${season.episode_count} episode${season.episode_count === 1 ? '' : 's'}` : '', year, season.vote_average ? `★ ${season.vote_average.toFixed(1)}` : ''].filter(Boolean).join(' · ');
 
         return (
             <TvSeasonsNavBarListItem key={season.id}>
@@ -132,6 +137,9 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     const years = !firstYear ? '' : (tvShow?.in_production || !lastYear || lastYear === firstYear) ? firstYear : `${firstYear} – ${lastYear}`;
     const runtime = formatRuntime(tvShow?.episode_run_time?.[0]);
     const seasonCount = tvShow?.number_of_seasons;
+    const countdown = formatCountdown(nextToAir?.air_date);
+    const spokenLanguages = (tvShow?.spoken_languages || []).map((language) => language.english_name || language.name).filter(Boolean).join(', ');
+    const productionCompanies = tvShow?.production_companies || [];
 
     // "www." is noise in a label
     let siteHost: string;
@@ -173,6 +181,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                         {!!years && <li className="hero-chip"><CalendarDays aria-hidden="true" />{years}</li>}
                                         {!!seasonCount && <li className="hero-chip"><Layers aria-hidden="true" />{seasonCount} season{seasonCount === 1 ? '' : 's'}</li>}
                                         {!!runtime && <li className="hero-chip"><Clock aria-hidden="true" />{runtime} / ep</li>}
+                                        {!!countdown && <li className="hero-chip" data-tone="live"><CalendarClock aria-hidden="true" />Next episode: {countdown}</li>}
                                         {!!tvShow?.vote_average && <li className="hero-chip" data-tone="star"><Star aria-hidden="true" />{tvShow.vote_average.toFixed(1)}</li>}
                                     </ul>
 
@@ -192,7 +201,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                                     key: season.id ?? season.season_number ?? 0,
                                                     to: `/show/${showId}/season/${season.season_number}`,
                                                     label: season.name || `Season ${season.season_number}`,
-                                                    meta: [season.episode_count ? `${season.episode_count} episodes` : '', season.air_date?.slice(0, 4)].filter(Boolean).join(' · '),
+                                                    meta: [season.episode_count ? `${season.episode_count} episodes` : '', season.air_date?.slice(0, 4), season.vote_average ? `★ ${season.vote_average.toFixed(1)}` : ''].filter(Boolean).join(' · '),
                                                 }))}
                                             />
                                         </div>
@@ -208,7 +217,9 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                 {!!tvShow?.last_air_date && <div><dt>Last aired</dt><dd>{formatLongDate(tvShow.last_air_date)}</dd></div>}
                                 {!!tvShow?.number_of_episodes && <div><dt>Episodes</dt><dd>{tvShow.number_of_episodes}</dd></div>}
                                 {!!tvShow?.type && <div><dt>Type</dt><dd>{tvShow.type}</dd></div>}
-                                {!!tvShow?.original_language && <div><dt>Language</dt><dd>{languageName(tvShow.original_language)}</dd></div>}
+                                {!!tvShow?.vote_average && !!tvShow?.vote_count && <div><dt>Rating</dt><dd>{tvShow.vote_average.toFixed(1)} <small>from {tvShow.vote_count.toLocaleString()} votes</small></dd></div>}
+                                {!!tvShow?.original_language && <div><dt>Original language</dt><dd>{languageName(tvShow.original_language)}</dd></div>}
+                                {!!spokenLanguages && spokenLanguages !== languageName(tvShow?.original_language) && <div><dt>Spoken languages</dt><dd>{spokenLanguages}</dd></div>}
                                 {!!tvShow?.origin_country?.length && <div><dt>Country</dt><dd>{tvShow.origin_country.join(', ')}</dd></div>}
                             </dl>
                             {!!siteHost && (
@@ -227,7 +238,14 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
                         {cast.length > 0 &&
                             <ContentContainer>
-                                <PeopleCarousel peopleList={cast} title="Cast" showCharacter />
+                                <PeopleCarousel peopleList={cast} title="Cast" showCharacter showEpisodes />
+                                <FullCastList people={moreCast} />
+                            </ContentContainer>
+                        }
+
+                        {crew.length > 0 &&
+                            <ContentContainer>
+                                <PeopleCarousel peopleList={crew} title="Key crew" showJob showEpisodes />
                             </ContentContainer>
                         }
 
@@ -249,6 +267,24 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                                     : <Tv aria-hidden="true" />}
                                             </span>
                                             <span className="show-network-name">{network.name}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </ContentContainer>
+                        }
+
+                        {productionCompanies.length > 0 &&
+                            <ContentContainer>
+                                <ContextContainerText_H2>Production</ContextContainerText_H2>
+                                <ul className="show-networks">
+                                    {productionCompanies.map((company) => (
+                                        <li className="show-network" key={company.id}>
+                                            <span className="show-network-logo">
+                                                {company.logo_path
+                                                    ? <img src={`https://image.tmdb.org/t/p/w200${company.logo_path}`} alt="" loading="lazy" />
+                                                    : <Tv aria-hidden="true" />}
+                                            </span>
+                                            <span className="show-network-name">{company.name}</span>
                                         </li>
                                     ))}
                                 </ul>

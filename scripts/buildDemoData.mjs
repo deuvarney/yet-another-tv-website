@@ -125,19 +125,28 @@ await mapLimit(shows, CONCURRENCY, async (summary) => {
     const info = await tmdb(`tv/${summary.id}`);
     if (!info) { return; }
     requests++;
-    delete info.production_companies;
-    delete info.spoken_languages;
+    info.production_companies = (info.production_companies || []).slice(0, 6).map((company) => pick(company, ['id', 'name', 'logo_path', 'origin_country']));
+    info.spoken_languages = (info.spoken_languages || []).slice(0, 6);
     delete info.production_countries;
     await write(`tv/${summary.id}.json`, info);
 
     const credits = await tmdb(`tv/${summary.id}/aggregate_credits`);
+    // Cast (top 30, up to two roles each, with episode counts) and the crew the show page features (see src/utils/credits.ts)
+    const KEY_JOBS = ['Creator', 'Showrunner', 'Executive Producer', 'Director', 'Writer', 'Screenplay', 'Original Music Composer', 'Director of Photography'];
     await write(`tv/${summary.id}/credits.json`, {
         id: summary.id,
         cast: (credits?.cast || []).slice(0, 30).map((person) => ({
-            id: person.id, name: person.name, profile_path: person.profile_path, order: person.order,
-            roles: (person.roles || []).slice(0, 1).map((role) => ({ character: role.character })),
+            id: person.id, name: person.name, profile_path: person.profile_path, order: person.order, total_episode_count: person.total_episode_count,
+            roles: (person.roles || []).slice(0, 3).map((role) => ({ character: role.character, episode_count: role.episode_count })),
         })),
-        crew: [],
+        crew: (credits?.crew || [])
+            .map((person) => ({
+                id: person.id, name: person.name, profile_path: person.profile_path,
+                jobs: (person.jobs || []).filter((job) => KEY_JOBS.includes(job.job)).map((job) => ({ job: job.job, episode_count: job.episode_count })),
+            }))
+            .filter((person) => person.jobs.length)
+            .sort((a, b) => Math.max(...b.jobs.map((job) => job.episode_count || 0)) - Math.max(...a.jobs.map((job) => job.episode_count || 0)))
+            .slice(0, 24),
     });
 
     const wanted = (info.seasons || []).map((season) => season.season_number).filter((number) => number > 0);
