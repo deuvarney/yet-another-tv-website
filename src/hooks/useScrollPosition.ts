@@ -96,7 +96,10 @@ export const useDynamicScrollExec = (enabled: boolean, fn: () => void) => {
         // Create an AbortController to allow event listener cleanup
         const abortController = new AbortController();
 
-        const updatePosition = () => {
+        // Measuring the document forces the browser to lay the page out, so do it once per frame, not once per scroll event
+        let frame = 0;
+        const check = () => {
+            frame = 0;
             // Get the total document height
             const documentHeight = document.body.scrollHeight;
 
@@ -112,6 +115,7 @@ export const useDynamicScrollExec = (enabled: boolean, fn: () => void) => {
                 fn();
             }
         };
+        const updatePosition = () => { if (!frame) { frame = requestAnimationFrame(check); } };
 
         if (enabled) {
             // Add a scroll event listener to update the scroll position
@@ -122,7 +126,7 @@ export const useDynamicScrollExec = (enabled: boolean, fn: () => void) => {
         }
 
         // Cleanup the event listener on component unmount
-        return () => abortController.abort();
+        return () => { abortController.abort(); if (frame) { cancelAnimationFrame(frame); } };
     }, [enabled, fn]); // Dependencies for useEffect
 }
 
