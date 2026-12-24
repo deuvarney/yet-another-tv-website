@@ -54,7 +54,7 @@ flowchart LR
     SW -->|"posters and backdrops"| Img
 
     subgraph "On every push to main"
-        Check["CI: lint, types, unit tests,<br/>build, browser tests, Lighthouse, audit"]
+        Check["CI: lint, types, unit tests,<br/>build, stories, browser tests, Lighthouse, audit"]
         Snap["scripts/buildDemoData.mjs<br/>(repository secret TMDB_API_KEY)"]
         Build["yarn build"]
         Check --> Snap --> Build --> Pages
@@ -115,6 +115,9 @@ With no key the site opens in demo mode, but a local checkout has no snapshot (i
 | `yarn typecheck` | `tsc -b` |
 | `yarn test` | Unit tests (Vitest, one run) |
 | `yarn test:watch` | Vitest in watch mode |
+| `yarn storybook` | The component library: every shared component in its states, in any language, with an accessibility panel (http://localhost:6006) |
+| `yarn build-storybook` | Build it to `storybook-static/` (CI does, so the stories keep compiling) |
+| `yarn test:stories` | Render every story in a browser and fail on accessibility violations (needs `yarn playwright install chromium` once) |
 | `yarn test:e2e` | Playwright browser tests against `dist/` (run `yarn build` first; needs `yarn playwright install chromium` once) |
 | `yarn lighthouse` | Lighthouse audit of the built site (run `yarn build` first); fails below the limits in `scripts/lighthouse.mjs` |
 | `yarn build:icons` | Redraw the app icons and social preview image in `public/` from the logo (uses Playwright's Chromium) |
@@ -126,6 +129,7 @@ With no key the site opens in demo mode, but a local checkout has no snapshot (i
   `e2e/support/pagesServer.mjs`, which behaves like GitHub Pages (unknown addresses get `404.html`), so deep links are tested for real.
   They run in demo mode on a **made-up snapshot** (`e2e/support/snapshot.ts`: three invented shows, "today" pinned to a fixed date), so they
   need no API key or network, never change with TMDB, and fail on any console error or request to an outside host.
+- **Component stories** (`yarn test:stories`): each shared component has a Storybook story per state (`*.stories.tsx` next to it). Every story is rendered in a browser and checked with axe, so a component that breaks the accessibility rules fails before it reaches a page. The toolbar switches the language (Arabic flips the layout) and Calm mode.
 - **Accessibility**: `e2e/a11y.spec.ts` runs [axe](https://github.com/dequelabs/axe-core) on every page type, the search dropdown and the Settings dialog, and fails on any violation.
 - **Lighthouse** (`yarn lighthouse`): audits home, show, season, episode and search pages with mobile settings. Accessibility, best practices and
   SEO must score 100 and layout shift must stay under 0.1; performance is reported and only warns, because it depends on the machine.
@@ -133,7 +137,7 @@ With no key the site opens in demo mode, but a local checkout has no snapshot (i
 ## CI/CD
 
 - **CI** (`.github/workflows/ci.yml`) runs on every pull request, as the single required check `check`: install, lint, type check, unit tests, build,
-  browser tests, Lighthouse and `yarn audit` of production dependencies (for the site and for the vendored client). `main` is protected: `check` must pass.
+  browser tests, component stories, Lighthouse and `yarn audit` of production dependencies (for the site and for the vendored client). `main` is protected: `check` must pass.
 - **Deploy** (`.github/workflows/deploy.yml`) runs on push to `main`. It runs the same CI first (pushes never skip tests), then builds the demo snapshot
   (cached up to a week), builds the site and publishes it to GitHub Pages.
 - **`skip-e2e` label**: only a person adds it to a pull request, to skip the slow browser tests and Lighthouse (lint, types, unit tests, build and audit always run).

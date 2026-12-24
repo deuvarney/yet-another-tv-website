@@ -13,14 +13,16 @@ git checkout -- src/modules   # after ANY install or build: see "Vendored TMDB c
 yarn dev            # http://localhost:5173, base path "/"
 yarn lint
 yarn typecheck      # tsc -b
-yarn test           # Vitest (unit)
+yarn test           # Vitest (unit; the stories have their own project: yarn test:stories)
+yarn test:stories   # every Storybook story rendered in Chromium, with axe
+yarn storybook      # component library on http://localhost:6006 (build-storybook builds it)
 yarn build          # tsc -b && vite build, production mode: base path /yet-another-tv-website/
 yarn test:e2e       # Playwright, against dist/: run yarn build first; once: yarn playwright install chromium
 yarn lighthouse     # against dist/: run yarn build first
 yarn build:icons    # only when the logo artwork changes
 ```
 
-Before a pull request, run what CI runs, in CI's order: lint, typecheck, test, build, test:e2e, lighthouse. Run `yarn build` again after changing code
+Before a pull request, run what CI runs, in CI's order: lint, typecheck, test, build, test:stories, test:e2e, lighthouse. Run `yarn build` again after changing code
 before the browser tests or Lighthouse: both test `dist/`, not the source.
 
 ## Easy-to-break details
@@ -75,6 +77,7 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
   and fails the test on any console error or page error. `playwright.config.ts` blocks the service worker; only `e2e/offline.spec.ts` allows it (`test.use({ serviceWorkers: 'allow' })`).
 - Every page type has an axe scan in `e2e/a11y.spec.ts`; add new pages there. Lighthouse limits are in `scripts/lighthouse.mjs` (100 for accessibility, best practices and SEO; layout shift
   at most 0.1; performance only warns).
+- A shared component gets a `*.stories.tsx` next to it (one story per state, plus long text). `.storybook/preview.tsx` gives stories the app's providers, styles, a language switch (Arabic = right to left) and a Calm switch; `a11y.test` is `'error'`, so a story that breaks axe fails `yarn test:stories`. Stories run in Calm mode by default; do not mark one `todo` to hide a real problem, file an issue.
 - Unit tests sit next to the code (`*.test.ts`, also under `scripts/`). Pull logic out of components to make it testable.
 
 ### Service worker
