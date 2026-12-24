@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useCalmMotion } from '@/hooks/useCalmMotion';
 import { parallaxOffset, pickBackdrop, tileCountFor, wrapCount } from './pickBackdrop';
 import './styles.scss';
 
 /** A medium size is plenty: each tile is a fraction of the screen, and the picture sits dimmed behind the cards */
 const IMAGE_BASE = 'https://image.tmdb.org/t/p/w780';
+/** Where the pictures come from (a prop of BackdropMosaic so Storybook can use pictures that need no network) */
+const ImageBase = createContext(IMAGE_BASE);
 /** Each tile changes picture this often, plus a different extra amount per tile so they never change together */
 const CHANGE_EVERY_MS = 7000;
 const STAGGER_MS = 1300;
@@ -34,6 +36,7 @@ const EMPTY: Shown = { current: '', previous: '' };
  */
 function Picture({ path, fade }: { path: string; fade: boolean }) {
     const canvas = useRef<HTMLCanvasElement>(null);
+    const base = useContext(ImageBase);
 
     useEffect(() => {
         const element = canvas.current;
@@ -54,11 +57,11 @@ function Picture({ path, fade }: { path: string; fade: boolean }) {
             element.getContext('2d')?.drawImage(image, (width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
         };
         image.onload = () => { loaded = true; draw(); };
-        image.src = `${IMAGE_BASE}${path}`;
+        image.src = `${base}${path}`;
         const observer = new ResizeObserver(draw);
         observer.observe(element);
         return () => { observer.disconnect(); image.onload = null; };
-    }, [path]);
+    }, [path, base]);
 
     return <canvas ref={canvas} data-path={path} className={fade ? 'BackdropMosaic-image yatw-img-fade' : 'BackdropMosaic-image'} style={fade ? { animationDuration: '1.8s' } : undefined} />;
 }
@@ -79,7 +82,7 @@ const REPEATS = 2;
  * at a time, and only while it is in the window. `refresh(r)` gives a whole repeat new pictures at once: used when it has
  * scrolled out of the window, so scrolling keeps bringing in pictures that have not been shown yet.
  */
-function useMosaicPictures(count: number, pictures: readonly string[], still: boolean, layer: React.RefObject<HTMLDivElement | null>) {
+function useMosaicPictures(count: number, pictures: readonly string[], still: boolean, layer: React.RefObject<HTMLDivElement | null>, base: string) {
     const [shown, setShown] = useState<Shown[]>(() => Array.from({ length: count * REPEATS }, () => EMPTY));
     const pool = useRef(pictures);
     useEffect(() => { pool.current = pictures; }, [pictures]);
@@ -113,7 +116,7 @@ function useMosaicPictures(count: number, pictures: readonly string[], still: bo
                 setShown((all) => all.map((tile, at) => at === flat ? { current: next, previous: tile.current } : tile));
             };
             image.onerror = () => taken.delete(next);
-            image.src = `${IMAGE_BASE}${next}`;
+            image.src = `${base}${next}`;
         };
 
         const change = (flat: number) => {
@@ -130,7 +133,7 @@ function useMosaicPictures(count: number, pictures: readonly string[], still: bo
         }
         refreshRepeat.current = (repeat) => { for (let tile = 0; tile < count; tile++) { assign(repeat * count + tile); } };
         return () => { stopped = true; timers.forEach(clearTimeout); refreshRepeat.current = () => undefined; };
-    }, [count, still, layer]);
+    }, [count, still, layer, base]);
 
     const refresh = useCallback((repeat: number) => refreshRepeat.current(repeat), []);
     return { shown, refresh };
@@ -174,6 +177,8 @@ function useMosaicParallax(layer: React.RefObject<HTMLDivElement | null>, still:
 interface BackdropMosaicProps {
     /** TMDB backdrop paths (the `backdrop_path` of the shows on the page): the pictures the tiles take turns showing */
     backdropPaths: readonly (string | null | undefined)[];
+    /** What each path is appended to to get the picture's address: TMDB's image server unless a story or test supplies its own */
+    imageBase?: string;
 }
 
 /**
@@ -183,19 +188,19 @@ interface BackdropMosaicProps {
  * time a repeat of the pattern has scrolled out of the window it gets new pictures, so scrolling through a long list keeps
  * showing pictures that were not shown before. Decorative only (hidden from assistive technology). In Calm mode the pictures stay put.
  */
-export default function BackdropMosaic({ backdropPaths }: BackdropMosaicProps) {
+export default function BackdropMosaic({ backdropPaths, imageBase = IMAGE_BASE }: BackdropMosaicProps) {
     const wide = useSyncExternalStore(subscribeWide, isWide, () => true);
     const pictures = useMemo(() => [...new Set(backdropPaths.filter((path): path is string => !!path))], [backdropPaths]);
     if (savesData() || !pictures.length) { return null; }
     // Keyed by the tile count: turning a tablet around starts the other pattern from scratch
-    return <Mosaic key={tileCountFor(wide)} count={tileCountFor(wide)} pictures={pictures} />;
+    return <Mosaic key={tileCountFor(wide)} count={tileCountFor(wide)} pictures={pictures} imageBase={imageBase} />;
 }
 
-function Mosaic({ count, pictures }: { count: number; pictures: readonly string[] }) {
+function Mosaic({ count, pictures, imageBase }: { count: number; pictures: readonly string[]; imageBase: string }) {
     const calm = useCalmMotion();
     const layer = useRef<HTMLDivElement>(null);
     const [times, setTimes] = useState(0);
-    const { shown, refresh } = useMosaicPictures(count, pictures, calm, layer);
+    const { shown, refresh } = useMosaicPictures(count, pictures, calm, layer, imageBase);
     const onWrap = useCallback((now: number, before: number | null) => {
         // Scrolling down: the repeat that was below the window is now on top, and the one that left the top is the one to refill. Up: the reverse.
         if (before !== null) { refresh(now > before ? (now + 1) % REPEATS : now % REPEATS); }
@@ -206,6 +211,7 @@ function Mosaic({ count, pictures }: { count: number; pictures: readonly string[
     // The two repeats swap places each time the pattern goes round, so the one that scrolled off the top moves to the bottom
     const order = times % 2 === 0 ? [0, 1] : [1, 0];
     return (
+        <ImageBase.Provider value={imageBase}>
         <div className="BackdropMosaic" aria-hidden="true" data-testid="backdrop-mosaic">
             <div className="BackdropMosaic-layer" ref={layer}>
                 {order.map((repeat) => (
@@ -215,5 +221,6 @@ function Mosaic({ count, pictures }: { count: number; pictures: readonly string[
                 ))}
             </div>
         </div>
+        </ImageBase.Provider>
     );
 }
