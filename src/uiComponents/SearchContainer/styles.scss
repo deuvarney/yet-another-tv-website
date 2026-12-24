@@ -85,6 +85,8 @@ $container-width: 200px;
 
   &:hover {
     background: rgba(90, 169, 245, 0.3);
+    // The ring on hover used to come from the global button style; the ghost variant itself has no border
+    border-color: hsl(var(--primary));
     color: #fff;
 
     svg {

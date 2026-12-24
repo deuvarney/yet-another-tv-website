@@ -55,6 +55,7 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 
 ### Styling
 - `html { font-size: 10px }` (`src/uiComponents/AppContainer/styles.scss`), so **Tailwind's `rem` text sizes come out tiny**. Use explicit px sizes, as the existing components do.
+- The global `button` rule in `src/index.css` (`@layer base`) gives every bare `<button>` a grey fill, a transparent 1px border that turns blue on hover, and the pointer cursor. A `Button` variant (`src/components/ui/button.tsx`) that has no fill of its own must say so (`bg-transparent`, `border-transparent hover:border-transparent`), or it inherits that grey. `e2e/buttons.spec.ts` checks the `ghost` and `link` variants.
 - **Calm mode**: setting `calmMode` in `localStorage` (`'1'` on, `'0'` off, anything else = follow the device's reduce-motion setting), state in `AppContainer`'s
   reducer, `src/utils/calmMotion.ts`. `useCalmMotion` / `useApplyCalmMotion` (`src/hooks/useCalmMotion.ts`) set `<html data-calm="on|off">`, and `src/index.css` styles from that attribute.
   New animation or auto-moving content must honour it (use `useCalmMotion()` in JS; the CSS rule already covers CSS animation and transition).

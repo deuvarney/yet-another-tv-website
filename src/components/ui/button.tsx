@@ -17,8 +17,11 @@ const buttonVariants = cva(
           "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
         secondary:
           "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        // The global `button` style (src/index.css) gives every bare button a grey background and a blue hover border. These two
+        // variants have no fill of their own, so they say so, or they would show that grey (and the link's blue text on it fails contrast)
+        ghost:
+          "border-transparent bg-transparent hover:border-transparent hover:bg-accent hover:text-accent-foreground",
+        link: "border-transparent bg-transparent text-primary underline-offset-4 hover:border-transparent hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",
