@@ -59,6 +59,8 @@ body {
     grid-area: actions;
     display: flex;
     justify-content: flex-end;
+    // Room between the Demo pill, the language button and Settings
+    gap: 0.8rem;
   }
 
   @media (max-width: 767px) {
