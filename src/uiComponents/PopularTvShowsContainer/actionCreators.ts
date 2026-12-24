@@ -1,4 +1,4 @@
-import {selectCurrentShowType, selectIsTrendingShowsLoading, selectPopularShows, selectPopularShowsLoadedPages, selectTrendingShows, selectTrendingShowsLoadedPages} from './selectors';
+import {selectCurrentShowType, selectIsPopularShowsLoading, selectIsTrendingShowsLoading, selectPopularShows, selectPopularShowsLoadedPages, selectTrendingShows, selectTrendingShowsLoadedPages} from './selectors';
 import {SHOW_FILTER_TYPE} from '@/types/themoviedbTypes';
 import {fetchPopularShows, fetchPopularShowsSuccess, fetchTrendingShows, fetchTrendingShowsSuccess, setCurrentShow, setGenresFilter, setOriginalLanguagesFilter, setOriginCountriesFilter, setShowType} from './reducer';
 import type {DispatchThunk} from '@/hooks/redux';
@@ -34,7 +34,7 @@ export const getPopularShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) =
     (dispatch, getState) => {
         const loadedPagesCount = selectPopularShowsLoadedPages(getState());
 
-        if (selectIsTrendingShowsLoading(getState())) {
+        if (selectIsPopularShowsLoading(getState())) {
             return;
         }
         dispatch(fetchPopularShows());

@@ -10,13 +10,9 @@ test.describe('browsing the demo', () => {
         await expect(page.getByText("That's the end of the demo list")).toBeVisible();
     });
 
-    // KNOWN BUG (issue #26), found by this test (also reproducible on the live demo: scroll Trending to its end, then click Popular).
-    // getPopularShows (PopularTvShowsContainer/actionCreators.ts) checks whether *Trending* is loading instead of Popular. At the
-    // end of the demo list the next Trending page is requested and never answered, so Trending stays "loading" and the click on
-    // Popular is ignored. `test.fail` keeps this green while the bug exists and turns red the day it is fixed: then delete the
-    // `test.fail` line.
+    // Issue #26: getPopularShows used to check whether *Trending* was loading. At the end of the demo list the next Trending
+    // page is requested and never answered, so Trending stayed "loading" and the click on Popular was ignored.
     test('Popular opens after the end of Trending was reached', async ({ page }) => {
-        test.fail(true, 'getPopularShows checks the Trending loading flag');
         await page.goto('./');
         await expect(page.getByText("That's the end of the demo list")).toBeVisible();
         await page.getByRole('button', { name: 'Popular' }).click();
