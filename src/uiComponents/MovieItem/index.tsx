@@ -23,6 +23,7 @@ function MovieImagePoster(props: MovieImagePosterProps) {
             alt={t('search.posterAlt', { name: props.name })}
             aspectRatio='2/3'
             className='movie-image'
+            releaseWhenFar
             onSettled={props.onSettled}
             placeholderComp={<div className='movie-image' aria-hidden='true' />}
             fallbackComp={<PlaceholderPosterImageSVG className='movie-image' />}
