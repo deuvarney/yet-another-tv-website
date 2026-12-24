@@ -1,6 +1,6 @@
 
 
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Flame, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -9,6 +9,7 @@ import { useDynamicScrollExec } from '@/hooks/useScrollPosition';
 import { DemoEndNotice } from '../DemoMode';
 import { useStickyToolbar } from '@/hooks/useScrollReveal';
 import MovieItem from '../MovieItem';
+import BackdropMosaic from '../base/BackdropMosaic';
 
 // import action Creators
 import { updateSelectedShowType, getShowTypeShows } from './actionCreators';
@@ -53,8 +54,12 @@ function ShowsGridView(props: ShowsGridViewProps) {
     // The Popular/Trending switch and filters stay reachable while scrolling: hidden on the way down, back as soon as you scroll up a bit
     const toolbarProps = useStickyToolbar();
 
+    const backdropPaths = useMemo(() => props.shows.map((show) => show.backdrop_path), [props.shows]);
+
     return (
         <div className="tv-series">
+          {/* Decorative: the shows' own backdrops, fading in tiles behind the list */}
+          <BackdropMosaic backdropPaths={backdropPaths} />
           <div className="sticky-toolbar tv-series-toolbar" {...toolbarProps}>
             <div className="tv-series-filters">
                 <div className="show-type-switch" role="group" aria-label={t('home.showList')} data-selected={props.isTrendingSelected ? 'trending' : 'popular'}>

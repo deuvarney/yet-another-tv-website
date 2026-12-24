@@ -25,6 +25,7 @@ On a phone (home, show, season, settings):
 ## Features
 
 - Home: **Popular** and **Trending** lists with infinite scroll; optional filters by country, language and genre (Settings > Features, labelled Experimental).
+- **Backdrop mosaic** behind the home list: the listed shows' own backdrop pictures in tiles of different sizes (two small beside a large one, then mirrored), each fading to another picture every few seconds and drifting past more slowly than the cards as you scroll. Decorative only; drawn on canvases so it does not count as the page's main content for load timing. Still in Calm mode, and left out when the browser asks to save data.
 - **Search** with a live dropdown and a results page with filters.
 - **Show pages**: details, genres, rating, a **countdown to the next episode**, seasons, the cast (carousel plus full list) and key crew.
 - **Season and episode pages**: episode list with air dates and ratings, a season poster carousel, and an **episode ratings heatmap**

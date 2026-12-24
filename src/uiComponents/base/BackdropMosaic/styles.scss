@@ -1,0 +1,67 @@
+// A fixed layer behind the page content (the page's container makes its own stacking context, so z-index -1 stays above the page colour).
+$gap: 6px;
+
+.BackdropMosaic {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+
+    // Dims the pictures. Darkest where the Popular/Trending switch and the filters sit (they have only a faint background of
+    // their own): even a white picture there leaves their muted text above 4.5:1. The cards have their own dark surface.
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, rgba(13, 23, 38, 0.84), rgba(13, 23, 38, 0.72) 28%, rgba(13, 23, 38, 0.4) 55%, rgba(13, 23, 38, 0.55));
+    }
+
+    // Slides up as the page scrolls (--mosaic-y is set by the script), more slowly than the page
+    &-layer {
+        transform: translate3d(0, var(--mosaic-y, 0px), 0);
+        will-change: transform;
+    }
+
+    // One repeat of the pattern. A phone: two bands, one picture each.
+    &-repeat {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(2, 48svh);
+        gap: $gap;
+        padding: $gap $gap 0;
+        // The gap below the last band, so one repeat ends exactly where the next begins
+        padding-block-end: $gap;
+    }
+
+    &-tile {
+        position: relative;
+        overflow: hidden;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        opacity: 0.9;
+    }
+
+    &-image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    // A wide screen: two bands of two rows each.
+    //   band 1: two small pictures on the left, one large on the right
+    //   band 2: one large on the left, two small on the right
+    @media (min-width: 700px) {
+        &-repeat {
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(4, 29svh);
+        }
+        &-tile-0 { grid-area: 1 / 1 / 2 / 3; }
+        &-tile-1 { grid-area: 2 / 1 / 3 / 3; }
+        &-tile-2 { grid-area: 1 / 3 / 3 / 7; }
+        &-tile-3 { grid-area: 3 / 1 / 5 / 5; }
+        &-tile-4 { grid-area: 3 / 5 / 4 / 7; }
+        &-tile-5 { grid-area: 4 / 5 / 5 / 7; }
+    }
+}
