@@ -43,7 +43,7 @@
   "dependencies": {
     "axios": "^1.4.0",
     "lodash": "^4.17.21",
-    "promise-throttle": "^1.1.2"
+    "promise-throttle": "^2.1.0"
   },
   "devDependencies": {
     "@types/lodash": "^4.14.149",
