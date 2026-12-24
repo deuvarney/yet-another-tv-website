@@ -98,7 +98,8 @@ test.describe('the language menu', () => {
         await languageButton(page).click();
         for (const code of CODES) { await expect(page.getByRole('menuitemradio', { name: NAMES[code] })).toBeVisible(); }
         await expect(page.getByRole('menuitemradio', { name: 'English' })).toBeChecked();
-        await expect(page.getByText(english['language.machineTranslated'])).toBeVisible();
+        // The machine-translation notice lives in Settings (see language-menu.spec.ts); the header menu stays compact
+        await expect(page.getByText(english['language.machineTranslated'], { exact: true })).toHaveCount(0);
     });
 
     test('works from the keyboard alone, and focus returns to the button', async ({ page }) => {

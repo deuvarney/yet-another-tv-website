@@ -67,8 +67,13 @@ export default function LanguageMenu({ variant = 'icon' }: LanguageMenuProps) {
                     </>
                 )}
                 {failed && <p role="alert" className="language-menu-error">{t('language.loadFailed')}</p>}
-                <DropdownMenuSeparator />
-                <p className="language-menu-note">{t('language.machineTranslated')}</p>
+                {/* The "machine-made translations" notice is in Settings; the header menu stays compact */}
+                {variant === 'field' && (
+                    <>
+                        <DropdownMenuSeparator />
+                        <p className="language-menu-note">{t('language.machineTranslated')}</p>
+                    </>
+                )}
             </DropdownMenuContent>
         </DropdownMenu>
     );

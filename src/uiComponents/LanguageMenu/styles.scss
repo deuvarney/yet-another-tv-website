@@ -52,7 +52,12 @@
   border-color: rgba(255, 255, 255, 0.14);
   background: rgba(29, 32, 41, 0.98);
   box-shadow: 0 2rem 5rem rgba(0, 0, 0, 0.55);
-  color: #f4f5f8;
+  color: var(--yatw-text);
+  // Never taller than the room the browser has left on screen: it scrolls instead of running off the top or bottom
+  // (the base style is overflow: hidden, which made the items that did not fit unreachable)
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 
   &-title {
     padding: 0.6rem 1.2rem 0.4rem;
@@ -82,7 +87,7 @@
     padding: 0.6rem 1.2rem 0.8rem;
     font-size: 1.2rem;
     line-height: 1.45;
-    color: #aeb4c4;
+    color: var(--yatw-text-muted);
   }
 
   &-error {
