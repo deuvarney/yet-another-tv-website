@@ -1,10 +1,17 @@
 import type { MovieDb } from '@/services/theMovieDbApi';
+import type { LocaleCode } from '@/i18n/locales';
+import { tagLanguage, tmdbLanguage } from '@/services/tmdbLanguage';
 import { DemoMissingError, fetchDemo, reportDemoMiss } from './demoData';
+import { loadDemoTranslations, translated, type DemoTranslations } from './demoTranslations';
 
 /**
  * Answers the few TMDB calls the app makes from the demo snapshot. It is shaped like the real client, so pages don't
  * need to know which one they got. Calls with no data in the snapshot reject with DemoMissingError (and the app shows a
  * "not part of the demo" notice).
+ *
+ * The snapshot is in English; the titles and descriptions of its shows are also kept in each language of the site
+ * (translations/<language>.json) and put over the English ones here, for the lists, search and the show page. Seasons and episodes
+ * stay in English in the demo.
  */
 
 const PAGE_SIZE = 20;
@@ -38,14 +45,15 @@ function scoreMatch(show: DemoShow, query: string, tokens: string[]): number {
     return score;
 }
 
-async function searchTv(params: { query: string; page?: number }) {
+async function searchTv(params: { query: string; page?: number }, translations: DemoTranslations) {
     const query = normalize(params.query || '');
     const page = params.page || 1;
     const index = await demoFetch<DemoShow[]>('index.json');
     const tokens = query.split(' ').filter(Boolean);
     const matches = tokens.length
         ? index
-            .map((show) => ({ show, score: scoreMatch(show, query, tokens) }))
+            // Searching in a language matches the translated title as well as the English one
+            .map((show) => ({ show: translated(show, translations), score: Math.max(scoreMatch(show, query, tokens), scoreMatch(translated(show, translations), query, tokens)) }))
             .filter((match) => match.score > 0)
             .sort((a, b) => b.score - a.score || (b.show.popularity || 0) - (a.show.popularity || 0))
             .map((match) => match.show)
@@ -58,9 +66,10 @@ async function searchTv(params: { query: string; page?: number }) {
     };
 }
 
-async function snapshotList(kind: 'popular' | 'trending', page: number) {
+async function snapshotList(kind: 'popular' | 'trending', page: number, translations: DemoTranslations) {
     try {
-        return await fetchDemo<DemoPage>(`${kind}/${page}.json`);
+        const list = await fetchDemo<DemoPage>(`${kind}/${page}.json`);
+        return { ...list, results: list.results.map((show) => translated(show, translations)) };
     } catch (error) {
         if (!(error instanceof DemoMissingError)) { throw error; }
         // Past the end of the snapshot (the app asks for the next page while scrolling)
@@ -68,12 +77,13 @@ async function snapshotList(kind: 'popular' | 'trending', page: number) {
     }
 }
 
-const demoApi = {
-    tvPopular: (params: { page?: number } = {}) => snapshotList('popular', params.page || 1),
-    trending: (params: { page?: number } = {}) => snapshotList('trending', params.page || 1),
-    searchTv,
+const createDemoApi = (locale: LocaleCode) => ({
+    tvPopular: async (params: { page?: number } = {}) => snapshotList('popular', params.page || 1, await loadDemoTranslations(locale)),
+    trending: async (params: { page?: number } = {}) => snapshotList('trending', params.page || 1, await loadDemoTranslations(locale)),
+    searchTv: async (params: { query: string; page?: number }) => searchTv(params, await loadDemoTranslations(locale)),
     genreTvList: () => demoFetch('genres.json'),
-    tvInfo: (params: number | string | { id: number | string }) => demoFetch(`tv/${typeof params === 'object' ? params.id : params}.json`),
+    tvInfo: async (params: number | string | { id: number | string }) =>
+        translated(await demoFetch<{ id: number }>(`tv/${typeof params === 'object' ? params.id : params}.json`), await loadDemoTranslations(locale)),
     tvAggregateCredits: (params: { id: number | string }) => demoFetch(`tv/${params.id}/credits.json`),
     seasonInfo: (params: { id: number | string; season_number: number }) => demoFetch(`tv/${params.id}/season/${params.season_number}.json`),
     seasonImages: (params: { id: number | string; season_number: number }) => demoFetch(`tv/${params.id}/season/${params.season_number}.images.json`),
@@ -84,11 +94,16 @@ const demoApi = {
     episodeVideos: () => Promise.resolve({ results: [] }),
     episodeImages: () => Promise.resolve({ stills: [] }),
     configuration: () => Promise.resolve({}),
-};
+});
 
-let client: MovieDb | undefined;
+const clients = new Map<LocaleCode, MovieDb>();
 
-export function getDemoClient(): MovieDb {
-    client ??= demoApi as unknown as MovieDb;
+/** The demo "client" for a language of the site (one each, so the pages' effects run again when the language changes) */
+export function getDemoClient(locale: LocaleCode = 'en'): MovieDb {
+    let client = clients.get(locale);
+    if (!client) {
+        client = tagLanguage(createDemoApi(locale) as unknown as MovieDb, tmdbLanguage(locale));
+        clients.set(locale, client);
+    }
     return client;
 }

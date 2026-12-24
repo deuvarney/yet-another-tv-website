@@ -1,13 +1,21 @@
-import {selectCurrentShowType, selectIsPopularShowsLoading, selectIsTrendingShowsLoading, selectPopularShows, selectPopularShowsLoadedPages, selectTrendingShows, selectTrendingShowsLoadedPages} from './selectors';
+import {selectShowsContentLanguage, selectCurrentShowType, selectIsPopularShowsLoading, selectIsTrendingShowsLoading, selectPopularShows, selectPopularShowsLoadedPages, selectTrendingShows, selectTrendingShowsLoadedPages} from './selectors';
 import {SHOW_FILTER_TYPE} from '@/types/themoviedbTypes';
-import {fetchPopularShows, fetchPopularShowsSuccess, fetchTrendingShows, fetchTrendingShowsSuccess, setCurrentShow, setGenresFilter, setOriginalLanguagesFilter, setOriginCountriesFilter, setShowType} from './reducer';
+import {resetShowsForLanguage, fetchPopularShows, fetchPopularShowsSuccess, fetchTrendingShows, fetchTrendingShowsSuccess, setCurrentShow, setGenresFilter, setOriginalLanguagesFilter, setOriginCountriesFilter, setShowType} from './reducer';
 import type {DispatchThunk} from '@/hooks/redux';
 import { MovieDb } from '@/services/theMovieDbApi';
+import { languageOf } from '@/services/tmdbLanguage';
 
 // Some API endpoints (e.g. a custom proxy) return the bare array instead of `{ results: [] }`
 function extractResults<T>(response: { results?: T[] } | T[] | undefined): T[] {
     return (Array.isArray(response) ? response : response?.results) ?? [];
 }
+
+/** The lists held in the store are in one language: when the client asks for another, they are dropped and load again from the first page */
+const startOverForLanguage: DispatchThunk<string> = (language) => (dispatch, getState) => {
+    if (selectShowsContentLanguage(getState()) !== language) {
+        dispatch(resetShowsForLanguage(language));
+    }
+};
 
 export const updateSelectedShowType: DispatchThunk<{selectedShowType:SHOW_FILTER_TYPE, tmdbInstance: MovieDb}> = ({selectedShowType, tmdbInstance}) => (
     (dispatch, getState) => {
@@ -32,6 +40,8 @@ export const updateSelectedShowType: DispatchThunk<{selectedShowType:SHOW_FILTER
 
 export const getPopularShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) => (
     (dispatch, getState) => {
+        const language = languageOf(tmdbInstance);
+        dispatch(startOverForLanguage(language));
         const loadedPagesCount = selectPopularShowsLoadedPages(getState());
 
         if (selectIsPopularShowsLoading(getState())) {
@@ -39,7 +49,9 @@ export const getPopularShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) =
         }
         dispatch(fetchPopularShows());
 
-        tmdbInstance.tvPopular({page: loadedPagesCount+1, language: 'en-US'}).then((result) => {
+        tmdbInstance.tvPopular({page: loadedPagesCount+1}).then((result) => {
+            // The language was changed while this was on its way: its shows are in the old one
+            if (selectShowsContentLanguage(getState()) !== language) { return; }
             const loadedPopularShows = selectPopularShows(getState());
             const newShows = extractResults(result).filter((newTrendingShow)=> {
                 const showAlreadyLoaded = loadedPopularShows.find((loadedShow) => {
@@ -54,6 +66,8 @@ export const getPopularShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) =
 
 export const getTrendingShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) => (
     (dispatch, getState) => {
+        const language = languageOf(tmdbInstance);
+        dispatch(startOverForLanguage(language));
         const loadedPagesCount = selectTrendingShowsLoadedPages(getState());
         if (selectIsTrendingShowsLoading(getState())) {
             return;
@@ -65,8 +79,8 @@ export const getTrendingShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) 
             page: loadedPagesCount+1, // Provided types does not take this field into account
             media_type: 'tv',
             time_window: 'day',
-            languagxe: 'en-US',
         }).then((result) => {
+            if (selectShowsContentLanguage(getState()) !== language) { return; }
             const loadedTrendingPages = selectTrendingShows(getState());
             const newShows = extractResults(result).filter((newTrendingShow)=> {
                 const showAlreadyLoaded = loadedTrendingPages.find((loadedShow) => {

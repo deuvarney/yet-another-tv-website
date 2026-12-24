@@ -14,6 +14,9 @@ export type PopularTvShowsType = {
 
     apiKey: string,
 
+    /** The TMDB language the loaded lists are in: asking in another one starts them over */
+    contentLanguage: string,
+
     showType: SHOW_FILTER_TYPE,
 
     // TODO: Abstract this logic with TypeScript
@@ -41,6 +44,7 @@ const initialState: PopularTvShowsType = {
 
     apiKey: '',
 
+    contentLanguage: '',
 
     showType: SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING,
 
@@ -85,6 +89,17 @@ const popularTvShowsSlice = createSlice({
             state.trendingShows = state.trendingShows.concat(action.payload);
             state.loadedTrendingPages = state.loadedTrendingPages + 1;
         },
+        resetShowsForLanguage(state, action: {type: string, payload: string}) {
+            state.contentLanguage = action.payload;
+            state.popularShows = [];
+            state.isPopularShowsLoading = false;
+            state.isPopularShowsLoaded = false;
+            state.loadedPopularPages = 0;
+            state.trendingShows = [];
+            state.isTrendingShowsLoading = false;
+            state.isTrendingShowsLoaded = false;
+            state.loadedTrendingPages = 0;
+        },
         setShowType(state, action) {
             state.showType = action.payload;
         },
@@ -116,6 +131,7 @@ export const {
     setCurrentShow,
     setOriginCountriesFilter,
     setOriginalLanguagesFilter,
+    resetShowsForLanguage,
     setGenresFilter,
 } = popularTvShowsSlice.actions;
 export default popularTvShowsSlice.reducer;
