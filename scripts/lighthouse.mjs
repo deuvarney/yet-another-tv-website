@@ -46,6 +46,7 @@ const PAGES = [
     ['season', '/show/9001/season/1'],
     ['episode', '/show/9001/season/2/episode/1'],
     ['search results', '/search?q=harbor'],
+    ['terms of service', '/tos'],
 ];
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.ico': 'image/x-icon', '.xml': 'application/xml', '.woff2': 'font/woff2' };

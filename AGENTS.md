@@ -30,7 +30,7 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
   `index.html` builds URLs as `%BASE_URL%file`, so `/repo` would produce `/repofile`. `VITE_SITE_URL` (also in the `.env.*` files) gives absolute URLs for the
   canonical link, the social preview and `sitemap.xml`. Never hard-code the repository name in code; use `import.meta.env.BASE_URL` or `src/config/basePath.ts`.
 - **Deep links on GitHub Pages.** Pages answers an unknown address (e.g. `/show/123`) with `404.html` and status 404. The build (`scripts/generate404Redirect.ts`,
-  run from `vite.config.ts`) writes a `404.html` that saves the path in `sessionStorage` and redirects to the base path; a script in `index.html` then
+  run from `vite.config.ts`) writes a `404.html` that saves the path (with its query and #section) in `sessionStorage` and redirects to the base path; a script in `index.html` then
   restores it with `history.replaceState`. `{{BasePathPlaceHolder}}` in `index.html` is replaced in `dist/index.html` only, at build.
   The service worker answers any navigation under the base path with the cached `index.html` (`src/sw/routes.ts`: no file extension, not `/demo-data/`), so once
   installed the redirect is bypassed and works offline too.
