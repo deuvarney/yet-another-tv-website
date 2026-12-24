@@ -38,3 +38,19 @@ test.describe('layout shift', () => {
         await expect(page.getByRole('region', { name: 'Demo mode' })).toHaveCount(0);
     });
 });
+
+// Every card has a shimmer skeleton that fades out once its poster is shown. If it keeps running after that, a long list repaints
+// hundreds of invisible shimmers every frame (measured: ~700 ms of style work per 6 s on 500 cards, and a choppy scroll).
+test.describe('home list', () => {
+    test('a card stops its shimmer once it has been revealed', async ({ page }) => {
+        await page.goto('./');
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible();
+        const revealed = page.locator('.movie-item[data-ready="true"]');
+        await expect(revealed.first()).toBeVisible();
+        await expect.poll(() => page.evaluate(() => document.getAnimations().filter((animation) => {
+            const target = (animation.effect as KeyframeEffect | null)?.target as Element | null | undefined;
+            return animation.playState === 'running' && (animation as CSSAnimation).animationName === 'yatw-shimmer'
+                && !!target?.matches('.movie-item[data-ready="true"]');
+        }).length)).toBe(0);
+    });
+});

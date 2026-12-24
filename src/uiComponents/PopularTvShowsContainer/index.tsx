@@ -1,6 +1,6 @@
 
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { Flame, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -40,6 +40,25 @@ type ShowsGridViewProps = {
 // Posters in the same row/column cascade by this much when revealed together
 const REVEAL_STAGGER_MS = 55;
 const REVEAL_COLUMNS = 6;
+
+interface ShowCardProps {
+    show: Show;
+    index: number;
+    isRevealed: boolean;
+    onSettled: (id: number) => void;
+}
+
+/**
+ * One poster in the list. Memoised: every poster that settles (and every 4 s timeout) re-renders the list, and on a long list that was
+ * hundreds of cards each time. With the same props a card now skips it, so only the few at the edge of the reveal re-render.
+ */
+const ShowCard = memo(function ShowCard({ show, index, isRevealed, onSettled }: ShowCardProps) {
+    return (
+        <Link className='movie-item-link' to={`/show/${show.id}`} data-show-id={show.id} style={{ '--i': index % 20 } as CSSProperties}>
+            <MovieItem {...show} isRevealed={isRevealed} revealDelayMs={(index % REVEAL_COLUMNS) * REVEAL_STAGGER_MS} onSettled={onSettled} />
+        </Link>
+    );
+});
 
 function ShowsGridView(props: ShowsGridViewProps) {
     const { t } = useI18n();
@@ -82,9 +101,7 @@ function ShowsGridView(props: ShowsGridViewProps) {
             <div className="popular-tv-shows" ref={setGrid} {...gridProps}>
                 {
                     props.shows.map((currentTvShow, idx) => (
-                        <Link className='movie-item-link' key={currentTvShow.id} to={`/show/${currentTvShow.id}`} data-show-id={currentTvShow.id} style={{ '--i': idx % 20 } as CSSProperties}>
-                            <MovieItem {...currentTvShow} isRevealed={idx < revealedCount} revealDelayMs={(idx % REVEAL_COLUMNS) * REVEAL_STAGGER_MS} onSettled={markSettled} />
-                        </Link>
+                        <ShowCard key={currentTvShow.id} show={currentTvShow} index={idx} isRevealed={idx < revealedCount} onSettled={markSettled} />
                     ))
                 }
                 {!!peek && <ShowPeek key={peek.show.id} peek={peek} onClose={close} />}
