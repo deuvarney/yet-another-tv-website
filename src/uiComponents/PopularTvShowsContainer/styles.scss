@@ -4,6 +4,13 @@
   isolation: isolate;
 }
 
+// The page rises in when it opens (AppContainer: `.main > *`, fill mode "both"). That fill leaves a transform on the page for good, and a
+// transform makes it the containing block of position: fixed children, so the backdrop mosaic scrolled away with the page instead of
+// staying put. "backwards" plays the same rise but leaves nothing behind (the end state is the same as having no animation).
+.main > .tv-series {
+  animation-fill-mode: backwards;
+}
+
 // The toolbar sticks under the app header; scrolling down tucks it away, scrolling back up brings it back
 // Toolbar: the Popular/Trending switch stays centred; the filter chips sit on the same line, to the right
 .tv-series-filters {

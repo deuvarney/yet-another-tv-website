@@ -82,6 +82,8 @@ test.describe('backdrop mosaic behind the show list', () => {
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(2500);
         expect(await layerOffset(page)).toBe(0);
         await page.evaluate(() => window.scrollTo(0, 1000));
+        // Fixed to the window: it does not scroll away with the page (it once did, because the page's rise-in animation left a transform behind)
+        await expect.poll(() => page.getByTestId('backdrop-mosaic').evaluate((el) => Math.round(el.getBoundingClientRect().top))).toBe(0);
         await expect.poll(() => layerOffset(page)).toBeLessThan(-100);
         const moved = await layerOffset(page);
         expect(Math.abs(moved), 'moves, but slower than the page (1000px)').toBeLessThan(500);
