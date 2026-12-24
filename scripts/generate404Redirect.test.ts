@@ -23,7 +23,7 @@ describe('postBuildSteps (deep links on GitHub Pages)', () => {
     it('makes a 404 page that remembers the address and sends visitors to the app root', () => {
         postBuildSteps({ VITE_WEB_BASEPATH: '/yet-another-tv-website' }, dist);
         const page = read('404.html');
-        expect(page).toContain("sessionStorage.setItem('redirect', window.location.pathname + window.location.search)");
+        expect(page).toContain("sessionStorage.setItem('redirect', window.location.pathname + window.location.search + window.location.hash)");
         expect(page).toContain("window.location.href = '/yet-another-tv-website/';");
     });
     it('teaches index.html which address is the home page', () => {

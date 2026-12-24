@@ -15,7 +15,7 @@ const generate404Page = (webBasePath: string, distDir = defaultDistDir) => {
     <script>
         // Redirect to the homepage and let the client router handle loading the page
         // Store the path segments in session storage
-        sessionStorage.setItem('redirect', window.location.pathname + window.location.search);
+        sessionStorage.setItem('redirect', window.location.pathname + window.location.search + window.location.hash);
         // Redirect to the root
         window.location.href = '${webBasePath}/';
     </script>

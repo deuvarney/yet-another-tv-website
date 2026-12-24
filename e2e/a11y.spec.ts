@@ -21,6 +21,14 @@ test.describe('accessibility scans (axe)', () => {
     test('settings dialog', async ({ page }) => { await page.goto('./'); await page.getByRole('button', { name: 'Open Settings' }).click(); await expect(page.getByRole('dialog')).toBeVisible(); await expectNoViolations(page); });
     test('a show that is not in the demo', async ({ page }) => { await page.goto('show/12345'); await expect(page.getByText("That one isn't in the demo")).toBeVisible(); await expectNoViolations(page); });
     test('terms of service', async ({ page }) => { await page.goto('tos'); await expectNoViolations(page); });
+    for (const language of ['es', 'ar', 'ja']) {
+        test(`terms of service in ${language}`, async ({ page }) => {
+            await page.addInitScript((value) => localStorage.setItem('language', value), language);
+            await page.goto('tos');
+            await expect(page.locator('h1')).toBeVisible();
+            await expectNoViolations(page);
+        });
+    }
 
     test('with the optional features switched on (trailers, home filters, episode ratings)', async ({ page }) => {
         await page.addInitScript(() => { for (const key of ['isYoutubeEnabled', 'isHomeFiltersEnabled', 'isSeasonRatingsEnabled']) { localStorage.setItem(key, '1'); } });
