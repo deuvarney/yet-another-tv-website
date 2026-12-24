@@ -78,11 +78,12 @@ describe('every language has exactly the English messages', () => {
     });
 });
 
+// Stories (*.stories.tsx) are examples for developers with made-up sample text, not text visitors read
 function sourceFiles(directory: string): string[] {
     return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) { return entry.name === 'modules' || entry.name === 'messages' ? [] : sourceFiles(full); }
-        return /\.(ts|tsx)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) && !entry.name.endsWith('.d.ts') && !full.includes(`${path.sep}sw${path.sep}`) && entry.name !== 'sw.ts' ? [full] : [];
+        return /\.(ts|tsx)$/.test(entry.name) && !/\.(test|stories)\.tsx?$/.test(entry.name) && !entry.name.endsWith('.d.ts') && !full.includes(`${path.sep}sw${path.sep}`) && entry.name !== 'sw.ts' ? [full] : [];
     });
 }
 
