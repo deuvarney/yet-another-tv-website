@@ -10,6 +10,9 @@ import { DemoEndNotice } from '../DemoMode';
 import { useStickyToolbar } from '@/hooks/useScrollReveal';
 import MovieItem from '../MovieItem';
 import BackdropMosaic from '../base/BackdropMosaic';
+import { ShowPeek } from './ShowPeek';
+import { useShowPeek } from './ShowPeek/useShowPeek';
+import { useGridColumns } from '@/hooks/useGridColumns';
 
 // import action Creators
 import { updateSelectedShowType, getShowTypeShows } from './actionCreators';
@@ -54,6 +57,9 @@ function ShowsGridView(props: ShowsGridViewProps) {
     // The Popular/Trending switch and filters stay reachable while scrolling: hidden on the way down, back as soon as you scroll up a bit
     const toolbarProps = useStickyToolbar();
 
+    const [grid, setGrid] = useState<HTMLDivElement | null>(null);
+    const columns = useGridColumns(grid);
+    const { peek, close, gridProps } = useShowPeek(props.shows, columns);
     const backdropPaths = useMemo(() => props.shows.map((show) => show.backdrop_path), [props.shows]);
 
     return (
@@ -73,14 +79,15 @@ function ShowsGridView(props: ShowsGridViewProps) {
           </div>
 
 
-            <div className="popular-tv-shows">
+            <div className="popular-tv-shows" ref={setGrid} {...gridProps}>
                 {
                     props.shows.map((currentTvShow, idx) => (
-                        <Link className='movie-item-link' key={currentTvShow.id} to={`/show/${currentTvShow.id}`} style={{ '--i': idx % 20 } as CSSProperties}>
+                        <Link className='movie-item-link' key={currentTvShow.id} to={`/show/${currentTvShow.id}`} data-show-id={currentTvShow.id} style={{ '--i': idx % 20 } as CSSProperties}>
                             <MovieItem {...currentTvShow} isRevealed={idx < revealedCount} revealDelayMs={(idx % REVEAL_COLUMNS) * REVEAL_STAGGER_MS} onSettled={markSettled} />
                         </Link>
                     ))
                 }
+                {!!peek && <ShowPeek key={peek.show.id} peek={peek} onClose={close} />}
             </div>
         </div>
     );

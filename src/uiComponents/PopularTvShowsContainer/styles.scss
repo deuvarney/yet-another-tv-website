@@ -119,6 +119,7 @@
 }
 
 .popular-tv-shows {
+  position: relative; // the opened show panel is placed against the grid
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
   gap: 2.4rem;
