@@ -607,10 +607,10 @@ prettier@^3.0.0:
   resolved "https://registry.yarnpkg.com/prettier/-/prettier-3.4.2.tgz#a5ce1fb522a588bf2b78ca44c6e6fe5aa5a2b13f"
   integrity sha512-e9MewbtFo+Fevyuxn/4rrcDAaq0IYxPGLvObpQjiZBMAzB9IGmzlnG9RZy3FFas+eBMu2vA0CszMeduow5dIuQ==
 
-promise-throttle@^1.1.2:
-  version "1.1.2"
-  resolved "https://registry.yarnpkg.com/promise-throttle/-/promise-throttle-1.1.2.tgz#8a59d0424b6f9673aa8405c8b6bd4b5e4f7f71db"
-  integrity sha512-dij7vjyXNewuuN/gyr+TX2KRjw48mbV5FEtgyXaIoJjGYAKT0au23/voNvy9eS4UNJjx2KUdEcO5Yyfc1h7vWQ==
+promise-throttle@^2.1.0:
+  version "2.1.0"
+  resolved "https://registry.yarnpkg.com/promise-throttle/-/promise-throttle-2.1.0.tgz#c86e88a734cd2f329d85ea79077d4d6aedc55a03"
+  integrity sha512-DTRVUZeBHzxQLcsay35jX8R5VSPyNrVIq3iUYEHRBi7yLv7+Sn3f0DoOz2ZiHgLrd9ByAu6b13TmzYwF5KFOZA==
 
 randombytes@^2.1.0:
   version "2.1.0"
