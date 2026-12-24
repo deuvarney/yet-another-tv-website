@@ -9,7 +9,8 @@ import './styles.scss';
 
 const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780';
 
-export function ShowPeek({ peek, onClose }: { peek: Peek; onClose: () => void }) {
+/** `imageBase` is what the show's backdrop path is appended to: TMDB's image server unless a story supplies its own pictures */
+export function ShowPeek({ peek, onClose, imageBase = BACKDROP_BASE }: { peek: Peek; onClose: () => void; imageBase?: string }) {
     const { t, formatNumber } = useI18n();
     const { show, panel, card } = peek;
     const [open, setOpen] = useState(false);
@@ -25,7 +26,7 @@ export function ShowPeek({ peek, onClose }: { peek: Peek; onClose: () => void })
     const style = {
         left: panel.left, top: panel.top, width: panel.width, height: panel.height,
         '--from': `${top}px ${right}px ${bottom}px ${left}px`,
-        backgroundImage: show.backdrop_path ? `url(${BACKDROP_BASE}${show.backdrop_path})` : undefined,
+        backgroundImage: show.backdrop_path ? `url(${imageBase}${show.backdrop_path})` : undefined,
     } as CSSProperties;
 
     return (
