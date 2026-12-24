@@ -3,25 +3,24 @@ import type { Decorator, Preview } from '@storybook/react-vite';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { store } from '../src/store/configureStore';
+import { LOCALES, setLocale, type LocaleCode } from '../src/i18n';
 
 // The same global styles as the app (src/main.tsx), so stories look like the site and not like an unstyled page
 import '../src/index.css';
 import '../src/uiComponents/AppContainer/styles.scss';
 
-/** Toolbar switches. Stories read the same attributes the app sets, so what you see here is what the site does. */
-function ApplyGlobals({ direction, calm }: { direction: 'ltr' | 'rtl'; calm: 'auto' | 'on' | 'off' }) {
+/** Calm mode switch. Stories read the same attribute the app sets, so what you see here is what the site does. */
+function ApplyCalm({ calm }: { calm: 'auto' | 'on' | 'off' }) {
   useEffect(() => {
     const html = document.documentElement;
-    html.dir = direction;
     if (calm === 'auto') { html.removeAttribute('data-calm'); } else { html.dataset.calm = calm; }
-  }, [direction, calm]);
+  }, [calm]);
   return null;
 }
 
-const withGlobals: Decorator = (Story, context) => {
-  const { direction, calm } = context.globals as { direction: 'ltr' | 'rtl'; calm: 'auto' | 'on' | 'off' };
-  return <><ApplyGlobals direction={direction} calm={calm} /><Story /></>;
-};
+const withCalm: Decorator = (Story, context) => (
+  <><ApplyCalm calm={context.globals.calm as 'auto' | 'on' | 'off'} /><Story /></>
+);
 
 /** The providers the app has around every component */
 const withProviders: Decorator = (Story) => (
@@ -37,11 +36,14 @@ const withProviders: Decorator = (Story) => (
 
 const preview: Preview = {
   tags: ['autodocs'],
-  decorators: [withProviders, withGlobals],
+  decorators: [withProviders, withCalm],
+  // The language is chosen before the story draws, so it never flashes English first. The app's own setLocale also sets the page's
+  // lang and dir, so choosing Arabic flips the layout exactly as it does on the site.
+  loaders: [async ({ globals }) => { await setLocale(globals.locale as LocaleCode, false); return {}; }],
   globalTypes: {
-    direction: {
-      description: 'Text direction (right-to-left languages such as Arabic)',
-      toolbar: { title: 'Direction', icon: 'transfer', items: [{ value: 'ltr', title: 'Left to right' }, { value: 'rtl', title: 'Right to left' }], dynamicTitle: true },
+    locale: {
+      description: 'Language of the site (Arabic also flips the layout to right-to-left)',
+      toolbar: { title: 'Language', icon: 'globe', items: LOCALES.map((entry) => ({ value: entry.code, title: entry.name })), dynamicTitle: true },
     },
     calm: {
       description: 'Calm mode: no moving or auto-advancing content',
@@ -49,7 +51,7 @@ const preview: Preview = {
     },
   },
   // Calm by default: stories show states, and mid-animation colours make accessibility checks flaky. Switch to "Animated" in the toolbar to see motion.
-  initialGlobals: { direction: 'ltr', calm: 'on' },
+  initialGlobals: { locale: 'en', calm: 'on' },
   parameters: {
     backgrounds: { disabled: true },
     layout: 'centered',
