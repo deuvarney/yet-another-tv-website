@@ -29,7 +29,7 @@ const layerOffset = (page: Page) => page.locator('.BackdropMosaic-layer').evalua
 
 test.describe('backdrop mosaic behind the show list', () => {
     test('is decorative and has a picture in every tile, none repeated while there are enough pictures', async ({ page }) => {
-        await manyShows(page);
+        await manyShows(page, 30);
         await page.goto('./');
         await expect(page.getByTestId('backdrop-mosaic')).toHaveAttribute('aria-hidden', 'true');
         // Drawn twice (one repeat after the other) so the parallax can start over unseen
@@ -63,7 +63,7 @@ test.describe('backdrop mosaic behind the show list', () => {
     });
 
     test('tiles take turns changing picture, never two on the same one', async ({ page }) => {
-        await manyShows(page);
+        await manyShows(page, 30);
         await page.goto('./');
         await page.clock.runFor(3000);
         await expect.poll(async () => (await pictures(page)).every(Boolean)).toBe(true);
@@ -87,6 +87,27 @@ test.describe('backdrop mosaic behind the show list', () => {
         await expect.poll(() => layerOffset(page)).toBeLessThan(-100);
         const moved = await layerOffset(page);
         expect(Math.abs(moved), 'moves, but slower than the page (1000px)').toBeLessThan(500);
+    });
+
+    test('scrolling on keeps bringing in pictures that were not shown before', async ({ page }) => {
+        await manyShows(page, 150);
+        await page.goto('./');
+        await page.clock.runFor(3000);
+        const allPaths = () => page.locator('.BackdropMosaic canvas').evaluateAll((canvases) => [...new Set(canvases.map((canvas) => (canvas as HTMLElement).dataset.path ?? ''))].filter(Boolean));
+        await expect.poll(async () => (await allPaths()).length).toBeGreaterThanOrEqual(tilesPerRepeat() * 2);
+        const before = new Set(await allPaths());
+
+        // Far enough for the pattern to go round once or twice: the repeat that left the window is given new pictures
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(6000);
+        for (const y of [1500, 3000, 4500, 6000]) {
+            await page.evaluate((to) => window.scrollTo(0, to), y);
+            await page.waitForTimeout(150);
+        }
+        await expect.poll(async () => (await allPaths()).filter((path) => !before.has(path)).length).toBeGreaterThanOrEqual(tilesPerRepeat());
+        // ...and each of them is on show for the first time: none is a repeat of the ones that were there
+        const after = await page.locator('.BackdropMosaic-repeat').evaluateAll((repeats) => repeats.map((repeat) => [...repeat.querySelectorAll('.BackdropMosaic-tile')].map((tile) => (tile.lastElementChild as HTMLElement | null)?.dataset.path ?? '')));
+        const flat = after.flat();
+        expect(new Set(flat).size, 'no picture twice in the window').toBe(flat.length);
     });
 
     test('stays still in Calm mode: no change of picture, no parallax', async ({ page }) => {

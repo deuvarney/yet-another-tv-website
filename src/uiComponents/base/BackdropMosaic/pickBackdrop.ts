@@ -1,11 +1,13 @@
 /**
- * Chooses the next picture for one tile of the mosaic, at random: one that no tile is showing right now, or, when the pool is
- * small and every picture is on screen already, any picture other than this tile's own current one.
- * `taken` holds what every tile shows. Returns null when there is nothing different to show.
+ * Chooses the next picture for one tile of the mosaic, at random. Pictures nobody has shown yet come first, so as more shows load
+ * (the list keeps loading while you scroll) the mosaic keeps bringing in new ones before it repeats any. After those: a picture no
+ * tile is showing right now; and, when the pool is small and every picture is on screen, any picture other than this tile's own.
+ * `taken` holds what the tiles show now, `seen` everything shown so far. Returns null when there is nothing different to show.
  */
-export function pickBackdrop(pool: readonly string[], taken: ReadonlySet<string>, own = '', random: () => number = Math.random): string | null {
+export function pickBackdrop(pool: readonly string[], taken: ReadonlySet<string>, own = '', seen: ReadonlySet<string> = new Set(), random: () => number = Math.random): string | null {
     const free = pool.filter((path) => !taken.has(path));
-    const choices = free.length ? free : pool.filter((path) => path !== own);
+    const fresh = free.filter((path) => !seen.has(path));
+    const choices = fresh.length ? fresh : free.length ? free : pool.filter((path) => path !== own);
     if (!choices.length) { return null; }
     return choices[Math.min(choices.length - 1, Math.floor(random() * choices.length))];
 }
@@ -22,4 +24,12 @@ export function tileCountFor(wide: boolean): number {
 export function parallaxOffset(scrollY: number, period: number, speed: number): number {
     if (period <= 0) { return 0; }
     return -((Math.max(0, scrollY) * speed) % period);
+}
+
+/**
+ * How many times the pattern has gone round (each time, the repeat that has just scrolled out of the window can be given new pictures).
+ */
+export function wrapCount(scrollY: number, period: number, speed: number): number {
+    if (period <= 0) { return 0; }
+    return Math.floor(Math.max(0, scrollY) * speed / period);
 }

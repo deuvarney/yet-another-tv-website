@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useCalmMotion } from '@/hooks/useCalmMotion';
-import { parallaxOffset, pickBackdrop, tileCountFor } from './pickBackdrop';
+import { parallaxOffset, pickBackdrop, tileCountFor, wrapCount } from './pickBackdrop';
 import './styles.scss';
 
 /** A medium size is plenty: each tile is a fraction of the screen, and the picture sits dimmed behind the cards */
@@ -63,69 +63,104 @@ function Picture({ path, fade }: { path: string; fade: boolean }) {
     return <canvas ref={canvas} data-path={path} className={fade ? 'BackdropMosaic-image yatw-img-fade' : 'BackdropMosaic-image'} style={fade ? { animationDuration: '1.8s' } : undefined} />;
 }
 
-function Tile({ index, shown }: { index: number; shown: Shown }) {
+function Tile({ repeat, index, shown }: { repeat: number; index: number; shown: Shown }) {
     return (
-        <div className={`BackdropMosaic-tile BackdropMosaic-tile-${index}`}>
+        <div className={`BackdropMosaic-tile BackdropMosaic-tile-${index}`} data-repeat={repeat} data-tile={index}>
             {!!shown.previous && <Picture key={`previous-${shown.previous}`} path={shown.previous} fade={false} />}
             {!!shown.current && <Picture key={shown.current} path={shown.current} fade />}
         </div>
     );
 }
 
-/** The pictures the tiles show, and the timers that change them one at a time */
-function useRotatingPictures(count: number, pictures: readonly string[], still: boolean): Shown[] {
-    const [shown, setShown] = useState<Shown[]>(() => Array.from({ length: count }, () => EMPTY));
+const REPEATS = 2;
+
+/**
+ * The pictures of every tile of both repeats (repeat r, tile t is number r * count + t), and the timers that change them: one tile
+ * at a time, and only while it is in the window. `refresh(r)` gives a whole repeat new pictures at once: used when it has
+ * scrolled out of the window, so scrolling keeps bringing in pictures that have not been shown yet.
+ */
+function useMosaicPictures(count: number, pictures: readonly string[], still: boolean, layer: React.RefObject<HTMLDivElement | null>) {
+    const [shown, setShown] = useState<Shown[]>(() => Array.from({ length: count * REPEATS }, () => EMPTY));
     const pool = useRef(pictures);
     useEffect(() => { pool.current = pictures; }, [pictures]);
+    const refreshRepeat = useRef<(repeat: number) => void>(() => undefined);
 
     useEffect(() => {
         let stopped = false;
         const timers = new Set<ReturnType<typeof setTimeout>>();
         const taken = new Set<string>();
-        const own: string[] = Array.from({ length: count }, () => '');
+        const seen = new Set<string>();
+        const own: string[] = Array.from({ length: count * REPEATS }, () => '');
 
-        const change = (index: number) => {
-            if (stopped) { return; }
-            const next = document.hidden ? null : pickBackdrop(pool.current, taken, own[index]);
-            if (next) {
-                // Reserve it now so another tile does not pick it while it downloads
-                taken.add(next);
-                const image = new Image();
-                image.onload = () => {
-                    if (stopped) { return; }
-                    taken.delete(own[index]);
-                    own[index] = next;
-                    setShown((all) => all.map((tile, at) => at === index ? { current: next, previous: tile.current } : tile));
-                };
-                image.onerror = () => taken.delete(next);
-                image.src = `${IMAGE_BASE}${next}`;
-            }
-            if (!still) { timers.add(setTimeout(() => change(index), CHANGE_EVERY_MS + index * STAGGER_MS)); }
+        const inWindow = (flat: number) => {
+            const tile = layer.current?.querySelector(`[data-repeat="${Math.floor(flat / count)}"][data-tile="${flat % count}"]`);
+            if (!tile) { return false; }
+            const box = tile.getBoundingClientRect();
+            return box.bottom > 0 && box.top < window.innerHeight;
         };
 
-        for (let index = 0; index < count; index++) { timers.add(setTimeout(() => change(index), index * FIRST_PICTURE_STAGGER_MS)); }
-        return () => { stopped = true; timers.forEach(clearTimeout); };
-    }, [count, still]);
+        const assign = (flat: number) => {
+            const next = pickBackdrop(pool.current, taken, own[flat], seen);
+            if (!next) { return; }
+            // Reserve it now so another tile does not pick it while it downloads
+            taken.add(next);
+            seen.add(next);
+            const image = new Image();
+            image.onload = () => {
+                if (stopped) { return; }
+                taken.delete(own[flat]);
+                own[flat] = next;
+                setShown((all) => all.map((tile, at) => at === flat ? { current: next, previous: tile.current } : tile));
+            };
+            image.onerror = () => taken.delete(next);
+            image.src = `${IMAGE_BASE}${next}`;
+        };
 
-    return shown;
+        const change = (flat: number) => {
+            if (stopped) { return; }
+            // Only a tile that can be seen changes; the others get new pictures when their repeat comes round (refresh)
+            if (!document.hidden && (!own[flat] || inWindow(flat))) { assign(flat); }
+            if (!still) { timers.add(setTimeout(() => change(flat), CHANGE_EVERY_MS + (flat % count) * STAGGER_MS)); }
+        };
+
+        for (let flat = 0; flat < count * REPEATS; flat++) {
+            // The repeat below the window starts a moment after the first
+            const delay = (flat % count) * FIRST_PICTURE_STAGGER_MS + Math.floor(flat / count) * 400;
+            timers.add(setTimeout(() => change(flat), delay));
+        }
+        refreshRepeat.current = (repeat) => { for (let tile = 0; tile < count; tile++) { assign(repeat * count + tile); } };
+        return () => { stopped = true; timers.forEach(clearTimeout); refreshRepeat.current = () => undefined; };
+    }, [count, still, layer]);
+
+    const refresh = useCallback((repeat: number) => refreshRepeat.current(repeat), []);
+    return { shown, refresh };
 }
 
-/** Moves the pictures up slower than the page scrolls (see parallaxOffset). Does nothing in Calm mode. */
-function useMosaicParallax(layer: React.RefObject<HTMLDivElement | null>, still: boolean) {
+/**
+ * Moves the pictures up slower than the page scrolls (see parallaxOffset), and says each time the pattern has gone round
+ * (`onWrap(times, before)`; `before` is null the first time). Does nothing in Calm mode.
+ */
+function useMosaicParallax(layer: React.RefObject<HTMLDivElement | null>, still: boolean, onWrap: (times: number, before: number | null) => void) {
+    const wrapped = useRef(onWrap);
+    useEffect(() => { wrapped.current = onWrap; });
+
     useEffect(() => {
         const element = layer.current;
         const first = element?.firstElementChild as HTMLElement | null;
         if (!element || !first || still) { return; }
         let period = first.offsetHeight;
         let frame = 0;
+        let times: number | null = null;
         const update = () => {
             frame = 0;
             element.style.setProperty('--mosaic-y', `${Math.round(parallaxOffset(window.scrollY, period, PARALLAX_SPEED))}px`);
+            const now = wrapCount(window.scrollY, period, PARALLAX_SPEED);
+            if (now !== times) { const before = times; times = now; wrapped.current(now, before); }
         };
         const onScroll = () => { if (!frame) { frame = requestAnimationFrame(update); } };
-        const observer = new ResizeObserver(() => { period = first.offsetHeight; update(); });
+        const observer = new ResizeObserver(() => { period = first.offsetHeight; if (!frame) { frame = requestAnimationFrame(update); } });
         observer.observe(first);
-        update();
+        frame = requestAnimationFrame(update);
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => {
             window.removeEventListener('scroll', onScroll);
@@ -144,8 +179,9 @@ interface BackdropMosaicProps {
 /**
  * Behind the list of shows: the shows' own backdrop pictures in tiles of different sizes. A band with two small pictures beside
  * a large one is followed by a band with the large one on the other side; on a phone each band is one picture. Each tile fades to
- * another picture every few seconds, and as the page scrolls the pictures drift past more slowly than the cards (parallax).
- * Decorative only (hidden from assistive technology). In Calm mode the pictures stay put.
+ * another picture every few seconds, and as the page scrolls the pictures drift past more slowly than the cards (parallax). Each
+ * time a repeat of the pattern has scrolled out of the window it gets new pictures, so scrolling through a long list keeps
+ * showing pictures that were not shown before. Decorative only (hidden from assistive technology). In Calm mode the pictures stay put.
  */
 export default function BackdropMosaic({ backdropPaths }: BackdropMosaicProps) {
     const wide = useSyncExternalStore(subscribeWide, isWide, () => true);
@@ -158,16 +194,23 @@ export default function BackdropMosaic({ backdropPaths }: BackdropMosaicProps) {
 function Mosaic({ count, pictures }: { count: number; pictures: readonly string[] }) {
     const calm = useCalmMotion();
     const layer = useRef<HTMLDivElement>(null);
-    const shown = useRotatingPictures(count, pictures, calm);
-    useMosaicParallax(layer, calm);
+    const [times, setTimes] = useState(0);
+    const { shown, refresh } = useMosaicPictures(count, pictures, calm, layer);
+    const onWrap = useCallback((now: number, before: number | null) => {
+        // Scrolling down: the repeat that was below the window is now on top, and the one that left the top is the one to refill. Up: the reverse.
+        if (before !== null) { refresh(now > before ? (now + 1) % REPEATS : now % REPEATS); }
+        setTimes(now);
+    }, [refresh]);
+    useMosaicParallax(layer, calm, onWrap);
 
-    // Drawn twice, one repeat after the other, so the parallax can start over without a visible jump
+    // The two repeats swap places each time the pattern goes round, so the one that scrolled off the top moves to the bottom
+    const order = times % 2 === 0 ? [0, 1] : [1, 0];
     return (
         <div className="BackdropMosaic" aria-hidden="true" data-testid="backdrop-mosaic">
             <div className="BackdropMosaic-layer" ref={layer}>
-                {[0, 1].map((repeat) => (
+                {order.map((repeat) => (
                     <div className="BackdropMosaic-repeat" key={repeat}>
-                        {shown.map((tile, index) => <Tile key={index} index={index} shown={tile} />)}
+                        {Array.from({ length: count }, (_, index) => <Tile key={index} repeat={repeat} index={index} shown={shown[repeat * count + index]} />)}
                     </div>
                 ))}
             </div>
