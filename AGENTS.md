@@ -80,6 +80,9 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 - A shared component gets a `*.stories.tsx` next to it (one story per state, plus long text). `.storybook/preview.tsx` gives stories the app's providers, styles, a language switch (Arabic = right to left) and a Calm switch; `a11y.test` is `'error'`, so a story that breaks axe fails `yarn test:stories`. Stories run in Calm mode by default; do not mark one `todo` to hide a real problem, file an issue.
 - Unit tests sit next to the code (`*.test.ts`, also under `scripts/`). Pull logic out of components to make it testable.
 
+### Backdrop mosaic
+- `src/uiComponents/base/BackdropMosaic` (behind the home list): pictures are **drawn on `<canvas>`**, not set as CSS backgrounds, on purpose: browsers treat large background images as the page's main content (LCP) and these arrive late (measured: a 0.75 s LCP regression on slow 4G). Keep it that way. It must stay hidden from assistive technology, still in Calm mode (no rotation, no parallax), and the scrim in its stylesheet is what keeps the Popular/Trending switch readable over bright pictures.
+
 ### Service worker
 - `src/sw.ts` (built by `vite-plugin-pwa`, `injectManifest`); which requests it handles is in `src/sw/routes.ts` (unit tested). It is registered in production builds only, by the update notice in
   `src/uiComponents/Pwa` (`UpdateNotice`). A new version waits until the visitor reloads (`registerType: 'prompt'`).

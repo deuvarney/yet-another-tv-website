@@ -1,3 +1,9 @@
+.tv-series {
+  // Its own stacking context: the backdrop mosaic (z-index -1) sits behind the list but above the page colour
+  position: relative;
+  isolation: isolate;
+}
+
 // The toolbar sticks under the app header; scrolling down tucks it away, scrolling back up brings it back
 // Toolbar: the Popular/Trending switch stays centred; the filter chips sit on the same line, to the right
 .tv-series-filters {
