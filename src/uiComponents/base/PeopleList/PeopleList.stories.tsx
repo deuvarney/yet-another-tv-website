@@ -66,3 +66,23 @@ export const Arabic: Story = {
 };
 
 export const FewPeople: Story = { args: { peopleList: people.slice(0, 2) } };
+
+const crew = [
+  { id: 101, name: 'Ada Lindqvist', profile_path: null, job: 'Creator', episodeCount: 7 },
+  { id: 102, name: 'Ben Hartley', profile_path: null, job: 'Director', episodeCount: 4 },
+  { id: 103, name: 'Mina Castellanos', profile_path: null, job: 'Original Music Composer', episodeCount: 7 },
+  { id: 104, name: 'Tomas Reyes', profile_path: null, job: 'Director of Photography', episodeCount: 5 },
+];
+
+/** TMDB names every job in English; the site shows the ones it lists in the visitor's language (here German) */
+export const CrewInGerman: Story = {
+  args: { title: 'Crew', peopleList: crew, showCharacter: false, showJob: true },
+  globals: { locale: 'de' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Schöpfer')).toBeInTheDocument();
+    await expect(canvas.getByText('Regie')).toBeInTheDocument();
+    await expect(canvas.getByText('Originalmusik')).toBeInTheDocument();
+    await expect(canvas.queryByText('Director')).toBeNull();
+  },
+};

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AggregateCreditsResponse } from '@/modules/moviedb-promise-main/src';
-import { keyCrew, splitCast } from './credits';
+import { jobLabel, keyCrew, splitCast } from './credits';
+import { LOCALES, type LocaleCode } from '@/i18n/locales';
 
 // The tests only fill in the fields the helpers read
 const credits = (value: object) => value as AggregateCreditsResponse;
@@ -51,5 +52,31 @@ describe('keyCrew', () => {
         const crew = [person(1, 'A', [['Director', 5]]), person(2, 'B', [['Director', 4]]), person(3, 'C', [['Director', 3]])];
         expect(keyCrew(credits({ crew }), 12, [1]).map((p) => p.id)).toEqual([2, 3]);
         expect(keyCrew(credits({ crew }), 1).map((p) => p.id)).toEqual([1]);
+    });
+});
+
+describe('jobLabel', () => {
+    const t = (key: string) => `[${key}]`;
+
+    it('translates the jobs the site shows', () => {
+        expect(jobLabel('Director', t)).toBe('[job.director]');
+        expect(jobLabel('Original Music Composer', t)).toBe('[job.composer]');
+        expect(jobLabel('Director of Photography', t)).toBe('[job.cinematographer]');
+    });
+
+    it('gives a job it does not know as TMDB wrote it, and nothing for no job', () => {
+        expect(jobLabel('Best Boy', t)).toBe('Best Boy');
+        expect(jobLabel(undefined, t)).toBe('');
+    });
+
+    it('has a text in every language for every job the crew list picks', async () => {
+        const jobs = ['Creator', 'Showrunner', 'Executive Producer', 'Director', 'Writer', 'Screenplay', 'Original Music Composer', 'Director of Photography'];
+        for (const { code } of LOCALES) {
+            const messages = (await import(`../i18n/messages/${code as LocaleCode}.json`)).default as Record<string, string>;
+            const texts = jobs.map((job) => jobLabel(job, (key) => messages[key] ?? ''));
+            expect(texts.every(Boolean), code).toBe(true);
+            // English keeps TMDB's own words, so nothing changes for English visitors
+            if (code === 'en') { expect(texts).toEqual(jobs); }
+        }
     });
 });
