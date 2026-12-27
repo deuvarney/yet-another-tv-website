@@ -46,6 +46,13 @@
       // The full title is in the link's name; on screen it stops after two lines
       strong {
             grid-area: title;
+            // A title is shaped by its own script (`dir="auto"` in the markup: an English title on the Arabic site reads left to right, and the
+            // two-line cut-off puts its ellipsis at the end of the text), and `text-align: start` follows that direction, so a short English
+            // title would sit at the card's left edge, away from the label. The box therefore shrinks to the text and sits at the card's start
+            // edge (`start` here is the card's direction, `self-start` would be the title's own). A long title fills the width as before. Right-aligning
+            // its lines instead would push the ellipsis of the cut-off line out of the box.
+            justify-self: start;
+            max-width: 100%;
             display: -webkit-box;
             -webkit-box-orient: vertical;
             -webkit-line-clamp: 2;

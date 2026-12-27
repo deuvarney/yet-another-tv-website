@@ -161,6 +161,71 @@ test.describe('in Arabic (right to left)', () => {
     });
 });
 
+// Issue #129: the snapshot's episodes have no Arabic title (episodes stay English in demo mode, as on TMDB without a translation). A title is
+// shaped by its own script (dir="auto"), but its card is laid out in the page's direction: it must sit at the card's start edge, which is
+// the right edge in Arabic, on the same side as the label, not drift to the left because the English text is left to right.
+test.describe('an English episode title on the Arabic site', () => {
+    test.beforeEach(async ({ page }) => { await page.addInitScript(() => localStorage.setItem('language', 'ar')); });
+
+    /** The first and third episode get short names, so the titles are one line and clearly shorter than the card */
+    async function useShortTitles(page: Page) {
+        const season = JSON.parse(JSON.stringify(snapshot()['tv/9001/season/1.json'])) as { episodes: Array<{ name: string }> };
+        season.episodes[0].name = 'Pilot';
+        season.episodes[2].name = 'Finale';
+        await page.context().route('**/demo-data/tv/9001/season/1.json', (route) => route.fulfill({ json: season }));
+    }
+    /** Right edge of the title's text, and of the box it sits in (`strong`) */
+    const titleEdges = (link: Locator) => link.locator('strong').evaluate((strong) => {
+        const range = document.createRange();
+        range.selectNodeContents(strong);
+        return { text: range.getBoundingClientRect().right, box: strong.getBoundingClientRect().right, boxLeft: strong.getBoundingClientRect().left, textLeft: range.getBoundingClientRect().left };
+    });
+    /** The right edge a title belongs at: on a desktop the label and title share a column beside the chevron (the label ends there); on a phone
+     *  the title spans the card under the chevron and the label, so it is the card's content edge */
+    const startEdge = (link: Locator, desktop: boolean) => link.evaluate((el, useLabel) => {
+        const style = getComputedStyle(el);
+        return useLabel ? el.querySelector('small')!.getBoundingClientRect().right : el.getBoundingClientRect().right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth);
+    }, desktop);
+
+    for (const { name, size } of [{ name: 'phone', size: { width: 390, height: 800 } }, { name: 'desktop', size: { width: 1280, height: 800 } }]) {
+        test(`a short title sits at the right edge of its card, where the label ends (${name})`, async ({ page }) => {
+            await page.setViewportSize(size);
+            await useShortTitles(page);
+            await open(page, `${SEASON}/episode/2`);
+            await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+            for (const [link, title] of [[previousLink(page), '1. Pilot'], [nextLink(page), '3. Finale']] as const) {
+                await expect(link.locator('strong')).toHaveText(title); // still English: this is what is under test
+                const edges = await titleEdges(link);
+                const edge = await startEdge(link, name === 'desktop');
+                expect(Math.abs(edge - edges.text), `"${title}" ends at the start edge`).toBeLessThanOrEqual(1);
+                expect(edges.textLeft - await link.evaluate((el) => el.getBoundingClientRect().left), 'and is not stretched across the card').toBeGreaterThan(20);
+            }
+        });
+    }
+
+    test('a title that wraps fills the width from the start edge', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 800 });
+        await open(page, `${SEASON}/episode/2`); // "1. The Lighthouse Keepers: S1E1" takes two lines in a half-width card
+        for (const link of [previousLink(page), nextLink(page)]) {
+            const edges = await titleEdges(link);
+            expect(Math.abs((await startEdge(link, false)) - edges.box), 'its box starts at the right edge').toBeLessThanOrEqual(1);
+            expect(await link.locator('strong').evaluate((el) => el.getClientRects().length && el.clientHeight), 'two lines').toBeGreaterThan(30);
+        }
+    });
+
+    test('a very long title is still cut after two lines, from the same edge, and still shaped by its own script', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 800 });
+        await useLongTitles(page);
+        await open(page, `${SEASON}/episode/2`);
+        const strong = previousLink(page).locator('strong');
+        await expect(strong).toHaveAttribute('dir', 'auto'); // so the ellipsis ends the English text
+        const { height, scrollHeight, lineHeight } = await strong.evaluate((el) => ({ height: el.clientHeight, scrollHeight: el.scrollHeight, lineHeight: parseFloat(getComputedStyle(el).lineHeight) }));
+        expect(height, 'two lines at most').toBeLessThanOrEqual(lineHeight * 2 + 1);
+        expect(scrollHeight, 'there is more text than shows').toBeGreaterThan(height + 1);
+        expect(Math.abs((await startEdge(previousLink(page), false)) - (await titleEdges(previousLink(page))).box)).toBeLessThanOrEqual(1);
+    });
+});
+
 test.describe('touch and keyboard feedback', () => {
     test.beforeEach(async ({ page }) => { await page.setViewportSize({ width: 390, height: 800 }); });
 
