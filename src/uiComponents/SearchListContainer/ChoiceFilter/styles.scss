@@ -1,0 +1,87 @@
+// Panel for a choice of one (Rating, Sort), in the look of the other filter panels (.filter-popover, see ShowListFilters/styles.scss).
+// It is portalled to <body>, so these are top-level selectors. Sizes in rem of the app's 10px root font-size.
+
+// Only for the small screens: the badge that stands in for the text on an icon-only chip (the bar's container query shows it)
+.choice-chip .choice-chip-badge {
+  display: none;
+}
+
+.filter-popover.choice-popover {
+  width: auto;
+  min-width: min(22rem, 92vw);
+  max-width: min(32rem, 92vw);
+  padding: 0.6rem;
+  // Never taller than the room the browser has left on screen: it scrolls instead of running off it
+  max-height: min(60rem, var(--radix-dropdown-menu-content-available-height, 75dvh));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.choice-popover-title {
+  padding: 1rem 1.2rem 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #98caf9;
+}
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  // 48px rows: comfortable for a thumb
+  min-height: 4.8rem;
+  padding: 0 1.4rem;
+  border-radius: 1.2rem;
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--yatw-text);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition: background-color 0.18s;
+
+  &[data-highlighted] {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--yatw-accent);
+  }
+
+  &[data-state='checked'] {
+    background: rgba(90, 169, 245, 0.16);
+    color: #bfe0ff;
+  }
+
+  &-radio {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    transition: border-color 0.18s;
+  }
+
+  &[data-state='checked'] &-radio {
+    border-color: var(--yatw-accent);
+  }
+
+  &-dot {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--yatw-accent);
+    animation: yatw-pop-in 0.25s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+
+  &-label {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
