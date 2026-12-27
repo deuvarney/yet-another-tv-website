@@ -95,6 +95,13 @@ export function snapshot(): Record<string, Json> {
     files['index.json'] = SHOWS.map(summary) as unknown as Json;
     files['genres.json'] = { genres: [{ id: 18, name: 'Drama' }, { id: 35, name: 'Comedy' }, { id: 9648, name: 'Mystery' }] };
 
+    // German titles and descriptions for two of the three shows (translations/<language>.json, by show id). The third has none, so
+    // it stays English, and there is no file for the other languages at all.
+    files['translations/de.json'] = {
+        9001: { name: 'Die Leuchtturmwärter', overview: 'Zwei Schwestern erben einen Leuchtturm und die Geheimnisse in seinem Keller.', tagline: 'Der Leuchtturm der Wärter' },
+        9002: { name: 'Mondschein-Bäckerei', overview: 'Eine Nachtschicht-Bäckerei, in der jeder Kunde eine Geschichte hat.' },
+    };
+
     for (const show of SHOWS) {
         const lastSeason = show.seasons.length;
         const lastStart = show.seasons[lastSeason - 1].start;
