@@ -24,7 +24,37 @@ save a key, the site reloads with live data. If a deployment has no snapshot, th
 
 The deploy caches the snapshot (GitHub Actions cache, key = hash of `scripts/buildDemoData.mjs` + ISO week). Deploys reuse it for up
 to a week; editing the script rebuilds it straight away. To force a refresh, change the script or delete the cache entry
-(`gh cache list` / `gh cache delete`). A failed build (e.g. TMDB down) leaves no snapshot and does not fail the deploy.
+(`gh cache list` / `gh cache delete`), or run the refresh workflow below. A failed build (e.g. TMDB down) leaves no snapshot and does
+not fail an ordinary deploy: the site ships without one (a warning and the job summary say so) and falls back to the "add an API key"
+page. The key is made in one place, `scripts/demoCacheKey.mjs`, which both workflows run: never write it out in a workflow.
+
+### Keeping it fresh (`.github/workflows/refresh-demo.yml`)
+
+GitHub drops cache entries that were not used for 7 days, and nothing else rebuilds the snapshot while nobody deploys, so a weekly
+check looks after it. It makes **no TMDB request** unless it decides a rebuild is needed.
+
+- **When.** Thursdays 03:17 UTC (`schedule`), or by hand: `gh workflow run refresh-demo.yml` (add `-f force=true` to refresh whatever the
+  check says, `-f max_age_days=5` to try another age limit). To change the schedule edit the `cron` line in the workflow (UTC, five fields;
+  the minute is off the hour on purpose). GitHub switches scheduled workflows off after 60 days without repository activity: re-enable
+  it on the Actions tab if that ever happens.
+- **The check** (job `check`, no secrets, read-only permissions; the decision is `scripts/demoRefresh.mjs`, unit tested). The snapshot is
+  *stale*, and a refresh starts, when any of these holds: there is no cache entry for the current key (`gh cache list`: evicted, never
+  saved, or a new week or script version); the live `demo-data/meta.json` (read from the published site) has no `generatedAt` or it is
+  older than 8 days; or the site has no snapshot at all. The reasons are written to the run summary. If the site cannot be read (a
+  server error, not a 404) the check fails rather than guesses. If a deploy is already queued or running it does nothing: that deploy
+  saves the entry and publishes a fresh snapshot itself.
+- **Everything fresh:** the run ends after the check, and says so in its summary.
+- **The refresh** (job `refresh`, only `actions: write`) starts `deploy.yml` with `require_snapshot=true` and waits for it. The deploy
+  runs CI, restores or builds the snapshot (this is the only place `TMDB_API_KEY` is read), saves the cache and publishes. A failed
+  deploy fails the refresh run, which is how a failure reaches you (the summary links the deploy run).
+- **A refresh never replaces a good snapshot with none.** With `require_snapshot` the deploy stops before building the site if no
+  snapshot was restored or built, so the previous deploy (with its snapshot) stays live. An ordinary push to `main` is not held back by
+  TMDB being down; it still ships without a snapshot (and warns), as before.
+- A refresh and a normal deploy never run at the same time: the refresh is just a run of `deploy.yml`, which has the `pages`
+  concurrency group (a newer run waits).
+
+Not done yet (ideas in issue #84): keeping unchanging shows/seasons from the previous snapshot, a rotating partial refresh, and splitting
+a show's file by section. The whole snapshot is rebuilt when a refresh is needed.
 
 The service worker keeps snapshot files as they are used (stale-while-revalidate, see `src/sw.ts`), so a language's translations work offline
 after it has been used online. Visitors with their own key get the same for live data: answers are kept for a day under their full
