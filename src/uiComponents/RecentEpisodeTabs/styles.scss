@@ -48,11 +48,16 @@
     gap: 2.4rem;
     align-items: start;
     color: inherit;
+    padding: 1.4rem;
     border-radius: 16px;
-    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+    border: 1px solid transparent;
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.25s, border-color 0.25s;
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
         color: inherit;
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(125, 188, 248, 0.45);
     }
 
     &-image {
@@ -100,8 +105,13 @@
         letter-spacing: -0.01em;
     }
 
-    &:hover &-name {
-        color: #bfe0ff;
+    &-name {
+        transition: color 0.25s;
+    }
+
+    &:hover &-name,
+    &:focus-visible &-name {
+        color: var(--yatw-accent-light);
     }
 
     &-number {
@@ -167,6 +177,36 @@
         &-empty {
             font-style: italic;
             color: var(--yatw-text-muted);
+        }
+    }
+
+    // "Episode details ->": the cue that the whole block is a link; the arrow points the reading direction
+    &-more {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin: 1.4rem 0 0;
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: var(--yatw-accent-light);
+
+        svg {
+            width: 1.8rem;
+            height: 1.8rem;
+            transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+            html[dir='rtl'] & {
+                transform: scaleX(-1);
+            }
+        }
+    }
+
+    &:hover &-more svg,
+    &:focus-visible &-more svg {
+        transform: translateX(0.4rem);
+
+        html[dir='rtl'] & {
+            transform: scaleX(-1) translateX(0.4rem);
         }
     }
 

@@ -158,6 +158,7 @@
   "episode.previous": "पिछला एपिसोड",
   "episode.next": "अगला एपिसोड",
   "episode.latest": "नवीनतम एपिसोड",
+  "episode.details": "एपिसोड का विवरण",
   "season.number": "सीज़न {number}",
   "airs.sr": "{date} को प्रसारित होगा",
   "airs.visible": "प्रसारण {date}",

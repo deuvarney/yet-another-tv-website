@@ -158,6 +158,7 @@
   "episode.previous": "الحلقة السابقة",
   "episode.next": "الحلقة التالية",
   "episode.latest": "أحدث حلقة",
+  "episode.details": "تفاصيل الحلقة",
   "season.number": "الموسم {number}",
   "airs.sr": "يُعرض في {date}",
   "airs.visible": "العرض {date}",

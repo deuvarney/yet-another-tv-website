@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Episode, Season } from "@/types/themoviedbTypes";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@radix-ui/react-tabs";
-import { CalendarDays, Clock, Star, Tv } from "lucide-react";
+import { ArrowRight, CalendarDays, Clock, Star, Tv } from "lucide-react";
 import { Link } from "react-router-dom";
 import ContentContainer, { ContextContainerText_H2 } from "../base/ContentContainer";
 import { EpisodeAirDate } from "../base/AirStatus";
@@ -59,6 +59,7 @@ function RecentEpisodeTabContent(props: RecentEpisodeTabContentProps) {
                 <p className={`RecentEpisodeTabContent-overview${episode.overview ? '' : ' RecentEpisodeTabContent-overview-empty'}`}>
                     {episode.overview || t('episode.noDescription')}
                 </p>
+                <p className='RecentEpisodeTabContent-more'>{t('episode.details')}<ArrowRight aria-hidden="true" /></p>
             </div>
         </Link>
     );

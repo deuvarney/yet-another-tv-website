@@ -158,6 +158,7 @@
   "episode.previous": "Episódio anterior",
   "episode.next": "Próximo episódio",
   "episode.latest": "Últimos episódios",
+  "episode.details": "Detalhes do episódio",
   "season.number": "Temporada {number}",
   "airs.sr": "Estreia em {date}",
   "airs.visible": "Estreia em {date}",
