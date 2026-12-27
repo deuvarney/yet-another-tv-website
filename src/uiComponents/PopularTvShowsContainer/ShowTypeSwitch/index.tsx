@@ -18,6 +18,9 @@ export interface ShowTypeSwitchProps {
  * selected button shows its label, so the buttons differ in width, and the label opens and closes with an animation: the thumb is
  * then sized and placed from the selected button as measured here. A ResizeObserver reports every frame of that animation, so the
  * thumb follows it exactly (and in Calm mode, where nothing animates, it just jumps).
+ *
+ * Each label also reserves the width of the other one (`data-sizer`, drawn invisibly by styles.scss), so the open label is always as wide
+ * as the wider of the two and the switch keeps one width whichever option is selected: the centred switch and chips do not shift.
  */
 export function ShowTypeSwitch({ isPopularSelected, isTrendingSelected, onPopularClicked, onTrendingClicked }: ShowTypeSwitchProps) {
     const { t, dir } = useI18n();
@@ -44,8 +47,8 @@ export function ShowTypeSwitch({ isPopularSelected, isTrendingSelected, onPopula
     return (
         <div ref={track} className="show-type-switch" role="group" aria-label={t('home.showList')} data-selected={isTrendingSelected ? 'trending' : 'popular'}>
             <span className="show-type-switch-thumb" aria-hidden="true" />
-            <button type="button" aria-pressed={isPopularSelected} onClick={onPopularClicked}><Sparkles aria-hidden="true" /><span className="show-type-label"><span>{t('home.popular')}</span></span></button>
-            <button type="button" aria-pressed={isTrendingSelected} onClick={onTrendingClicked}><Flame aria-hidden="true" /><span className="show-type-label"><span>{t('home.trending')}</span></span></button>
+            <button type="button" aria-pressed={isPopularSelected} onClick={onPopularClicked}><Sparkles aria-hidden="true" /><span className="show-type-label"><span data-sizer={t('home.trending')}>{t('home.popular')}</span></span></button>
+            <button type="button" aria-pressed={isTrendingSelected} onClick={onTrendingClicked}><Flame aria-hidden="true" /><span className="show-type-label"><span data-sizer={t('home.popular')}>{t('home.trending')}</span></span></button>
         </div>
     );
 }
