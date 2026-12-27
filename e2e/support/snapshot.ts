@@ -27,7 +27,7 @@ interface ShowSpec {
     firstAired: string;
     popularity: number;
     /** Episodes per season, and the air date of the first episode of each */
-    seasons: Array<{ episodes: number; start: string }>;
+    seasons: Array<{ episodes: number; start: string; undated?: boolean }>;
     status: string;
 }
 
@@ -46,7 +46,8 @@ const SHOWS: ShowSpec[] = [
     {
         id: 9003, name: 'Silent Harbor', overview: 'A fishing town keeps a promise nobody remembers making.',
         genres: [{ id: 18, name: 'Drama' }], country: 'KR', language: 'ko', firstAired: '2023-05-01', popularity: 100,
-        seasons: [{ episodes: 2, start: '2023-05-01' }], status: 'Ended',
+        // Season 2 aired (it has episodes and a rating) but TMDB has no air date for it, as for some real seasons
+        seasons: [{ episodes: 2, start: '2023-05-01' }, { episodes: 3, start: '2023-09-01', undated: true }], status: 'Ended',
     },
 ];
 
@@ -74,7 +75,7 @@ function seasonFiles(show: ShowSpec, files: Record<string, Json>) {
         const seasonNumber = index + 1;
         const episodes = Array.from({ length: spec.episodes }, (_, i) => episode(show, seasonNumber, i + 1, addDays(spec.start, i * 7)));
         files[`tv/${show.id}/season/${seasonNumber}.json`] = {
-            id: show.id * 10 + seasonNumber, name: `Season ${seasonNumber}`, overview: `The story of season ${seasonNumber}.`, air_date: spec.start,
+            id: show.id * 10 + seasonNumber, name: `Season ${seasonNumber}`, overview: `The story of season ${seasonNumber}.`, air_date: spec.undated ? null : spec.start,
             poster_path: null, season_number: seasonNumber, vote_average: 8, episodes,
         };
         files[`tv/${show.id}/season/${seasonNumber}.videos.json`] = { id: show.id * 10 + seasonNumber, results: seasonNumber === 1 ? [{ key: 'dQw4w9WgXcQ', name: 'Official Trailer', type: 'Trailer', site: 'YouTube', iso_639_1: 'en', official: true }] : [] };
@@ -104,7 +105,7 @@ export function snapshot(): Record<string, Json> {
 
     for (const show of SHOWS) {
         // The season that is running now (or ran last): announced seasons, which start after TODAY, come after it
-        const lastSeason = show.seasons.filter((spec) => spec.start <= '2026-12-15').length;
+        const lastSeason = show.seasons.filter((spec) => !spec.undated && spec.start <= '2026-12-15').length;
         const lastStart = show.seasons[lastSeason - 1].start;
         const aired = (spec: { episodes: number; start: string }) => Array.from({ length: spec.episodes }, (_, i) => addDays(spec.start, i * 7)).filter((date) => date <= '2026-12-15');
         const lastAired = aired(show.seasons[lastSeason - 1]);
@@ -119,7 +120,7 @@ export function snapshot(): Record<string, Json> {
             networks: [{ id: 1, name: 'Made-up Network', logo_path: null, origin_country: show.country }],
             number_of_episodes: show.seasons.reduce((sum, season) => sum + season.episodes, 0), number_of_seasons: show.seasons.length,
             production_companies: [{ id: 1, name: 'Invented Pictures', logo_path: null, origin_country: show.country }],
-            seasons: show.seasons.map((season, index) => ({ id: show.id * 10 + index + 1, name: `Season ${index + 1}`, season_number: index + 1, episode_count: season.episodes, air_date: season.start, overview: '', poster_path: null, vote_average: 8 })),
+            seasons: show.seasons.map((season, index) => ({ id: show.id * 10 + index + 1, name: `Season ${index + 1}`, season_number: index + 1, episode_count: season.episodes, air_date: season.undated ? null : season.start, overview: '', poster_path: null, vote_average: 8 })),
             spoken_languages: [{ english_name: show.language === 'ko' ? 'Korean' : 'English', iso_639_1: show.language, name: show.language }],
             status: show.status, tagline: `The tagline of ${show.name}`, type: 'Scripted',
         };

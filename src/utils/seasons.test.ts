@@ -12,9 +12,30 @@ describe('seasonState', () => {
         expect(seasonState({ air_date: '2026-09-01', season_number: 3 }, { season_number: 3 }, now)).toBe('upcoming');
     });
 
-    it('is upcoming for a season with no date yet', () => {
+    it('is upcoming for a season with no date and no rating yet', () => {
         expect(seasonState({ air_date: null, season_number: 4 }, undefined, now)).toBe('upcoming');
-        expect(seasonState({ season_number: 4 }, { season_number: 4 }, now)).toBe('upcoming');
+        expect(seasonState({ season_number: 4, vote_average: 0 }, undefined, now)).toBe('upcoming');
+    });
+
+    it('is upcoming for a season with no date, no rating and episodes (announced seasons list their episodes too)', () => {
+        expect(seasonState({ air_date: null, season_number: 4, episode_count: 8, vote_average: 0 }, undefined, now)).toBe('upcoming');
+    });
+
+    it('is nothing for a season with no date but a rating: it has clearly aired', () => {
+        expect(seasonState({ air_date: null, season_number: 4, vote_average: 7.3 }, undefined, now)).toBeUndefined();
+        expect(seasonState({ season_number: 4, vote_average: 7.3 }, { season_number: 5 }, now)).toBeUndefined();
+    });
+
+    it('is airing for a rated season with no date that holds the next episode', () => {
+        expect(seasonState({ air_date: null, season_number: 4, vote_average: 7.3 }, { season_number: 4 }, now)).toBe('airing');
+    });
+
+    it('is upcoming for an unrated season with no date that holds the next episode (its premiere is still ahead)', () => {
+        expect(seasonState({ air_date: null, season_number: 4, vote_average: 0 }, { season_number: 4 }, now)).toBe('upcoming');
+    });
+
+    it('is upcoming for a future date even when the season has a rating', () => {
+        expect(seasonState({ air_date: '2026-09-01', season_number: 3, vote_average: 8 }, undefined, now)).toBe('upcoming');
     });
 
     it('is airing for an aired season that holds the next episode', () => {
