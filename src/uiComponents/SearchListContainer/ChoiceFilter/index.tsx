@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { ChevronDown, type LucideIcon } from 'lucide-react';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -29,6 +30,7 @@ export default function ChoiceFilter(props: ChoiceFilterProps) {
     const { title, icon: Icon, options, value, defaultValue, onChange } = props;
     const { t, dir } = useI18n();
     const { label, short, isActive } = choiceSummary(options, value, defaultValue);
+    const triggerRef = useRef<HTMLButtonElement>(null);
     const name = t('searchResults.chipValue', { name: title, value: label });
 
     return (
@@ -36,14 +38,19 @@ export default function ChoiceFilter(props: ChoiceFilterProps) {
         // dir: the menu is portalled out of the page and Radix would otherwise draw it left to right (Arabic: radio marks on the wrong side)
         <DropdownMenu modal={false} dir={dir}>
             <DropdownMenuTrigger asChild>
-                <button type="button" className="filter-chip choice-chip" title={name} data-active={isActive ? 'true' : undefined}>
+                <button ref={triggerRef} type="button" className="filter-chip choice-chip" title={name} data-active={isActive ? 'true' : undefined}>
                     <Icon className="filter-chip-icon" aria-hidden="true" />
                     <span className="filter-chip-text">{name}</span>
                     {!!short && <span className="filter-chip-count choice-chip-badge" aria-hidden="true"><bdi>{short}</bdi></span>}
                     <ChevronDown className="filter-chip-chevron" aria-hidden="true" />
                 </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="filter-popover choice-popover" align="start" sideOffset={10} collisionPadding={12}>
+            <DropdownMenuContent className="filter-popover choice-popover" align="start" sideOffset={10} collisionPadding={12}
+                // A press on the chip's own button is the button's business (it opens or closes the panel). Without this, a panel that is
+                // still fading out after a choice (its layer stays mounted for ~150 ms) takes that press for "outside" and closes the
+                // panel the press has just reopened: issue #127. Presses elsewhere (another chip, the page) still dismiss as usual.
+                onInteractOutside={(event) => { if (event.target instanceof Node && triggerRef.current?.contains(event.target)) { event.preventDefault(); } }}
+            >
                 <DropdownMenuLabel className="choice-popover-title">{title}</DropdownMenuLabel>
                 <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
                     {options.map((option) => (

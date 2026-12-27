@@ -26,7 +26,7 @@ const ratingChip = (page: Page) => chip(page, /^Rating/);
 const sortChip = (page: Page) => chip(page, /^Sort/);
 const menu = (page: Page) => page.getByRole('menu');
 const option = (page: Page, name: string) => menu(page).getByRole('menuitemradio', { name, exact: true });
-/** Chooses a row of the panel that is open, and waits for the panel to close (it fades out; a click on the button while it does is lost) */
+/** Chooses a row of the panel that is open, and waits for the panel to close (it fades out). The tests of issue #127 below are the ones that do not wait */
 async function choose(page: Page, name: string) {
     await option(page, name).click();
     await expect(menu(page)).toHaveCount(0);
@@ -268,6 +268,47 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 740 }
         });
     });
 }
+
+// Issue #127: after a row is chosen the panel fades out for ~150 ms. A tap on a chip during the fade used to be lost (the focus went back
+// to the old button when the fade ended, and that closed the panel just opened). These tests do NOT wait for the old panel to go.
+test.describe('a tap straight after choosing a row (issue #127)', () => {
+    test('on the other chip opens its panel at once and keeps it open', async ({ page, isMobile }) => {
+        await openSearch(page);
+        const tap = (locator: Locator) => (isMobile ? locator.tap() : locator.click());
+        await tap(ratingChip(page));
+        await tap(option(page, '7+'));
+        await tap(sortChip(page)); // no wait: the Rating panel is still fading out
+        await expect(menu(page).getByRole('menuitemradio', { name: 'Newest', exact: true })).toBeVisible();
+        // Past the end of the fade (and the focus handover that comes with it) the Sort panel is still there, and the focus is in it
+        await page.waitForTimeout(600);
+        await expect(menu(page)).toHaveCount(1);
+        await expect(menu(page)).toHaveAccessibleName(/Sort/);
+        await expect(menu(page)).toBeVisible();
+        await expect(ratingChip(page)).toHaveAccessibleName('Rating: 7+');
+        await tap(option(page, 'Newest'));
+        await expect(sortChip(page)).toHaveAccessibleName('Sort: Newest');
+    });
+
+    test('on the same chip opens its panel again', async ({ page, isMobile }) => {
+        await openSearch(page);
+        const tap = (locator: Locator) => (isMobile ? locator.tap() : locator.click());
+        await tap(ratingChip(page));
+        await tap(option(page, '7+'));
+        await tap(ratingChip(page));
+        await page.waitForTimeout(600);
+        await expect(menu(page)).toHaveAccessibleName(/Rating/);
+        await expect(option(page, '7+')).toHaveAttribute('aria-checked', 'true');
+    });
+
+    test('Escape still gives the focus back to the button', async ({ page }) => {
+        await openSearch(page);
+        await ratingChip(page).click();
+        await expect(menu(page)).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(menu(page)).toHaveCount(0);
+        await expect(ratingChip(page)).toBeFocused();
+    });
+});
 
 test.describe('the bar on a phone (the Pixel 7 profile)', () => {
     test('is one row with 44 px buttons', async ({ page, isMobile }) => {
