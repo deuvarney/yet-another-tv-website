@@ -38,6 +38,17 @@ describe('seasonState', () => {
         expect(seasonState({ air_date: '2026-09-01', season_number: 3, vote_average: 8 }, undefined, now)).toBe('upcoming');
     });
 
+    it('is never upcoming for Specials (season 0), whatever its date or rating', () => {
+        expect(seasonState({ air_date: null, season_number: 0 }, undefined, now)).toBeUndefined();
+        expect(seasonState({ air_date: null, season_number: 0, vote_average: 0, episode_count: 4 }, undefined, now)).toBeUndefined();
+        expect(seasonState({ air_date: '2026-09-01', season_number: 0 }, undefined, now)).toBeUndefined();
+        expect(seasonState({ air_date: null, season_number: 0, vote_average: 0 }, { season_number: 0 }, now)).toBeUndefined();
+    });
+
+    it('still lets Specials that have aired and hold the next episode be airing', () => {
+        expect(seasonState({ air_date: '2026-03-01', season_number: 0 }, { season_number: 0 }, now)).toBe('airing');
+    });
+
     it('is airing for an aired season that holds the next episode', () => {
         expect(seasonState({ air_date: '2026-03-01', season_number: 2 }, { season_number: 2 }, now)).toBe('airing');
     });

@@ -71,12 +71,23 @@ test.describe('the season menu on the season page', () => {
         await page.goto('show/9003/season/1');
         await expect(page.getByRole('heading', { level: 1, name: 'Season 1' })).toBeVisible();
         await openSeasonMenu(page, en['trail.seasons']);
-        await expect(page.getByRole('menuitem')).toHaveCount(2);
+        await expect(page.getByRole('menuitem')).toHaveCount(3);
         const two = item(page, /Season 2/);
         await expect(two).toContainText('3 episodes · ★ 8.0');
         await expect(two).not.toContainText(en['season.upcoming']);
         await expect(two.locator('.season-badge')).toHaveCount(0);
         await expect(two).not.toHaveAttribute('data-state', /.+/);
+    });
+
+    test('never calls Specials "Upcoming", though it has no date and no rating', async ({ page }) => {
+        await page.goto('show/9003/season/1');
+        await expect(page.getByRole('heading', { level: 1, name: 'Season 1' })).toBeVisible();
+        await openSeasonMenu(page, en['trail.seasons']);
+        const specials = item(page, /Specials/);
+        await expect(specials).toBeVisible();
+        await expect(specials).not.toContainText(en['season.upcoming']);
+        await expect(specials.locator('.season-badge')).toHaveCount(0);
+        await expect(specials).not.toHaveAttribute('data-state', /.+/);
     });
 
     test('is in the site language', async ({ page }) => {
@@ -112,6 +123,16 @@ test.describe('the season menu on the show page (phones)', () => {
         await expect(item(page, /Season 2/).locator('.season-badge')).toHaveCount(0);
         await expect(item(page, /Season 2/)).not.toHaveAttribute('data-state', /.+/);
     });
+
+    test('never calls Specials "Upcoming"', async ({ page }) => {
+        test.skip(test.info().project.name !== 'mobile', 'Wide screens show the seasons as a sidebar');
+        await page.goto('show/9003');
+        await expect(page.getByRole('heading', { level: 1, name: 'Silent Harbor' })).toBeVisible();
+        await openSeasonMenu(page, en['trail.seasons']);
+        await expect(item(page, /Specials/)).toBeVisible();
+        await expect(item(page, /Specials/).locator('.season-badge')).toHaveCount(0);
+        await expect(item(page, /Specials/)).not.toHaveAttribute('data-state', /.+/);
+    });
 });
 
 test.describe('the seasons sidebar on the show page (wide screens)', () => {
@@ -129,9 +150,17 @@ test.describe('the seasons sidebar on the show page (wide screens)', () => {
         test.skip(test.info().project.name === 'mobile', 'Phones show the seasons as a menu');
         await page.goto('show/9003');
         const sidebar = page.locator('.show-season-link');
-        await expect(sidebar).toHaveCount(2);
+        await expect(sidebar).toHaveCount(3);
         const two = sidebar.filter({ hasText: 'Season 2' });
         await expect(two).toContainText('3 episodes · ★ 8.0');
         await expect(two.locator('.season-badge')).toHaveCount(0);
+    });
+
+    test('never calls Specials "Upcoming"', async ({ page }) => {
+        test.skip(test.info().project.name === 'mobile', 'Phones show the seasons as a menu');
+        await page.goto('show/9003');
+        const specials = page.locator('.show-season-link').filter({ hasText: 'Specials' });
+        await expect(specials).toHaveCount(1);
+        await expect(specials.locator('.season-badge')).toHaveCount(0);
     });
 });

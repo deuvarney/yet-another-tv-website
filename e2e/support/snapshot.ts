@@ -30,6 +30,8 @@ interface ShowSpec {
     rating: number;
     /** Episodes per season, and the air date of the first episode of each */
     seasons: Array<{ episodes: number; start: string; undated?: boolean }>;
+    /** A "Specials" season (season 0): TMDB gives it no date and no rating */
+    specials?: { episodes: number };
     status: string;
 }
 
@@ -49,7 +51,7 @@ const SHOWS: ShowSpec[] = [
         id: 9003, name: 'Silent Harbor', overview: 'A fishing town keeps a promise nobody remembers making.',
         genres: [{ id: 18, name: 'Drama' }], country: 'KR', language: 'ko', firstAired: '2023-05-01', popularity: 100, rating: 6.4,
         // Season 2 aired (it has episodes and a rating) but TMDB has no air date for it, as for some real seasons
-        seasons: [{ episodes: 2, start: '2023-05-01' }, { episodes: 3, start: '2023-09-01', undated: true }], status: 'Ended',
+        seasons: [{ episodes: 2, start: '2023-05-01' }, { episodes: 3, start: '2023-09-01', undated: true }], specials: { episodes: 2 }, status: 'Ended',
     },
 ];
 
@@ -73,6 +75,14 @@ const episode = (show: ShowSpec, seasonNumber: number, number: number, airDate: 
 });
 
 function seasonFiles(show: ShowSpec, files: Record<string, Json>) {
+    if (show.specials) {
+        files[`tv/${show.id}/season/0.json`] = {
+            id: show.id * 10, name: 'Specials', overview: '', air_date: null, poster_path: null, season_number: 0, vote_average: 0,
+            episodes: Array.from({ length: show.specials.episodes }, (_, i) => episode(show, 0, i + 1, '2023-12-24')),
+        };
+        files[`tv/${show.id}/season/0.videos.json`] = { id: show.id * 10, results: [] };
+        files[`tv/${show.id}/season/0.images.json`] = { id: show.id * 10, posters: [] };
+    }
     show.seasons.forEach((spec, index) => {
         const seasonNumber = index + 1;
         const episodes = Array.from({ length: spec.episodes }, (_, i) => episode(show, seasonNumber, i + 1, addDays(spec.start, i * 7)));
@@ -122,7 +132,7 @@ export function snapshot(): Record<string, Json> {
             networks: [{ id: 1, name: 'Made-up Network', logo_path: null, origin_country: show.country }],
             number_of_episodes: show.seasons.reduce((sum, season) => sum + season.episodes, 0), number_of_seasons: show.seasons.length,
             production_companies: [{ id: 1, name: 'Invented Pictures', logo_path: null, origin_country: show.country }],
-            seasons: show.seasons.map((season, index) => ({ id: show.id * 10 + index + 1, name: `Season ${index + 1}`, season_number: index + 1, episode_count: season.episodes, air_date: season.undated ? null : season.start, overview: '', poster_path: null, vote_average: 8 })),
+            seasons: [...(show.specials ? [{ id: show.id * 10, name: 'Specials', season_number: 0, episode_count: show.specials.episodes, air_date: null, overview: '', poster_path: null, vote_average: 0 }] : []), ...show.seasons.map((season, index) => ({ id: show.id * 10 + index + 1, name: `Season ${index + 1}`, season_number: index + 1, episode_count: season.episodes, air_date: season.undated ? null : season.start, overview: '', poster_path: null, vote_average: 8 }))],
             spoken_languages: [{ english_name: show.language === 'ko' ? 'Korean' : 'English', iso_639_1: show.language, name: show.language }],
             status: show.status, tagline: `The tagline of ${show.name}`, type: 'Scripted',
         };

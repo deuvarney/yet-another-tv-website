@@ -6,6 +6,9 @@ interface SeasonDates {
     episode_count?: number;
 }
 
+/** TMDB's season number for specials, extras and other things that are not part of a regular season */
+const SPECIALS_SEASON = 0;
+
 export type SeasonState = 'airing' | 'upcoming';
 
 /**
@@ -18,10 +21,13 @@ export type SeasonState = 'airing' | 'upcoming';
  * `episode_count` is deliberately not evidence: announced seasons carry one too. So a season with no date and no rating
  * is 'upcoming', and one with no date but a rating is treated like a dated season that has aired (this includes a
  * season that holds the next episode: it is 'airing' only when rated, otherwise its premiere is still ahead).
+ *
+ * Season 0 ("Specials") is never 'upcoming': it is a shelf for extras that TMDB fills in whenever something turns up,
+ * usually with no date or rating, so "Upcoming" there would say something we do not know.
  */
 export function seasonState(season: SeasonDates, nextToAir: { season_number?: number } | null | undefined, now: number): SeasonState | undefined {
     const hasStarted = season.air_date ? new Date(season.air_date).getTime() < now : !!season.vote_average;
-    if (!hasStarted) { return 'upcoming'; }
+    if (!hasStarted) { return season.season_number === SPECIALS_SEASON ? undefined : 'upcoming'; }
     return nextToAir?.season_number === season.season_number ? 'airing' : undefined;
 }
 

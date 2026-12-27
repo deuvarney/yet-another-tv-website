@@ -175,7 +175,8 @@ test.describe('touch and keyboard feedback', () => {
         await page.mouse.down();
         // Calm mode shortens the transition to a hundredth of a millisecond: it ends within a frame
         await expect.poll(async () => (await look()).transform).toMatch(/^matrix\(0\.9/);
-        expect((await look()).background).not.toBe(resting.background);
+        // The colour is its own transition: wait for it too, instead of reading it in the same instant the transform is seen
+        await expect.poll(async () => (await look()).background).not.toBe(resting.background);
         // Let go away from the link, so the press is not a click
         await page.mouse.move(2, 2);
         await page.mouse.up();
