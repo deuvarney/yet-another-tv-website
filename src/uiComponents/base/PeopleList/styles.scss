@@ -1,5 +1,8 @@
 .PeopleList-createdBy {
-    $padding: 1rem 1.4rem;
+    // The photo's height and the space above it are shared with the carousel arrows (below), so they stay on the photo's middle
+    --people-photo-height: 180px;
+    --people-item-padding-top: 1rem;
+    $padding: var(--people-item-padding-top) 1.4rem;
 
     &-item {
         display: inline-block;
@@ -14,7 +17,7 @@
 
     &-image {
         width: 120px;
-        height: 180px;
+        height: var(--people-photo-height);
         border-radius: 14px;
         object-fit: cover;
         transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s;
@@ -53,7 +56,8 @@
 .people-nav.people-nav-prev,
 .people-nav.people-nav-next {
     position: absolute;
-    top: 9rem; // middle of the 18rem photos
+    // Middle of the photo: the card's top padding plus half the photo. (A plain 50% would be the middle of the card, name and role included)
+    top: calc(var(--people-item-padding-top) + var(--people-photo-height) / 2);
     width: 4.4rem;
     height: 4.4rem;
     padding: 0;
@@ -64,6 +68,8 @@
     backdrop-filter: blur(10px);
     color: #fff;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    // The centring is done here, with `transform`. The shared carousel button also centres itself with Tailwind's `translate`
+    // (-translate-y-1/2); PeopleCarousel switches that off (translate-y-0), or the arrow would be lifted a second time
     transform: translateY(-50%);
     touch-action: manipulation; // no double-tap-zoom delay on tap
     -webkit-tap-highlight-color: transparent;
