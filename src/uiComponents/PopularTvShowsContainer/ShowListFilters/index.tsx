@@ -25,7 +25,7 @@ import { updateOriginalLanguagesFilter, updateOriginCountriesFilter, updateGenre
 import { genreMessageKeys, genreName } from "@/constants/tvGenreMappings";
 import { useI18n } from "@/i18n";
 import { languageLabel } from "@/utils/languageLabel";
-import { ChevronDown, Filter } from "lucide-react";
+import { ChevronDown, Filter, Globe, Languages, Tag, type LucideIcon } from "lucide-react";
 import './styles.scss';
 
 // Create function to determine if the values in 2 sets are the same
@@ -44,6 +44,8 @@ function areSetsEqual(set1: Set<string>, set2: Set<string>) {
 
 interface ShowListFilterOptionProps {
     title: string;
+    /** Shown instead of the title when the bar is too narrow for text (the title stays as the accessible name and tooltip) */
+    icon?: LucideIcon;
     listSet: Set<string>;
     activeItems?: Set<string>;
     onApply: (activeItems: Set<string>) => void;
@@ -55,7 +57,7 @@ interface ShowListFilterOptionProps {
  * so an abandoned edit never lingers.
  */
 export function ShowListFilterOption(props: ShowListFilterOptionProps) {
-    const { title, listSet, activeItems, onApply } = props;
+    const { title, icon: Icon, listSet, activeItems, onApply } = props;
     const { t } = useI18n();
     const [isOpen, setIsOpen] = useState(false);
     const [draft, setDraft] = useState(() => new Set<string>(activeItems));
@@ -87,8 +89,9 @@ export function ShowListFilterOption(props: ShowListFilterOptionProps) {
     return (
         <Popover open={isOpen} onOpenChange={onOpenChange}>
             <PopoverTrigger asChild>
-                <button type="button" className="filter-chip" data-active={activeCount > 0 ? 'true' : undefined}>
-                    {title}
+                <button type="button" className="filter-chip" title={title} data-active={activeCount > 0 ? 'true' : undefined}>
+                    {!!Icon && <Icon className="filter-chip-icon" aria-hidden="true" />}
+                    <span className="filter-chip-text">{title}</span>
                     {!!activeCount && <span className="filter-chip-count" aria-label={t('filters.selected', { count: activeCount })}>{activeCount}</span>}
                     <ChevronDown className="filter-chip-chevron" aria-hidden="true" />
                 </button>
@@ -163,9 +166,9 @@ function ShowListFilters(/*props*/) {
         <div className="show-filters" role="group" aria-label={t('filters.label')}>
             <span className="show-filters-label"><Filter aria-hidden="true" />{t('filters.heading')}</span>
 
-            <ShowListFilterOption title={t('filters.country')} listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
-            <ShowListFilterOption title={t('filters.language')} listSet={mappedAvailableLanguages} activeItems={mappedSetLanguages} onApply={onOriginalLanguagesApply} />
-            <ShowListFilterOption title={t('filters.genres')} listSet={mappedAvailableGenreIds} activeItems={mappedSetGenreIds} onApply={onGenresApply} />
+            <ShowListFilterOption title={t('filters.country')} icon={Globe} listSet={availableOriginCountries} activeItems={setOriginCountries} onApply={onCountryFilterApply} />
+            <ShowListFilterOption title={t('filters.language')} icon={Languages} listSet={mappedAvailableLanguages} activeItems={mappedSetLanguages} onApply={onOriginalLanguagesApply} />
+            <ShowListFilterOption title={t('filters.genres')} icon={Tag} listSet={mappedAvailableGenreIds} activeItems={mappedSetGenreIds} onApply={onGenresApply} />
         </div>
     );
 }

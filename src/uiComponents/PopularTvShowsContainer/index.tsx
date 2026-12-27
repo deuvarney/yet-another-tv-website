@@ -1,7 +1,6 @@
 
 
 import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Flame, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
@@ -24,6 +23,7 @@ import './styles.scss';
 import { SHOW_FILTER_TYPE, type Show } from '@/types/themoviedbTypes';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import ShowListFilters from './ShowListFilters';
+import ShowTypeSwitch from './ShowTypeSwitch';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { selectIsHomeFiltersEnabled } from '../AppContainer/selectors';
 import { useI18n } from '@/i18n';
@@ -61,7 +61,6 @@ const ShowCard = memo(function ShowCard({ show, index, isRevealed, onSettled }: 
 });
 
 function ShowsGridView(props: ShowsGridViewProps) {
-    const { t } = useI18n();
     // Posters arrive in whatever order the network delivers them. Reveal cards strictly in grid order instead: a card is
     // shown only once it and every card before it are ready, so a poster further down never appears before the ones above it.
     const [settledIds, setSettledIds] = useState<ReadonlySet<number>>(() => new Set());
@@ -87,12 +86,13 @@ function ShowsGridView(props: ShowsGridViewProps) {
           <BackdropMosaic backdropPaths={backdropPaths} />
           <div className="sticky-toolbar tv-series-toolbar" {...toolbarProps}>
             <div className="tv-series-filters">
-                <div className="show-type-switch" role="group" aria-label={t('home.showList')} data-selected={props.isTrendingSelected ? 'trending' : 'popular'}>
-                    <span className="show-type-switch-thumb" aria-hidden="true" />
-                    <button type="button" aria-pressed={props.isPopularSelected} onClick={props.onPopularClicked}><Sparkles aria-hidden="true" />{t('home.popular')}</button>
-                    <button type="button" aria-pressed={props.isTrendingSelected} onClick={props.onTrendingClicked}><Flame aria-hidden="true" />{t('home.trending')}</button>
-                </div>
-                {/* Same row as the switch: right-aligned on wide screens, wrapping underneath on narrow ones */}
+                <ShowTypeSwitch
+                    isPopularSelected={props.isPopularSelected}
+                    isTrendingSelected={props.isTrendingSelected}
+                    onPopularClicked={props.onPopularClicked}
+                    onTrendingClicked={props.onTrendingClicked}
+                />
+                {/* Same row as the switch: right-aligned on wide screens, beside it (as icons when short of room) on narrow ones */}
                 {!!props.showHomeFilters && <ShowListFilters />}
             </div>
           </div>
