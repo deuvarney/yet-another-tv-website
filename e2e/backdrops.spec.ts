@@ -143,6 +143,11 @@ test.describe('backdrop mosaic behind the show list', () => {
     });
     /** The sawtooth the layer must follow (the same as parallaxOffset): up at 0.3 of the scroll, starting over after one period */
     const sawtooth = (scrollY: number, period: number) => -((scrollY * SPEED) % period);
+    /** The layer is where the sawtooth puts it for the scroll position the page has reached (it follows a frame or so after scrollTo) */
+    const expectLayerAtScroll = (page: Page, period: number, scrollY: number) => expect.poll(async () => {
+        const now = await layerState(page);
+        return now.scrollY === scrollY ? Math.abs(now.top - sawtooth(now.scrollY, period)) : Infinity;
+    }, { message: `layer position at scroll ${scrollY}` }).toBeLessThan(1);
     async function expectFollowsSawtooth(page: Page, period: 'rect' | 'rounded') {
         const first = await layerState(page);
         const p = period === 'rect' ? first.period : first.offsetHeight;
@@ -150,10 +155,7 @@ test.describe('backdrop mosaic behind the show list', () => {
         // Top, a few px into the first trip, either side of the first two wraps (going down), and back up across the second wrap
         for (const y of [0, 400, Math.round(trip) - 30, Math.round(trip) + 30, Math.round(2 * trip) - 5, Math.round(2 * trip) + 700, Math.round(trip) + 30, Math.round(trip) - 30, 200]) {
             await page.evaluate((to) => window.scrollTo(0, to), y);
-            await expect.poll(async () => {
-                const now = await layerState(page);
-                return Math.abs(now.top - sawtooth(now.scrollY, p));
-            }, { message: `layer position at scroll ${y}` }).toBeLessThan(1);
+            await expectLayerAtScroll(page, p, y);
             expect((await layerState(page)).scrollY).toBeCloseTo(y, 0);
         }
     }
@@ -173,15 +175,18 @@ test.describe('backdrop mosaic behind the show list', () => {
         await tallPage(page);
         const tileAtCentre = () => page.evaluate(() => {
             const x = innerWidth / 2, y = innerHeight * 0.45;
-            const tile = [...document.querySelectorAll<HTMLElement>('.BackdropMosaic-tile')].find((el) => { const r = el.getBoundingClientRect(); return r.left <= x && r.right >= x && r.top <= y && r.bottom >= y; });
+            // The tile whose middle is nearest the point (the point itself can fall in the gap between two bands)
+            const tile = [...document.querySelectorAll<HTMLElement>('.BackdropMosaic-tile')].filter((el) => { const r = el.getBoundingClientRect(); return r.left <= x && r.right >= x; })
+                .sort((a, b) => { const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - y); }; return mid(a) - mid(b); })[0];
             return { repeat: tile?.dataset.repeat, tile: tile?.dataset.tile, top: tile?.getBoundingClientRect().top ?? 0, first: (document.querySelector('.BackdropMosaic-repeat .BackdropMosaic-tile') as HTMLElement).dataset.repeat };
         });
         const { period } = await layerState(page);
         const boundary = Math.ceil(period / SPEED);
         await page.evaluate((to) => window.scrollTo(0, to), boundary - 4);
-        await expect.poll(async () => (await layerState(page)).scrollY).toBe(boundary - 4);
+        await expectLayerAtScroll(page, period, boundary - 4);
         const before = await tileAtCentre();
         await page.evaluate((to) => window.scrollTo(0, to), boundary + 4);
+        await expectLayerAtScroll(page, period, boundary + 4);
         // The repeats have swapped places (the first in the layer is the other one)...
         await expect.poll(async () => (await tileAtCentre()).first).not.toBe(before.first);
         const after = await tileAtCentre();
@@ -190,6 +195,7 @@ test.describe('backdrop mosaic behind the show list', () => {
         expect(before.top - after.top).toBeCloseTo(8 * SPEED, 0);
         // and back up across it
         await page.evaluate((to) => window.scrollTo(0, to), boundary - 4);
+        await expectLayerAtScroll(page, period, boundary - 4);
         await expect.poll(async () => (await tileAtCentre()).first).toBe(before.first);
         const back = await tileAtCentre();
         expect([back.repeat, back.tile]).toEqual([before.repeat, before.tile]);
