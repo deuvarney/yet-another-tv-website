@@ -70,8 +70,8 @@ export function PeopleCarousel(props: PeopleListProps) {
 
                     }
                 </CarouselContent>
-                <CarouselPrevious className='people-nav people-nav-prev' variant='ghost' onClick={paging.onPrevious} />
-                <CarouselNext className='people-nav people-nav-next' variant='ghost' onClick={paging.onNext} />
+                <CarouselPrevious className='people-nav people-nav-prev translate-y-0' variant='ghost' onClick={paging.onPrevious} />
+                <CarouselNext className='people-nav people-nav-next translate-y-0' variant='ghost' onClick={paging.onNext} />
             </Carousel>
 
         </div>
