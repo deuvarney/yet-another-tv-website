@@ -4,6 +4,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { store } from '../src/store/configureStore';
 import { LOCALES, setLocale, type LocaleCode } from '../src/i18n';
+import { SiteDirection } from '../src/i18n/Direction';
 
 // The same global styles as the app (src/main.tsx), so stories look like the site and not like an unstyled page
 import '../src/index.css';
@@ -25,12 +26,14 @@ const withCalm: Decorator = (Story, context) => (
 /** The providers the app has around every component */
 const withProviders: Decorator = (Story) => (
   <Provider store={store}>
+    <SiteDirection>
     <MemoryRouter>
       {/* The page surface the components sit on in the app (its background colour comes from this class) */}
       <div className="AppContainer" style={{ minHeight: 0, height: 'auto', padding: 16, display: 'block' }}>
         <Story />
       </div>
     </MemoryRouter>
+    </SiteDirection>
   </Provider>
 );
 

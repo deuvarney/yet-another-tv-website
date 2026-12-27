@@ -27,14 +27,13 @@ interface ChoiceFilterProps {
  */
 export default function ChoiceFilter(props: ChoiceFilterProps) {
     const { title, icon: Icon, options, value, defaultValue, onChange } = props;
-    const { t, dir } = useI18n();
+    const { t } = useI18n();
     const { label, short, isActive } = choiceSummary(options, value, defaultValue);
     const name = t('searchResults.chipValue', { name: title, value: label });
 
     return (
         // Not modal, like the other filter panels: the page keeps its scrollbar (and so its width) while the panel is open.
-        // dir: the menu is portalled out of the page and Radix would otherwise draw it left to right (Arabic: radio marks on the wrong side)
-        <DropdownMenu modal={false} dir={dir}>
+        <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
                 <button type="button" className="filter-chip choice-chip" title={name} data-active={isActive ? 'true' : undefined}>
                     <Icon className="filter-chip-icon" aria-hidden="true" />

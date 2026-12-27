@@ -58,4 +58,11 @@ export const Episodes: Story = {
 };
 
 /** The names follow the language; the layout flips for right to left (the green bar moves to the start edge) */
-export const Arabic: Story = { globals: { locale: 'ar' } };
+export const Arabic: Story = {
+  globals: { locale: 'ar' },
+  // The list is in a portal outside the page: it takes its direction from the site's DirectionProvider (src/i18n/Direction.tsx)
+  play: async (context) => {
+    await meta.play(context);
+    await expect(screen.getByRole('menu')).toHaveAttribute('dir', 'rtl');
+  },
+};
