@@ -84,6 +84,11 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 ### Backdrop mosaic
 - `src/uiComponents/base/BackdropMosaic` (behind the home list): pictures are **drawn on `<canvas>`**, not set as CSS backgrounds, on purpose: browsers treat large background images as the page's main content (LCP) and these arrive late (measured: a 0.75 s LCP regression on slow 4G). Keep it that way. It must stay hidden from assistive technology, still in Calm mode (no rotation, no parallax), and the scrim in its stylesheet is what keeps the Popular/Trending switch readable over bright pictures.
 
+### Page name in the header
+- On the show, season and episode pages the header swaps the search bar for a trail naming the page once the page's `<h1>` has scrolled away (`src/uiComponents/HeaderTrail`). A page opts in by putting the ref from `useHeaderPage(...)` on its `<h1>` (pass `null` while loading);
+  `HeaderSlot` (in `AppContainer`) stacks the bar and the trail in **one grid cell**, so the header height, which feeds `--app-header-height`, never changes. Keep it that way. The bar is never swapped out while focus is inside it, and the hidden bar stays focusable (focus brings it back).
+  In e2e tests click the trail with a real mouse click (see `tap` in `e2e/header-title.spec.ts`): Playwright's `click()` scrolls sticky elements to the top.
+
 ### Service worker
 - `src/sw.ts` (built by `vite-plugin-pwa`, `injectManifest`); which requests it handles is in `src/sw/routes.ts` (unit tested). It is registered in production builds only, by the update notice in
   `src/uiComponents/Pwa` (`UpdateNotice`). A new version waits until the visitor reloads (`registerType: 'prompt'`).

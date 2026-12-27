@@ -16,6 +16,8 @@
   "noKey.note": "Hinweis: Dieser Schlüssel wird nicht an den Server weitergegeben und nur verwendet, um Anfragen an die TMDB-API über deinen Browser zu senden. Details findest du in den <link>Nutzungsbedingungen</link>.",
   "noKey.add": "API-Schlüssel hinzufügen",
   "header.home": "Startseite",
+  "header.trailLabel": "Wo du bist",
+  "header.search": "Suchen",
   "footer.tmdb": "Dieses Produkt nutzt die TMDB-API, wird aber von <link>TMDB</link> weder unterstützt noch zertifiziert.",
   "settings.open": "Einstellungen öffnen",
   "settings.openDemo": "Einstellungen öffnen (Demo-Modus: API-Schlüssel hinzufügen für Live-Daten)",

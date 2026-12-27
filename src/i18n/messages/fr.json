@@ -16,6 +16,8 @@
   "noKey.note": "Remarque : cette clé n'est pas transmise au serveur et sert uniquement à envoyer des requêtes à l'API TMDB depuis votre navigateur. Pour en savoir plus, lisez la <link>politique d'utilisation</link>.",
   "noKey.add": "Ajouter une clé d'API",
   "header.home": "Accueil",
+  "header.trailLabel": "Où vous êtes",
+  "header.search": "Rechercher",
   "footer.tmdb": "Ce produit utilise l'API TMDB mais n'est ni approuvé ni certifié par <link>TMDB</link>.",
   "settings.open": "Ouvrir les paramètres",
   "settings.openDemo": "Ouvrir les paramètres (mode démo : ajoutez une clé d'API pour des données en direct)",

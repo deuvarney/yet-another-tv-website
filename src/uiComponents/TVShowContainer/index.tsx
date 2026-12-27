@@ -21,6 +21,7 @@ import { useScreenWidth } from '@/hooks/useScreenWidth';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import PageHero from '../base/PageHero';
 import { HeroMenu } from '../base/PageHero/trail';
+import { useHeaderPage } from '../HeaderTrail';
 import ImageLoader from '../base/ImageLoader';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { formatCountdown, formatLongDate, formatRuntime } from '@/utils/formatAirDate';
@@ -110,6 +111,9 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     const createdByIds = createdBy.map((person) => person.id);
     const crew = (castLoaded ? castState.crew : []).filter((person) => !createdByIds.includes(person.id ?? -1));
 
+    // Once the title below has scrolled away, the header names the show
+    const headingRef = useHeaderPage(isLoading ? null : { showId, showName: name });
+
     const now = new Date().getTime();
     const seasonsList = seasons.map((season: Season) => {
         const hasAired = !!season.air_date && new Date(season.air_date).getTime() < now;
@@ -180,7 +184,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                     </div>
                                 )}
                                 <div className="show-hero-info">
-                                    <h1 className="page-hero-title">{name}</h1>
+                                    <h1 className="page-hero-title" ref={headingRef}>{name}</h1>
                                     {!!tagline && <p className="show-hero-tagline">{tagline}</p>}
 
                                     <ul className="page-hero-chips">

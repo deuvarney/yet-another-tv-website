@@ -50,8 +50,8 @@ body {
     }
   }
 
+  // The search bar's cell is .app-header-slot (HeaderTrail/styles.scss), which also holds the page-name trail
   &-search {
-    grid-area: search;
     min-width: 0;
   }
 

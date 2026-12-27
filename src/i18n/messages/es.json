@@ -16,6 +16,8 @@
   "noKey.note": "Nota: esta clave no se comparte con el servidor y solo se usa para hacer solicitudes a la API de TMDB desde tu navegador. Para más detalles, lee la <link>política de uso</link>.",
   "noKey.add": "Añadir clave de API",
   "header.home": "Inicio",
+  "header.trailLabel": "Dónde estás",
+  "header.search": "Buscar",
   "footer.tmdb": "Este producto usa la API de TMDB, pero no está respaldado ni certificado por <link>TMDB</link>.",
   "settings.open": "Abrir ajustes",
   "settings.openDemo": "Abrir ajustes (modo demo: añade una clave de API para ver datos en vivo)",

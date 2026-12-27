@@ -1,0 +1,154 @@
+// The header's middle cell: the search bar and, on show/season/episode pages, a trail that takes its place once the page's own title
+// has scrolled away. Both sit in the same grid cell, so the header is the same height whichever is showing.
+.app-header-slot {
+  grid-area: search;
+  min-width: 0;
+  display: grid;
+  align-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+}
+
+// The same movement as the toolbars that tuck away on scroll (.sticky-toolbar in index.css). Calm mode drops the transition globally.
+.app-header-slot-search,
+.app-header-trail {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s;
+}
+
+.app-header-slot[data-trail='on'] > .app-header-slot-search {
+  opacity: 0;
+  transform: translateY(-10px);
+  // Still in the tab order: focusing the input brings the bar back
+  pointer-events: none;
+}
+
+.app-header-trail {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  max-width: 800px;
+  margin: 4px auto;
+  padding-inline: 1.6rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  @media (min-width: 768px) {
+    width: 80%;
+  }
+
+  &[data-faded='true'] {
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+  }
+
+  &-list {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 1.6rem;
+    line-height: 4rem;
+
+    @media (max-width: 767px) {
+      font-size: 1.4rem;
+    }
+  }
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+    // On a narrow screen something has to give: the show name goes first, then the page you are on. A season is short, so it stays.
+    flex: 0 1 auto;
+
+    &[data-part='show'] {
+      flex-shrink: 4;
+      min-width: 5.5rem;
+    }
+
+    &[data-part='season']:not([data-current='true']) {
+      flex-shrink: 0;
+      max-width: 45%;
+    }
+
+    a,
+    button {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--yatw-text-soft);
+      font: inherit;
+      border-radius: 6px;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #fff;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--yatw-accent);
+        outline-offset: 2px;
+      }
+    }
+
+    // A bare <button> would take the global grey fill and blue hover border (index.css)
+    button {
+      padding: 0;
+      background: transparent;
+      border: 0;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    &[data-current='true'] a,
+    &[data-current='true'] button {
+      color: #fff;
+      font-weight: 700;
+    }
+  }
+
+  &-sep {
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    opacity: 0.5;
+  }
+
+  &-search {
+    flex-shrink: 0;
+    width: 3.2rem;
+    height: 3.2rem;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--yatw-text-strong);
+
+    svg {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    &:hover {
+      background: rgba(90, 169, 245, 0.3);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--yatw-accent);
+      outline-offset: 2px;
+    }
+  }
+}
