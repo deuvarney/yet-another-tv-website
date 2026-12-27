@@ -17,6 +17,7 @@ import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
 
 import PageHero from '../base/PageHero';
 import { HeroMenu, HeroTrail } from '../base/PageHero/trail';
+import { useHeaderPage } from '../HeaderTrail';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
 import { EpisodeVideosResponse, Video } from '@/modules/moviedb-promise-main/src';
@@ -149,6 +150,9 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const previousEpisode = selectedIndex > 0 ? episodes[selectedIndex - 1] : undefined;
     const nextEpisode = selectedIndex >= 0 ? episodes[selectedIndex + 1] : undefined;
     const isLoading = loadedKey !== `${showId}/${seasonNumber}` || !tvShow.name || !selectedEpisode.id;
+
+    // Once the title below has scrolled away, the header names the show, season and episode
+    const headingRef = useHeaderPage(isLoading ? null : { showId, showName: tvShow.name, seasonNumber, seasonName, episodeNumber: selectedEpisode.episode_number, episodeName: selectedEpisode.name });
     const isUpcoming = !!selectedEpisode.air_date && new Date(selectedEpisode.air_date).getTime() > currentDate;
 
     const title = (tvShow?.name && Number.isInteger(seasonNumber) && Number.isInteger(selectedEpisode.episode_number) && selectedEpisode.name)
@@ -182,7 +186,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                     <>
                         <PageHero image={selectedEpisode.still_path ? `https://image.tmdb.org/t/p/original${selectedEpisode.still_path}` : (tvShow.backdrop_path ? `https://image.tmdb.org/t/p/w1280${tvShow.backdrop_path}` : undefined)} className="episode-hero">
                             <HeroTrail showId={showId} showName={tvShow.name} seasonNumber={seasonNumber} seasonName={seasonName} />
-                            <h1 className="page-hero-title">{episodeTitle(selectedEpisode.name, selectedEpisode.episode_number, t)}</h1>
+                            <h1 className="page-hero-title" ref={headingRef}>{episodeTitle(selectedEpisode.name, selectedEpisode.episode_number, t)}</h1>
                             <ul className="page-hero-chips">
                                 <li className="hero-chip" data-tone="accent">{t('episode.chip', { season: seasonNumber, episode: selectedEpisode.episode_number ?? 0 })}</li>
                                 {!!selectedEpisode.air_date && <li className="hero-chip"><CalendarDays aria-hidden="true" />{isUpcoming ? t('airs.visible', { date: formatLongDate(selectedEpisode.air_date) }) : formatLongDate(selectedEpisode.air_date)}</li>}

@@ -21,6 +21,7 @@ import { type CarouselApi } from "@/components/ui/carousel"
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import PageHero from '../base/PageHero';
 import { HeroMenu, HeroTrail, SeasonSwitcher } from '../base/PageHero/trail';
+import { useHeaderPage } from '../HeaderTrail';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { Poster, TvSeasonImagesResponse, Video, VideosResponse } from '@/modules/moviedb-promise-main/src';
 import BackgroundPageImages from '../base/BackgroundPageImages';
@@ -232,6 +233,9 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const lastEpisode = season?.episodes?.at(-1);
     const statusText = getStatusText(season, currentDate, lastEpisode)
     const isLoading = loadedKey !== `${showId}/${seasonNumber}` || !tvShow.name;
+
+    // Once the title below has scrolled away, the header names the show and season
+    const headingRef = useHeaderPage(isLoading ? null : { showId, showName: tvShow.name, seasonNumber, seasonName });
     const pageKey = `${showId}/${seasonNumber}`;
     const hasLittleContent = !seasonOverview && englishPosters.length === 0;
     const previewCount = (gridColumns || 4) * EPISODE_PREVIEW_ROWS;
@@ -273,7 +277,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                             <HeroTrail showId={showId} showName={tvShow.name} backOnly>
                                 <SeasonSwitcher showId={showId} seasons={tvShow.seasons as Season[] | undefined} currentSeasonNumber={seasonNumber} />
                             </HeroTrail>
-                            <h1 className="page-hero-title">{seasonTitle(seasonName, seasonNumber, t)}</h1>
+                            <h1 className="page-hero-title" ref={headingRef}>{seasonTitle(seasonName, seasonNumber, t)}</h1>
                             <ul className="page-hero-chips">
                                 {!!statusText && <li className="hero-chip" data-tone={statusText === 'season.airingNow' ? 'live' : undefined}>{t(statusText)}</li>}
                                 {!!season?.air_date && <li className="hero-chip"><CalendarDays aria-hidden="true" />{formatLongDate(season.air_date)}</li>}

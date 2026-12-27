@@ -11,6 +11,21 @@ test.describe('accessibility scans (axe)', () => {
         await expectNoViolations(page);
     });
     test('episode', async ({ page }) => { await page.goto('show/9001/season/2/episode/1'); await expect(page.getByText('What happens in episode 1 of season 2.')).toBeVisible(); await expectNoViolations(page); });
+    test('season scrolled down, with the page name in the header', async ({ page }) => {
+        await page.goto('show/9001/season/2');
+        await expect(page.getByRole('heading', { level: 1, name: 'Season 2' })).toBeVisible();
+        await page.evaluate(() => window.scrollTo(0, 1000));
+        await expect(page.getByRole('navigation', { name: 'Where you are' })).toHaveCSS('opacity', '1');
+        await expectNoViolations(page);
+    });
+    test('show scrolled down in Arabic, with the page name in the header', async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem('language', 'ar'));
+        await page.goto('show/9001');
+        await expect(page.locator('h1')).toBeVisible();
+        await page.evaluate(() => window.scrollTo(0, 1000));
+        await expect(page.locator('.app-header-trail')).toHaveCSS('opacity', '1');
+        await expectNoViolations(page);
+    });
     test('search results page', async ({ page }) => { await page.goto('search?q=harbor'); await expect(page.getByText('A fishing town keeps a promise')).toBeVisible(); await expectNoViolations(page); });
     test('search dropdown', async ({ page }) => {
         await page.goto('./');

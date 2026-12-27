@@ -16,6 +16,8 @@
   "noKey.note": "注: このキーはサーバーには共有されず、ブラウザから TMDB API にリクエストを送るためだけに使われます。詳しくは<link>利用ポリシー</link>をご覧ください。",
   "noKey.add": "API キーを追加",
   "header.home": "ホーム",
+  "header.trailLabel": "現在の場所",
+  "header.search": "検索",
   "footer.tmdb": "この製品は TMDB API を使用していますが、<link>TMDB</link> による承認や認定を受けたものではありません。",
   "settings.open": "設定を開く",
   "settings.openDemo": "設定を開く（デモモード: API キーを追加すると最新データが見られます）",

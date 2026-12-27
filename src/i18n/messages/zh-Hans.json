@@ -16,6 +16,8 @@
   "noKey.note": "注意：此密钥不会共享给服务器，仅用于通过您的浏览器向 TMDB API 发送请求。详情请阅读<link>使用政策</link>。",
   "noKey.add": "添加 API 密钥",
   "header.home": "首页",
+  "header.trailLabel": "当前位置",
+  "header.search": "搜索",
   "footer.tmdb": "本产品使用 TMDB API，但未获得 <link>TMDB</link> 的认可或认证。",
   "settings.open": "打开设置",
   "settings.openDemo": "打开设置（演示模式：添加 API 密钥以查看实时数据）",

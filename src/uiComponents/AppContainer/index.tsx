@@ -3,6 +3,7 @@ import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { useI18n } from '@/i18n';
 
 import SearchMovieContainer from '../SearchContainer';
+import { HeaderSlot } from '../HeaderTrail';
 import './styles.scss';
 import Settings from '../Settings';
 import LanguageMenu from '../LanguageMenu';
@@ -154,9 +155,11 @@ function AppContainerContent(props: AppContainerContentProps) {
                 <Link aria-label={t('header.home')} className='app-header-logo' to="/"><YATWLogo className='h-12 pt-1' /></Link>
                 {
                     !!showSearchBar &&
-                    <nav className="app-header-search">
-                        <SearchMovieContainer enabled={hasData} />
-                    </nav>
+                    <HeaderSlot>
+                        <nav className="app-header-search">
+                            <SearchMovieContainer enabled={hasData} />
+                        </nav>
+                    </HeaderSlot>
                 }
                 <div className="app-header-actions"><DemoPill /><LanguageMenu /><Settings /></div>
             </header>
