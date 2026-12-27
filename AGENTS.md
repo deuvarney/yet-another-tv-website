@@ -92,6 +92,14 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 ### Runtime and dependencies
 - Node is pinned to 26 (`.nvmrc`, CI; `engines` allows 22.19+, the minimum the dev tools need). When the next LTS arrives, change `.nvmrc`, both `node-version` lines in `.github/workflows/`, `engines` and the `@types/node` major together: Dependabot ignores `@types/node` major bumps so the types stay matched to the runtime.
 
+### Every feature has an offline equivalent
+The site has three modes: live data with a key, **demo mode** (the saved snapshot, no key) and **offline** (the service worker cache). A new feature must behave sensibly in all three, or say honestly why it can't. Checklist for every feature pull request:
+1. **Demo snapshot:** a new TMDB endpoint goes into **both** `scripts/buildDemoData.mjs` and `src/services/demo/demoClient.ts` ([docs/demo-mode.md](docs/demo-mode.md), "When you add a feature"). Check the page in demo mode.
+2. **Offline:** say how the data and assets are cached (precache, runtime cache, or "not cached because ..."; see Service worker above). Test it like `e2e/offline.spec.ts`: load online, go offline, reload.
+3. **A fallback, not a blank:** when something is missing offline or from the snapshot, show the existing notices ("That one isn't in the demo", the offline notice), never an empty or broken area.
+4. **Saved user data** (watchlist, settings, filters) stays in `localStorage` and works with no network.
+5. **One browser test** for the offline or demo behaviour, or a line in the pull request saying why it does not apply.
+
 ## CI and pull requests
 - `main` is protected: the `check` job (`.github/workflows/ci.yml`) must pass. It runs lint, typecheck, unit tests, build, browser tests, Lighthouse and `yarn audit` of production dependencies.
 - The `skip-e2e` label skips only the browser tests and Lighthouse. **Only a person adds it**: never add it to get your own change through. Skipped pull requests are marked `e2e-not-run`.
