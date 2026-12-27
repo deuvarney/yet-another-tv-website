@@ -159,6 +159,7 @@
   "episode.next": "下一集",
   "episode.latest": "最新剧集",
   "season.number": "第 {number} 季",
+  "season.specials": "特别篇",
   "airs.sr": "播出日期：{date}",
   "airs.visible": "播出：{date}",
   "season.airingNow": "正在播出",

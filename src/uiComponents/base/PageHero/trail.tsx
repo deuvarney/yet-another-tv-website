@@ -3,6 +3,7 @@ import { ArrowLeft, Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal } from '@radix-ui/react-dropdown-menu';
 import type { Season } from '@/types/themoviedbTypes';
 import { useI18n } from '@/i18n';
+import { seasonTitle } from '@/utils/names';
 
 interface HeroTrailProps {
     showId: number | string;
@@ -28,7 +29,7 @@ export function HeroTrail(props: HeroTrailProps) {
             {seasonNumber !== undefined && !backOnly && (
                 <>
                     <ChevronRight className="page-hero-eyebrow-sep rtl:-scale-x-100" aria-hidden="true" />
-                    <Link to={`/show/${showId}/season/${seasonNumber}`}>{seasonName || t('season.number', { number: seasonNumber })}</Link>
+                    <Link to={`/show/${showId}/season/${seasonNumber}`}>{seasonTitle(seasonName, seasonNumber, t)}</Link>
                 </>
             )}
             {children}
@@ -117,7 +118,7 @@ export function SeasonSwitcher(props: SeasonSwitcherProps) {
             items={seasons.map((season) => ({
                 key: season.id ?? season.season_number ?? 0,
                 to: `/show/${showId}/season/${season.season_number}`,
-                label: season.name || t('season.number', { number: season.season_number ?? 0 }),
+                label: seasonTitle(season.name, season.season_number ?? 0, t),
                 meta: [season.episode_count ? t('season.episodeCount', { count: season.episode_count }) : '', season.air_date?.slice(0, 4)].filter(Boolean).join(' · '),
                 active: season.season_number === currentSeasonNumber,
             }))}

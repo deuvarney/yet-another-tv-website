@@ -159,6 +159,7 @@
   "episode.next": "Next episode",
   "episode.latest": "Latest episodes",
   "season.number": "Season {number}",
+  "season.specials": "Specials",
   "airs.sr": "Airs on {date}",
   "airs.visible": "Airs {date}",
   "season.airingNow": "Airing now",
