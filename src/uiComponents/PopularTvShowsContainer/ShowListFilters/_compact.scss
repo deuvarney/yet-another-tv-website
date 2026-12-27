@@ -10,9 +10,9 @@
 
 // The filter chips with no text: an icon (and the count of selected items as a small badge on its corner) in a 44px touch target.
 // The text is still in the page, clipped, so it stays the button's accessible name; the button's title shows it to a mouse.
-// Include inside a container query, in the bar that holds the chips.
-@mixin filter-chips-icon-only {
-  .filter-chip {
+// Include inside a container query, in the bar that holds the chips. $chip: which chips (a selector), so a bar can compact some of them earlier than others.
+@mixin filter-chips-icon-only($chip: '.filter-chip') {
+  #{$chip} {
     position: relative;
     justify-content: center;
     gap: 0;
@@ -20,21 +20,21 @@
     min-height: 4.4rem;
     padding: 0;
 
-    &-icon {
+    .filter-chip-icon {
       display: block;
       width: 2rem;
       height: 2rem;
     }
 
-    &-text {
+    .filter-chip-text {
       @include visually-hidden;
     }
 
-    &-chevron {
+    .filter-chip-chevron {
       display: none;
     }
 
-    &-count {
+    .filter-chip-count {
       position: absolute;
       top: -0.4rem;
       inset-inline-end: -0.4rem;

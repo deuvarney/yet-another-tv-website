@@ -2,7 +2,8 @@
 
 // Filter bar above the search results (same chip look as the home page filters). The bar sticks under the header; the row inside keeps its own entrance animation
 // It is a size container: on a narrow screen the bar tightens before it wraps (the same steps as the home toolbar): no "Filter" label and the
-// chips as icons, then the two selects show an icon instead of their name (the name stays for screen readers).
+// three list chips as icons, then (a phone) Rating and Sort become icons too, with the choice as a small badge, and Clear is an icon, so
+// the whole bar is one row of 44px buttons at 360px.
 .search-filters-bar {
   container-type: inline-size;
   padding: 0.8rem 0 0.8rem;
@@ -27,25 +28,33 @@
       display: none;
     }
 
-    @include compact.filter-chips-icon-only;
+    // Rating and Sort keep their text ("Rating: 7+") a while longer: it is the value that matters there
+    @include compact.filter-chips-icon-only('.filter-chip:not(.choice-chip)');
   }
 
   @container (max-width: 700px) {
-    .search-select {
-      min-height: 4.4rem;
-      padding-inline: 1.2rem 0.4rem;
-    }
+    @include compact.filter-chips-icon-only('.choice-chip');
 
-    .search-select-icon {
-      display: block;
-    }
-
-    .search-select-text {
-      @include compact.visually-hidden;
+    // The short form of the choice ("7+", "Top") as a badge on the icon; none while it is the default
+    .choice-chip .choice-chip-badge {
+      display: inline-grid;
     }
 
     .search-filters-clear {
+      min-width: 4.4rem;
       min-height: 4.4rem;
+      padding: 0;
+      justify-content: center;
+      gap: 0;
+
+      svg {
+        width: 2rem;
+        height: 2rem;
+      }
+    }
+
+    .search-filters-clear-text {
+      @include compact.visually-hidden;
     }
 
     // The count of results has a line of its own rather than squeezing in beside the controls
@@ -81,55 +90,6 @@
 
     &:hover {
       background: rgba(90, 169, 245, 0.15);
-    }
-  }
-}
-
-// A native select styled like a chip, so it stays keyboard- and screen-reader-friendly
-.search-select {
-  position: relative; // the name, when it is hidden, is placed against it
-  display: inline-flex;
-  align-items: center;
-  gap: 0.8rem;
-  padding-block: 0.3rem;
-  padding-inline: 1.6rem 0.6rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.07);
-  font-size: 1.5rem;
-  color: var(--yatw-text-muted);
-  transition: border-color 0.2s, background-color 0.2s;
-
-  &:hover {
-    background: rgba(255, 255, 255, 0.13);
-  }
-
-  &:focus-within {
-    border-color: var(--yatw-accent);
-    box-shadow: 0 0 0 3px rgba(90, 169, 245, 0.22);
-  }
-
-  // Only shown when the bar is narrow and the name is hidden
-  &-icon {
-    display: none;
-    flex: none;
-    width: 1.8rem;
-    height: 1.8rem;
-  }
-
-  select {
-    padding: 0.5rem 0.4rem;
-    border: 0;
-    background: transparent;
-    font-size: 1.5rem;
-    font-weight: 500;
-    color: #e4e7ef;
-    outline: none;
-    cursor: pointer;
-
-    option {
-      background: #1c1f29;
-      color: #e4e7ef;
     }
   }
 }

@@ -6,6 +6,8 @@ import { genreName } from "@/constants/tvGenreMappings";
 import { useI18n } from "@/i18n";
 import { languageLabel } from "@/utils/languageLabel";
 import { ShowListFilterOption } from "../PopularTvShowsContainer/ShowListFilters";
+import ChoiceFilter from "./ChoiceFilter";
+import { DEFAULT_MIN_RATING, DEFAULT_SORT, hasCustomChoices, ratingChoices, sortChoices, type SortOrder } from "@/utils/searchChoices";
 import "./styles.scss";
 import { SearchedBarItem } from "../SearchContainer";
 import { DemoSearchNote } from "../DemoMode";
@@ -22,8 +24,6 @@ interface SearchListContainerProps {
     query: string;
 }
 
-type SortOrder = 'relevance' | 'rating' | 'newest';
-const MIN_RATINGS = [0, 6, 7, 8];
 // While filters hide most results, keep loading more pages (up to this many) so the list doesn't look empty
 const FILTER_AUTOLOAD_MIN_RESULTS = 12;
 const FILTER_AUTOLOAD_MAX_PAGES = 8;
@@ -41,8 +41,8 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
     const [genres, setGenres] = useState<Set<string>>(new Set());
     const [decades, setDecades] = useState<Set<string>>(new Set());
     const [languages, setLanguages] = useState<Set<string>>(new Set());
-    const [minRating, setMinRating] = useState(0);
-    const [sort, setSort] = useState<SortOrder>('relevance');
+    const [minRating, setMinRating] = useState(DEFAULT_MIN_RATING);
+    const [sort, setSort] = useState<SortOrder>(DEFAULT_SORT);
 
     // Options come from what's actually in the results, so every choice matches something
     const options = useMemo(() => {
@@ -75,7 +75,11 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
         return list;
     }, [results, genres, decades, languages, minRating, sort, t, formatLocale]);
 
-    const hasActiveFilters = genres.size > 0 || decades.size > 0 || languages.size > 0 || minRating > 0;
+    // Filters hide shows; the sort order only reorders them. The Clear button resets both
+    const hasActiveFilters = genres.size > 0 || decades.size > 0 || languages.size > 0 || minRating > DEFAULT_MIN_RATING;
+    const isCustomised = hasCustomChoices({ genres: genres.size, decades: decades.size, languages: languages.size, minRating, sort });
+    const ratingOptions = useMemo(() => ratingChoices(t), [t]);
+    const sortOptions = useMemo(() => sortChoices(t), [t]);
 
     // Few results survive the filters: pull in more pages (bounded), rather than leaving a short list that can't be scrolled
     useEffect(() => {
@@ -88,7 +92,8 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
         setGenres(new Set());
         setDecades(new Set());
         setLanguages(new Set());
-        setMinRating(0);
+        setMinRating(DEFAULT_MIN_RATING);
+        setSort(DEFAULT_SORT);
     }
 
     return (
@@ -103,21 +108,9 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
                     <ShowListFilterOption title={t('filters.genres')} icon={Tag} listSet={options.genres} activeItems={genres} onApply={setGenres} />
                     <ShowListFilterOption title={t('searchResults.decade')} icon={CalendarDays} listSet={options.decades} activeItems={decades} onApply={setDecades} />
                     <ShowListFilterOption title={t('filters.language')} icon={Languages} listSet={options.languages} activeItems={languages} onApply={setLanguages} />
-                    <label className="search-select">
-                        <Star className="search-select-icon" aria-hidden="true" /><span className="search-select-text">{t('searchResults.rating')}</span>
-                        <select value={minRating} onChange={(evt) => setMinRating(Number(evt.target.value))}>
-                            {MIN_RATINGS.map((rating) => <option key={rating} value={rating}>{rating ? t('searchResults.ratingMin', { rating }) : t('searchResults.any')}</option>)}
-                        </select>
-                    </label>
-                    <label className="search-select">
-                        <ArrowUpDown className="search-select-icon" aria-hidden="true" /><span className="search-select-text">{t('searchResults.sort')}</span>
-                        <select value={sort} onChange={(evt) => setSort(evt.target.value as SortOrder)}>
-                            <option value="relevance">{t('searchResults.sortRelevance')}</option>
-                            <option value="rating">{t('searchResults.sortRating')}</option>
-                            <option value="newest">{t('searchResults.sortNewest')}</option>
-                        </select>
-                    </label>
-                    {hasActiveFilters && <button type="button" className="search-filters-clear" onClick={clearAll}><X aria-hidden="true" />{t('common.clear')}</button>}
+                    <ChoiceFilter title={t('searchResults.rating')} icon={Star} options={ratingOptions} value={String(minRating)} defaultValue={String(DEFAULT_MIN_RATING)} onChange={(value) => setMinRating(Number(value))} />
+                    <ChoiceFilter title={t('searchResults.sort')} icon={ArrowUpDown} options={sortOptions} value={sort} defaultValue={DEFAULT_SORT} onChange={(value) => setSort(value as SortOrder)} />
+                    {isCustomised && <button type="button" className="search-filters-clear" onClick={clearAll}><X aria-hidden="true" /><span className="search-filters-clear-text">{t('common.clear')}</span></button>}
                     <span className="search-filters-count" aria-live="polite">{hasActiveFilters ? t('searchResults.shownOf', { count: filtered.length, total: results.length }) : t('searchResults.shown', { count: results.length })}</span>
                 </div>
                 </div>

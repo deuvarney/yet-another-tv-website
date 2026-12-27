@@ -172,13 +172,13 @@ test.describe('Calm mode', () => {
 });
 
 test.describe('the search page filter bar', () => {
-    test('is icons on a phone, with the same names, in two rows at most, and still filters', async ({ page }) => {
+    test('is icons on a phone, with the same names, and still filters', async ({ page }) => {
         await page.setViewportSize(PHONE);
         await page.goto('search?q=e');
         const bar = page.locator('.search-filters');
         await expect(bar).toBeVisible();
         await settled(page);
-        const chips = bar.locator('.filter-chip');
+        const chips = bar.locator('.filter-chip:not(.choice-chip)');
         await expect(chips).toHaveCount(3);
         const tops = new Set<number>();
         for (const [index, name] of ['Genres', 'Decade', 'Language'].entries()) {
@@ -190,15 +190,16 @@ test.describe('the search page filter bar', () => {
             expect(height).toBeGreaterThanOrEqual(43.9);
             tops.add(Math.round(y));
         }
-        expect(tops.size, 'the three chips share a row').toBe(1);
-        // The selects show an icon instead of their name, which stays as their name
-        for (const name of ['Rating', 'Sort']) {
-            const select = page.getByRole('combobox', { name: new RegExp(name) });
-            await expect(select).toBeVisible();
-            expect((await box(select.locator('xpath=..').locator('.search-select-text'))).width).toBeLessThanOrEqual(1);
+        // Rating and Sort are icons too, with the same names (and one row with the chips: see search-panels.spec.ts)
+        for (const name of [/^Rating/, /^Sort/]) {
+            const button = bar.getByRole('button', { name });
+            await expect(button).toBeVisible();
+            expect((await box(button.locator('.filter-chip-text'))).width).toBeLessThanOrEqual(1);
+            tops.add(Math.round((await box(button)).y));
         }
-        // Before: Filter label, three chips and two selects took four rows at this width
-        expect((await box(bar)).height).toBeLessThan(160);
+        expect(tops.size, 'the five buttons share a row').toBe(1);
+        // Before: Filter label, three chips and two selects took four rows at this width; now it is one row (the count of results is under it)
+        expect((await box(bar)).height).toBeLessThan(90);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
         await chips.nth(0).click();

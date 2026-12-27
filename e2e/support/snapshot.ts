@@ -26,6 +26,8 @@ interface ShowSpec {
     language: string;
     firstAired: string;
     popularity: number;
+    /** The average rating in the search results: they differ, so the Rating filter and the Sort order have something to do */
+    rating: number;
     /** Episodes per season, and the air date of the first episode of each */
     seasons: Array<{ episodes: number; start: string; undated?: boolean }>;
     status: string;
@@ -34,18 +36,18 @@ interface ShowSpec {
 const SHOWS: ShowSpec[] = [
     {
         id: 9001, name: 'The Lighthouse Keepers', overview: 'Two sisters inherit a lighthouse and the secrets in its cellar.',
-        genres: [{ id: 18, name: 'Drama' }, { id: 9648, name: 'Mystery' }], country: 'GB', language: 'en', firstAired: '2025-03-04', popularity: 300,
+        genres: [{ id: 18, name: 'Drama' }, { id: 9648, name: 'Mystery' }], country: 'GB', language: 'en', firstAired: '2025-03-04', popularity: 300, rating: 7.2,
         // Season 2: two episodes are out, the third is on 2026-12-20 (5 days after TODAY). Season 3 is announced: it starts in 2027.
         seasons: [{ episodes: 4, start: '2025-03-04' }, { episodes: 3, start: '2026-12-06' }, { episodes: 5, start: '2027-03-01' }], status: 'Returning Series',
     },
     {
         id: 9002, name: 'Moonlit Bakery', overview: 'A night-shift bakery where every customer has a story.',
-        genres: [{ id: 35, name: 'Comedy' }], country: 'US', language: 'en', firstAired: '2024-09-10', popularity: 200,
+        genres: [{ id: 35, name: 'Comedy' }], country: 'US', language: 'en', firstAired: '2024-09-10', popularity: 200, rating: 8.1,
         seasons: [{ episodes: 2, start: '2024-09-10' }], status: 'Ended',
     },
     {
         id: 9003, name: 'Silent Harbor', overview: 'A fishing town keeps a promise nobody remembers making.',
-        genres: [{ id: 18, name: 'Drama' }], country: 'KR', language: 'ko', firstAired: '2023-05-01', popularity: 100,
+        genres: [{ id: 18, name: 'Drama' }], country: 'KR', language: 'ko', firstAired: '2023-05-01', popularity: 100, rating: 6.4,
         // Season 2 aired (it has episodes and a rating) but TMDB has no air date for it, as for some real seasons
         seasons: [{ episodes: 2, start: '2023-05-01' }, { episodes: 3, start: '2023-09-01', undated: true }], status: 'Ended',
     },
@@ -60,7 +62,7 @@ const addDays = (isoDate: string, days: number) => {
 const summary = (show: ShowSpec) => ({
     id: show.id, name: show.name, original_name: show.name, overview: show.overview, poster_path: `/poster${show.id}.jpg`, backdrop_path: `/backdrop${show.id}.jpg`,
     genre_ids: show.genres.map((genre) => genre.id), first_air_date: show.firstAired, original_language: show.language, origin_country: [show.country],
-    popularity: show.popularity, vote_average: 8.1, vote_count: 120,
+    popularity: show.popularity, vote_average: show.rating, vote_count: 120,
 });
 
 const episode = (show: ShowSpec, seasonNumber: number, number: number, airDate: string) => ({
