@@ -11,3 +11,16 @@
 @mixin bounce {
     animation: bounce 2s ease-in-out infinite;
   }
+
+// For an element that has useParallax's ref: where the browser can tie an animation to the page's scroll position the hook sets data-driver="scroll"
+// and the element drifts by the yatw-parallax animation (index.css), moved by the compositor in step with the page. Elsewhere (data-driver="js") the
+// element's own transform follows --parallax-y; in Calm mode (data-driver="still") nothing moves. `both`: held at either end of the range.
+@mixin parallax-drift {
+  @supports (animation-timeline: scroll()) {
+    &[data-driver='scroll'] {
+      animation: yatw-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 var(--parallax-range, 100000px);
+    }
+  }
+}

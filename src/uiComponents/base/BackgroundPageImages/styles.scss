@@ -1,3 +1,5 @@
+@use '../../AppContainer/Animations';
+
 .BackgroundPageImages {
     color: #efefef;
     display: flex;
@@ -11,12 +13,16 @@
 
     &-layer {
         position: fixed;
-        // Extra height at the top gives the layer room to drift without showing an edge
-        inset: -90px 0 0 0;
+        // Extra height at the bottom gives the layer room to drift up (see below) without showing an edge. Fixed to the window: its height is the
+        // window's (plus that room), not the page's, so the picture keeps its size however long the page gets.
+        inset: 0 0 -90px 0;
         z-index: -1;
         pointer-events: none;
-        transform: translate3d(0, calc(var(--parallax-y, 0px) * -1), 0);
         will-change: transform;
+        // Drifts up slower than the page (useParallax). The scroll-driven animation (index.css) moves it where it is supported, else --parallax-y does.
+        --parallax-sign: -1;
+        transform: translate3d(0, calc(var(--parallax-y, 0px) * -1), 0);
+        @include Animations.parallax-drift;
     }
 
     &-image {

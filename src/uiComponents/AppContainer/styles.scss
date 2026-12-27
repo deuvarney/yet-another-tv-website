@@ -81,8 +81,11 @@ body {
   flex-grow: 1;
 
   // Every route's page fades/rises in. The page root only remounts when the route changes (not for episode switches).
+  // Fill mode "backwards", not "both": the rise ends on a transform (none, but an animated one all the same), and a page that keeps one becomes the
+  // containing block of its position: fixed children, so the backdrops (home mosaic, show/season/episode picture) scrolled away with the page and were
+  // as tall as it, instead of staying put at the size of the window. "backwards" plays the same rise and leaves nothing behind.
   > * {
-    animation: yatw-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: yatw-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
   }
 }
 
