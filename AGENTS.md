@@ -84,6 +84,10 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 ### Backdrop mosaic
 - `src/uiComponents/base/BackdropMosaic` (behind the home list): pictures are **drawn on `<canvas>`**, not set as CSS backgrounds, on purpose: browsers treat large background images as the page's main content (LCP) and these arrive late (measured: a 0.75 s LCP regression on slow 4G). Keep it that way. It must stay hidden from assistive technology, still in Calm mode (no rotation, no parallax), and the scrim in its stylesheet is what keeps the Popular/Trending switch readable over bright pictures.
 
+### GPU cost of the lists
+- Do not put `backdrop-filter` (or other offscreen effects such as large `filter: blur`) on anything repeated per poster/card: the home list grows to hundreds of cards, and each blurred element is its own GPU pass. Measured on an M4 Max in Chrome (GPU process busy time while scrolling the list): blur on every rating pill 18 %, without it 10 %; it showed as lag on a 120 Hz display although the main thread was nearly idle. `e2e/performance.spec.ts` ("no poster card has a backdrop blur") guards it. One blurred panel (header, toolbar, dialog) is fine.
+- To measure it, record a trace in Chrome DevTools (Performance, with Screenshots off, they add GPU work) and look at the GPU process' `CrGpuMain` thread, or launch Playwright's `channel: 'chromium'` with `--use-angle=metal` (real GPU, headless) and trace `disabled-by-default-devtools.timeline`.
+
 ### Page name in the header
 - On the show, season and episode pages the header swaps the search bar for a trail naming the page once the page's `<h1>` has scrolled away (`src/uiComponents/HeaderTrail`). A page opts in by putting the ref from `useHeaderPage(...)` on its `<h1>` (pass `null` while loading);
   `HeaderSlot` (in `AppContainer`) stacks the bar and the trail in **one grid cell**, so the header height, which feeds `--app-header-height`, never changes. Keep it that way. The bar is never swapped out while focus is inside it, and the hidden bar stays focusable (focus brings it back).
