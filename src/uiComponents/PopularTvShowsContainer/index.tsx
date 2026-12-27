@@ -12,6 +12,7 @@ import BackdropMosaic from '../base/BackdropMosaic';
 import { ShowPeek } from './ShowPeek';
 import { useShowPeek } from './ShowPeek/useShowPeek';
 import { useGridColumns } from '@/hooks/useGridColumns';
+import { revealedUpTo, useFirstNearCard } from '@/hooks/useFirstNearCard';
 
 // import action Creators
 import { updateSelectedShowType, getShowTypeShows } from './actionCreators';
@@ -46,31 +47,34 @@ interface ShowCardProps {
     index: number;
     isRevealed: boolean;
     onSettled: (id: number) => void;
+    /** Ref for the card's element, so the list knows which cards are near the window */
+    observe: (element: HTMLElement | null) => void | (() => void);
 }
 
 /**
  * One poster in the list. Memoised: every poster that settles (and every 4 s timeout) re-renders the list, and on a long list that was
  * hundreds of cards each time. With the same props a card now skips it, so only the few at the edge of the reveal re-render.
  */
-const ShowCard = memo(function ShowCard({ show, index, isRevealed, onSettled }: ShowCardProps) {
+const ShowCard = memo(function ShowCard({ show, index, isRevealed, onSettled, observe }: ShowCardProps) {
     return (
-        <Link className='movie-item-link' to={`/show/${show.id}`} data-show-id={show.id} style={{ '--i': index % 20 } as CSSProperties}>
+        <Link ref={observe} className='movie-item-link' to={`/show/${show.id}`} data-show-id={show.id} style={{ '--i': index % 20 } as CSSProperties}>
             <MovieItem {...show} isRevealed={isRevealed} revealDelayMs={(index % REVEAL_COLUMNS) * REVEAL_STAGGER_MS} onSettled={onSettled} />
         </Link>
     );
 });
 
 function ShowsGridView(props: ShowsGridViewProps) {
-    // Posters arrive in whatever order the network delivers them. Reveal cards strictly in grid order instead: a card is
-    // shown only once it and every card before it are ready, so a poster further down never appears before the ones above it.
+    // Posters arrive in whatever order the network delivers them. Reveal cards in grid order instead: a card is shown only once it
+    // and every card before it are ready, so a poster further down never appears before the ones above it. The order starts at the
+    // first card near the window, not at the top of the list: cards far above it are never requested, so on a long list (scroll far,
+    // open a show, go back) waiting for them held the whole window back for the 4 s timeout. They are revealed on their own, as they settle.
     const [settledIds, setSettledIds] = useState<ReadonlySet<number>>(() => new Set());
     const markSettled = useCallback((id: number) => {
         setSettledIds((previous) => previous.has(id) ? previous : new Set(previous).add(id));
     }, []);
-    let revealedCount = 0;
-    while (revealedCount < props.shows.length && settledIds.has(props.shows[revealedCount].id)) {
-        revealedCount++;
-    }
+    const ids = useMemo(() => props.shows.map((show) => show.id), [props.shows]);
+    const { firstNear, observe } = useFirstNearCard(ids);
+    const revealedCount = revealedUpTo(ids, settledIds, firstNear);
 
     // The Popular/Trending switch and filters stay reachable while scrolling: hidden on the way down, back as soon as you scroll up a bit
     const toolbarProps = useStickyToolbar();
@@ -101,7 +105,7 @@ function ShowsGridView(props: ShowsGridViewProps) {
             <div className="popular-tv-shows" ref={setGrid} {...gridProps}>
                 {
                     props.shows.map((currentTvShow, idx) => (
-                        <ShowCard key={currentTvShow.id} show={currentTvShow} index={idx} isRevealed={idx < revealedCount} onSettled={markSettled} />
+                        <ShowCard key={currentTvShow.id} show={currentTvShow} index={idx} isRevealed={idx < firstNear ? settledIds.has(currentTvShow.id) : idx < revealedCount} onSettled={markSettled} observe={observe} />
                     ))
                 }
                 {!!peek && <ShowPeek key={peek.show.id} peek={peek} onClose={close} />}
