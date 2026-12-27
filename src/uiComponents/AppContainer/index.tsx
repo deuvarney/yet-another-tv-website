@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Route, Routes, Link, useLocation, useNavigationType, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { useI18n } from '@/i18n';
+import { SiteDirection } from '@/i18n/Direction';
 
 import SearchMovieContainer from '../SearchContainer';
 import { HeaderSlot } from '../HeaderTrail';
@@ -214,9 +215,11 @@ function App() {
     const hasData = !!apiKey || demoState === 'ready';
 
     return (
-        <Router basename={basePath()}>
-            <AppContainerContent apiKey={apiKey} hasData={hasData} isResolvingMode={isResolvingMode} />
-        </Router>
+        <SiteDirection>
+            <Router basename={basePath()}>
+                <AppContainerContent apiKey={apiKey} hasData={hasData} isResolvingMode={isResolvingMode} />
+            </Router>
+        </SiteDirection>
     );
 }
 
