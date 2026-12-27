@@ -1,4 +1,4 @@
-import { Accessibility, CircleAlert, Languages, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, CirclePlay } from 'lucide-react';
+import { Accessibility, CircleAlert, Languages, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, SlidersHorizontal, CirclePlay } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -276,9 +276,9 @@ export default function Settings() {
                             <Switch id={useVideoId} aria-describedby={`${useVideoId}-desc`} checked={isYoutubeVideosEnabled} onCheckedChange={onYoutubeEnabledChanged} />
                         </div>
                         <div className='settings-row'>
-                            <span className='settings-card-icon' data-tone='experimental'><FlaskConical aria-hidden='true' /></span>
+                            <span className='settings-card-icon'><SlidersHorizontal aria-hidden='true' /></span>
                             <div className='settings-row-text'>
-                                <Label className='settings-row-title' htmlFor={useHomeFilterId}>{t('settings.homeFilters.title')} <span className='settings-pill' data-state='beta'>{t('settings.experimental')}</span></Label>
+                                <Label className='settings-row-title' htmlFor={useHomeFilterId}>{t('settings.homeFilters.title')}</Label>
                                 <p id={`${useHomeFilterId}-desc`}>{t('settings.homeFilters.description')}</p>
                             </div>
                             <Switch id={useHomeFilterId} aria-describedby={`${useHomeFilterId}-desc`} checked={isHomeFiltersEnabled} onCheckedChange={onHomeFiltersEnabledChanged} />

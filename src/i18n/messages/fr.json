@@ -61,7 +61,7 @@
   "settings.videos.caution": "Les miniatures des vidéos sont chargées depuis les serveurs de YouTube lorsqu'une page liste des vidéos, et lire une vidéo charge le lecteur de YouTube, qui peut déposer des cookies ou stocker des données de YouTube (Google).",
   "settings.experimental": "Expérimental",
   "settings.homeFilters.title": "Filtres de l'accueil",
-  "settings.homeFilters.description": "Filtrez la page d'accueil par pays d'origine, langue et genre. Encore en développement : quelques défauts d'affichage peuvent apparaître.",
+  "settings.homeFilters.description": "Filtrez la page d'accueil par pays d'origine, langue et genre.",
   "settings.ratings.title": "Notes des épisodes",
   "settings.ratings.description": "Affiche une carte thermique de la note de chaque épisode sur les pages de saison, avec le meilleur et le moins bon épisode signalés.",
   "demo.banner.title": "Mode démo.",

@@ -61,7 +61,7 @@
   "settings.videos.caution": "Video thumbnails load from YouTube's servers when a page lists videos, and playing one loads YouTube's player, which may set cookies or store data from YouTube (Google).",
   "settings.experimental": "Experimental",
   "settings.homeFilters.title": "Home filters",
-  "settings.homeFilters.description": "Filter the home page by origin country, language and genre. Still in development, so some visual quirks may appear.",
+  "settings.homeFilters.description": "Filter the home page by origin country, language and genre.",
   "settings.ratings.title": "Episode ratings",
   "settings.ratings.description": "Show a heatmap of every episode's rating on season pages, with the best and lowest episode marked.",
   "demo.banner.title": "Demo mode.",

@@ -61,7 +61,7 @@
   "settings.videos.caution": "Video-Vorschaubilder werden von YouTube-Servern geladen, wenn eine Seite Videos auflistet, und beim Abspielen wird der YouTube-Player geladen, der Cookies setzen oder Daten von YouTube (Google) speichern kann.",
   "settings.experimental": "Experimentell",
   "settings.homeFilters.title": "Startseiten-Filter",
-  "settings.homeFilters.description": "Filtere die Startseite nach Herkunftsland, Sprache und Genre. Noch in Entwicklung, daher können optische Macken auftreten.",
+  "settings.homeFilters.description": "Filtere die Startseite nach Herkunftsland, Sprache und Genre.",
   "settings.ratings.title": "Folgenbewertungen",
   "settings.ratings.description": "Zeigt auf Staffelseiten eine Heatmap der Bewertung jeder Folge, wobei die beste und die schlechteste Folge markiert sind.",
   "demo.banner.title": "Demo-Modus.",

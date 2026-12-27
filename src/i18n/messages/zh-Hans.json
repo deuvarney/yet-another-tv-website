@@ -61,7 +61,7 @@
   "settings.videos.caution": "当页面列出视频时，视频缩略图会从 YouTube 的服务器加载；播放视频会加载 YouTube 播放器，它可能会设置 Cookie 或存储来自 YouTube（Google）的数据。",
   "settings.experimental": "实验性",
   "settings.homeFilters.title": "首页筛选",
-  "settings.homeFilters.description": "按出品国家、语言和类型筛选首页。仍在开发中，可能会出现一些显示问题。",
+  "settings.homeFilters.description": "按出品国家、语言和类型筛选首页。",
   "settings.ratings.title": "各集评分",
   "settings.ratings.description": "在季页面上以热力图显示每一集的评分，并标出最高和最低的一集。",
   "demo.banner.title": "演示模式。",

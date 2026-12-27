@@ -61,7 +61,7 @@
   "settings.videos.caution": "عند عرض الفيديوهات في صفحة ما، تُحمَّل الصور المصغّرة من خوادم YouTube، وعند تشغيل فيديو يُحمَّل مشغّل YouTube الذي قد يضع ملفات تعريف ارتباط YouTube (Google) أو يخزّن بيانات.",
   "settings.experimental": "تجريبي",
   "settings.homeFilters.title": "فلاتر الصفحة الرئيسية",
-  "settings.homeFilters.description": "صفِّ الصفحة الرئيسية حسب بلد المنشأ واللغة والنوع. لا تزال قيد التطوير، لذا قد تظهر بعض الأخطاء المرئية.",
+  "settings.homeFilters.description": "صفِّ الصفحة الرئيسية حسب بلد المنشأ واللغة والنوع.",
   "settings.ratings.title": "تقييمات الحلقات",
   "settings.ratings.description": "اعرض خريطة حرارية لتقييم كل حلقة في صفحات المواسم، مع تمييز أفضل حلقة وأدنى حلقة تقييمًا.",
   "demo.banner.title": "الوضع التجريبي.",
