@@ -140,7 +140,12 @@ function AppContainerContent(props: AppContainerContentProps) {
     useEffect(() => {
         const header = document.querySelector<HTMLElement>('.app-header');
         if (!header) { return; }
-        const setHeight = () => document.documentElement.style.setProperty('--app-header-height', `${header.offsetHeight}px`);
+        const setHeight = () => {
+            document.documentElement.style.setProperty('--app-header-height', `${header.offsetHeight}px`);
+            // Where the search row starts: on a phone, what stays in view when the row tucks away (see .app-header in styles.scss)
+            const searchRow = header.querySelector<HTMLElement>('.app-header-slot');
+            if (searchRow) { header.style.setProperty('--header-tucked-height', `${searchRow.offsetTop}px`); }
+        };
         setHeight();
         const observer = new ResizeObserver(setHeight);
         observer.observe(header);

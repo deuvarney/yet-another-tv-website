@@ -76,8 +76,9 @@ function ShowsGridView(props: ShowsGridViewProps) {
     const { firstNear, observe } = useFirstNearCard(ids);
     const revealedCount = revealedUpTo(ids, settledIds, firstNear);
 
-    // The Popular/Trending switch and filters stay reachable while scrolling: hidden on the way down, back as soon as you scroll up a bit
-    const toolbarProps = useStickyToolbar();
+    // The Popular/Trending switch and filters stay reachable while scrolling: hidden on the way down, back as soon as you scroll up a bit.
+    // On a phone the header's search row tucks away with them
+    const toolbarProps = useStickyToolbar({ tuckHeader: true });
 
     const [grid, setGrid] = useState<HTMLDivElement | null>(null);
     const columns = useGridColumns(grid);
