@@ -32,7 +32,7 @@ const initialState: AppSettingsType = {
     isYoutubeEnabled: false,
     calmMode: 'auto',
 
-    isHomeFiltersEnabled: false,
+    isHomeFiltersEnabled: true,
     isSeasonRatingsEnabled: false,
 };
 

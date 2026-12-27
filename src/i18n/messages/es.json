@@ -61,7 +61,7 @@
   "settings.videos.caution": "Las miniaturas de los vídeos se cargan desde los servidores de YouTube cuando una página muestra vídeos, y al reproducir uno se carga el reproductor de YouTube, que puede guardar cookies o datos de YouTube (Google).",
   "settings.experimental": "Experimental",
   "settings.homeFilters.title": "Filtros de inicio",
-  "settings.homeFilters.description": "Filtra la página de inicio por país de origen, idioma y género. Aún está en desarrollo, así que pueden verse algunos fallos visuales.",
+  "settings.homeFilters.description": "Filtra la página de inicio por país de origen, idioma y género.",
   "settings.ratings.title": "Valoraciones de episodios",
   "settings.ratings.description": "Muestra un mapa de calor con la valoración de cada episodio en las páginas de temporada, marcando el mejor y el peor episodio.",
   "demo.banner.title": "Modo demo.",

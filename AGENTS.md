@@ -61,7 +61,7 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 - **Calm mode**: setting `calmMode` in `localStorage` (`'1'` on, `'0'` off, anything else = follow the device's reduce-motion setting), state in `AppContainer`'s
   reducer, `src/utils/calmMotion.ts`. `useCalmMotion` / `useApplyCalmMotion` (`src/hooks/useCalmMotion.ts`) set `<html data-calm="on|off">`, and `src/index.css` styles from that attribute.
   New animation or auto-moving content must honour it (use `useCalmMotion()` in JS; the CSS rule already covers CSS animation and transition).
-- Other saved settings (`localStorage`): `isYoutubeEnabled` (trailers, off by default), `isHomeFiltersEnabled`, `isSeasonRatingsEnabled` (the "feature flags", off by default).
+- Other saved settings (`localStorage`): `isYoutubeEnabled` (trailers, off by default), `isHomeFiltersEnabled` (home filters, **on** by default; a stored `'0'` turns them off), `isSeasonRatingsEnabled` (off by default). These are the "feature flags".
 
 ### Translations
 - Every visible string, `aria-label`, `alt` and `title` goes through `useI18n().t('key')` (`src/i18n`). Keys are flat (`area.thing`), defined in `src/i18n/messages/en.json` first and then in **every** other file;

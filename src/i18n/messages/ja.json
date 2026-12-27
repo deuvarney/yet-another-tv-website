@@ -61,7 +61,7 @@
   "settings.videos.caution": "ページに動画が並ぶと、動画のサムネイルが YouTube のサーバーから読み込まれます。また、再生すると YouTube のプレーヤーが読み込まれ、YouTube（Google）の Cookie が設定されたりデータが保存されたりする場合があります。",
   "settings.experimental": "試験的",
   "settings.homeFilters.title": "ホームのフィルター",
-  "settings.homeFilters.description": "ホームページを制作国、言語、ジャンルで絞り込みます。開発中のため、表示が崩れることがあります。",
+  "settings.homeFilters.description": "ホームページを制作国、言語、ジャンルで絞り込みます。",
   "settings.ratings.title": "エピソードの評価",
   "settings.ratings.description": "シーズンのページに各エピソードの評価をヒートマップで表示し、最高と最低のエピソードに印を付けます。",
   "demo.banner.title": "デモモード。",
