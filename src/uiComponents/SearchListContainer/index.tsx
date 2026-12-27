@@ -11,7 +11,8 @@ import { SearchedBarItem } from "../SearchContainer";
 import { DemoSearchNote } from "../DemoMode";
 import { useStickyToolbar } from "@/hooks/useScrollReveal";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
-import { selectSearchedTVShowsListPageCanLoadMorePages, selectSearchedTVShowsListPageLoadedCount, selectSearchedTVShowsListPageResults, selectSearchListRequestIsLoading } from "../SearchContainer/selectors";
+import { languageOf } from "@/services/tmdbLanguage";
+import { selectSearchContentLanguage, selectSearchedTVShowsListPageCanLoadMorePages, selectSearchedTVShowsListPageLoadedCount, selectSearchedTVShowsListPageResults, selectSearchListRequestIsLoading } from "../SearchContainer/selectors";
 import { queryMoreSearchListResults } from "../SearchContainer/actionCreators";
 import { useScrollPositionExec } from '@/hooks/useScrollPosition';
 import { Helmet } from 'react-helmet-async';
@@ -157,13 +158,15 @@ function SearchListContainer(props: SearchListContainerProps) {
     const canLoadMore = useAppSelector(selectSearchedTVShowsListPageCanLoadMorePages);
     const isLoading = useAppSelector(selectSearchListRequestIsLoading);
     const searchQuery = props.query.trim();
+    const resultsLanguage = useAppSelector(selectSearchContentLanguage);
 
     useEffect(() => {
-        // Deep link / reload: nothing has been loaded yet, so fetch the first page once the client is ready
-        if (!loadedSearchResultsPagesCount && searchQuery && movieDbApi) {
+        // Deep link / reload: nothing has been loaded yet, so fetch the first page once the client is ready.
+        // Also when the site's language changed: the results held are in the old one and are loaded again.
+        if (movieDbApi && searchQuery && (!loadedSearchResultsPagesCount || resultsLanguage !== languageOf(movieDbApi))) {
             dispatch(queryMoreSearchListResults({ tmdbInstance: movieDbApi, searchQuery }));
         }
-    }, [dispatch, loadedSearchResultsPagesCount, movieDbApi, searchQuery]);
+    }, [dispatch, loadedSearchResultsPagesCount, movieDbApi, searchQuery, resultsLanguage]);
 
     const loadMore = useCallback(() => {
         if (!movieDbApi) { return; }

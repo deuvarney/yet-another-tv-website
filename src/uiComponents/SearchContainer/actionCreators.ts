@@ -1,14 +1,26 @@
 import type { DispatchThunk } from '@/hooks/redux';
 import { MovieDb } from '@/services/theMovieDbApi';
-import { selectAvailablePages, selectLoadedPagesCount, selectSearchedTvShows, selectSearchedTVShowsListPageCanLoadMorePages, selectSearchedTVShowsListPageLoadedCount, selectSearchListRequestIsLoading, selectSearchQuery, selectSearchTvShowListSearchQuery } from './selectors';
-import { clearSearchedShows, fetchSearchShowsFailure, fetchSearchShowsListFailure, fetchSearchShowsListRequest, fetchSearchShowsListSuccess, fetchSearchShowsRequest, fetchSearchShowsSuccess, setSearchedTvShowsListResults, setSearchQuery } from './reducer';
+import { languageOf } from '@/services/tmdbLanguage';
+import { selectAvailablePages, selectLoadedPagesCount, selectSearchedTvShows, selectSearchedTVShowsListPageCanLoadMorePages, selectSearchContentLanguage, selectSearchedTVShowsListPageLoadedCount, selectSearchListRequestIsLoading, selectSearchQuery, selectSearchTvShowListSearchQuery } from './selectors';
+import { resetSearchForLanguage, clearSearchedShows, fetchSearchShowsFailure, fetchSearchShowsListFailure, fetchSearchShowsListRequest, fetchSearchShowsListSuccess, fetchSearchShowsRequest, fetchSearchShowsSuccess, setSearchedTvShowsListResults, setSearchQuery } from './reducer';
 
 
+
+/** Results held in the store are in one language: when the client asks for another, they are dropped */
+const startOverForLanguage: DispatchThunk<string> = (language) => (dispatch, getState) => {
+    if (selectSearchContentLanguage(getState()) !== language) {
+        dispatch(resetSearchForLanguage(language));
+    }
+};
 
 export const updateSearchQuery: DispatchThunk<{ tmdbInstance: MovieDb, searchQuery: string }> = ({ tmdbInstance, searchQuery }) => (
     (dispatch, getState) => {
+        const language = languageOf(tmdbInstance);
+        // The same words in another language are a new search
+        const languageChanged = selectSearchContentLanguage(getState()) !== language;
+        dispatch(startOverForLanguage(language));
         const currentSearchQuery = selectSearchQuery(getState());
-        if (searchQuery !== currentSearchQuery) {
+        if (searchQuery !== currentSearchQuery || languageChanged) {
 
             dispatch(setSearchQuery(searchQuery));
 
@@ -20,6 +32,7 @@ export const updateSearchQuery: DispatchThunk<{ tmdbInstance: MovieDb, searchQue
                 .then((res) => {
                     // A slower response for an older query must not overwrite the results of the current one
                     if (selectSearchQuery(getState()).trim() !== updatedSearchQuery) { return; }
+                    if (selectSearchContentLanguage(getState()) !== language) { return; }
                     if (res?.results) {
                         dispatch(fetchSearchShowsSuccess({
                             results: res.results,
@@ -36,6 +49,8 @@ export const updateSearchQuery: DispatchThunk<{ tmdbInstance: MovieDb, searchQue
 
 export const queryMoreSearchListResults: DispatchThunk<{ tmdbInstance: MovieDb, searchQuery: string }> = ({ tmdbInstance, searchQuery }) => (
     (dispatch, getState) => {
+        const language = languageOf(tmdbInstance);
+        dispatch(startOverForLanguage(language));
         const loadedSearchResultsPagesCount = selectSearchedTVShowsListPageLoadedCount(getState());
         // TODO: Update this logic to check if available page count against the current loaded count
         if (
@@ -51,6 +66,7 @@ export const queryMoreSearchListResults: DispatchThunk<{ tmdbInstance: MovieDb, 
             page: loadedSearchResultsPagesCount + 1
         })
         .then((res) => {
+            if (selectSearchContentLanguage(getState()) !== language) { return; }
             dispatch(fetchSearchShowsListSuccess({
                 results: res?.results || [],
                 totalPages: res.total_pages || 1

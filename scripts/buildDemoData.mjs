@@ -10,6 +10,7 @@
  */
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { LOCALE_MATCH, pickTranslation } from './translations.mjs';
 
 const API = 'https://api.themoviedb.org/3';
 const KEY = process.env.TMDB_API_KEY;
@@ -120,12 +121,21 @@ console.log(`${shows.length} shows (${summaries.size} found, capped at ${MAX_SHO
 // Search index: the shows that have detail pages, so a search result is never a dead end
 await write('index.json', shows);
 
+// What each show is called, and how it is described, in the site's other languages (translations/<language>.json, by show id).
+// The translations come with the show's details request (append_to_response), so they cost no extra requests.
+const translationFiles = Object.fromEntries(Object.keys(LOCALE_MATCH).map((locale) => [locale, {}]));
+
 // Per-show details
 let requests = 0;
 await mapLimit(shows, CONCURRENCY, async (summary) => {
-    const info = await tmdb(`tv/${summary.id}`);
+    const info = await tmdb(`tv/${summary.id}`, { append_to_response: 'translations' });
     if (!info) { return; }
     requests++;
+    for (const locale of Object.keys(translationFiles)) {
+        const picked = pickTranslation(info.translations?.translations, locale, info);
+        if (picked) { translationFiles[locale][summary.id] = picked; }
+    }
+    delete info.translations;
     info.production_companies = (info.production_companies || []).slice(0, 6).map((company) => pick(company, ['id', 'name', 'logo_path', 'origin_country']));
     info.spoken_languages = (info.spoken_languages || []).slice(0, 6);
     delete info.production_countries;
@@ -186,6 +196,11 @@ await mapLimit(shows, CONCURRENCY, async (summary) => {
         });
     }
 });
+
+for (const [locale, translations] of Object.entries(translationFiles)) {
+    await write(`translations/${locale}.json`, translations);
+    console.log(`  ${locale}: ${Object.keys(translations).length} shows translated`);
+}
 
 await write('meta.json', {
     version: 1,

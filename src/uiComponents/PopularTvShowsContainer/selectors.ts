@@ -4,6 +4,11 @@ import {RootState} from '@/store/configureStore';
 
 const selectPopularTvShows = (state: RootState) => state.popularTvShows;
 
+export const selectShowsContentLanguage = createSelector(
+    selectPopularTvShows,
+    (shows) => shows.contentLanguage,
+);
+
 export const selectCurrentShowType = createSelector(
     selectPopularTvShows,
     (shows) => {

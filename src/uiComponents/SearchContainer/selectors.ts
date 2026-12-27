@@ -81,3 +81,7 @@ export const selectSearchTvShowListSearchQuery = createSelector(
         return searchTvShowsState.searchListSearchQuery;
     }
 )
+export const selectSearchContentLanguage = createSelector(
+    selectSearchTvShows,
+    (searchTvShows) => searchTvShows.contentLanguage,
+);

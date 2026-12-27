@@ -12,7 +12,10 @@ const NAMES: Record<string, string> = { en: 'English', 'zh-Hans': '简体中文'
 const html = (page: Page) => page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir }));
 const languageButton = (page: Page, code = 'en') => page.getByRole('button', { name: read(code)['language.change'] });
 const useLanguage = (page: Page, code: string) => page.addInitScript((value) => localStorage.setItem('language', value), code);
-const home = async (page: Page) => { await page.goto('./'); await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible(); };
+// The snapshot has German titles for two shows (see e2e/support/snapshot.ts), so a show is called by whichever name the language gives it
+const MOONLIT = /Moonlit Bakery|Mondschein-Bäckerei/;
+const LIGHTHOUSE = /The Lighthouse Keepers|Die Leuchtturmwärter/;
+const home = async (page: Page) => { await page.goto('./'); await expect(page.getByRole('link', { name: MOONLIT })).toBeVisible(); };
 
 /** Chooses a language from the header menu, like a visitor would */
 async function choose(page: Page, from: string, to: string) {
@@ -144,8 +147,8 @@ test.describe('the language menu', () => {
 
 /** Every page, with something to wait for that does not depend on the language (the snapshot's data is English) */
 const PAGES: Array<[string, string, (page: Page) => Promise<unknown>]> = [
-    ['home', './', (page) => expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible()],
-    ['show', 'show/9001', (page) => expect(page.getByRole('heading', { name: 'The Lighthouse Keepers' })).toBeVisible()],
+    ['home', './', (page) => expect(page.getByRole('link', { name: MOONLIT })).toBeVisible()],
+    ['show', 'show/9001', (page) => expect(page.getByRole('heading', { name: LIGHTHOUSE })).toBeVisible()],
     ['season', 'show/9001/season/1', (page) => expect(page.getByText('The story of season 1.')).toBeVisible()],
     ['episode', 'show/9001/season/2/episode/1', (page) => expect(page.getByText('What happens in episode 1 of season 2.')).toBeVisible()],
     ['search', 'search?q=harbor', (page) => expect(page.getByText('A fishing town keeps a promise')).toBeVisible()],

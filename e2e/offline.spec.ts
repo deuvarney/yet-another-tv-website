@@ -75,6 +75,42 @@ test.describe('offline', () => {
         await expect(page.getByRole('status').filter({ hasText: "You're offline" })).toHaveCount(0);
     });
 
+    test('the language you used is still there offline: its translations were saved as they were used', async ({ page, context }) => {
+        await page.addInitScript(() => localStorage.setItem('language', 'de'));
+        await page.goto('./');
+        await page.evaluate(() => navigator.serviceWorker.ready);
+        await page.reload();
+        await expect(page.getByRole('link', { name: /Mondschein-Bäckerei/ })).toBeVisible();
+        // The snapshot's translations for this language are in the worker's cache for the demo files
+        await expect.poll(() => page.evaluate(async () => (await (await caches.open('demo-data')).keys()).map((request) => new URL(request.url).pathname.split('/demo-data/')[1]))).toContain('translations/de.json');
+
+        await context.setOffline(true);
+        await page.goto('./');
+        await expect(page.getByRole('link', { name: /Mondschein-Bäckerei/ })).toBeVisible();
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toHaveCount(0);
+    });
+
+    test('with your own key, the answers in the language you used are kept for offline, a language apart', async ({ page, context }) => {
+        await page.addInitScript(() => { localStorage.setItem('tmdbApiKey', '00000000000000000000000000000000'); localStorage.setItem('language', 'de'); });
+        // On the context, so the service worker's own requests are answered too
+        await context.route('https://api.themoviedb.org/**', (route) => {
+            const url = new URL(route.request().url());
+            if (!/\/(trending\/tv|tv\/popular)/.test(url.pathname)) { return route.fulfill({ json: url.pathname.includes('genre') ? { genres: [] } : {} }); }
+            const name = url.searchParams.get('language') === 'de-DE' ? 'Deutsche Serie' : 'English Series';
+            return route.fulfill({ json: { page: 1, total_pages: 1, total_results: 1, results: [{ id: 42, name, original_name: name, overview: '', poster_path: null, backdrop_path: null, genre_ids: [18], first_air_date: '2025-01-01', original_language: 'en', origin_country: ['US'], popularity: 1, vote_average: 7, vote_count: 3 }] } });
+        });
+        await page.goto('./');
+        await page.evaluate(() => navigator.serviceWorker.ready);
+        await page.reload();
+        await expect(page.getByRole('link', { name: /Deutsche Serie/ })).toBeVisible();
+        // The saved answer is the German one: its address carries the language
+        await expect.poll(() => page.evaluate(async () => (await (await caches.open('tmdb-api')).keys()).map((request) => new URL(request.url).searchParams.get('language')))).toContain('de-DE');
+
+        await context.setOffline(true);
+        await page.goto('./');
+        await expect(page.getByRole('link', { name: /Deutsche Serie/ })).toBeVisible();
+    });
+
     test('a file that does not exist is still missing, not answered with the home page', async ({ page, problems }) => {
         await page.goto('./');
         await page.evaluate(() => navigator.serviceWorker.ready);

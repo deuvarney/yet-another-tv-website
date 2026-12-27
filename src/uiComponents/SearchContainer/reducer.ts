@@ -18,6 +18,8 @@ export type SearchTvShowsType = {
     isSearchListPageLoaded: boolean,
     isSearchListPageError: boolean,
     searchListSearchQuery: string,
+    /** The TMDB language the results held here are in: asking in another one drops them */
+    contentLanguage: string,
 }
 
 const initialState : SearchTvShowsType = {
@@ -36,7 +38,7 @@ const initialState : SearchTvShowsType = {
     isSearchListPageError: false,
     searchListSearchQuery: '',
     searchedTvShowsListPageAvailablePages: 0,
-    
+    contentLanguage: '',
 }
 
 const searchTvShowsSlice = createSlice({
@@ -64,6 +66,18 @@ const searchTvShowsSlice = createSlice({
         fetchSearchShowsFailure: (state/*, action*/) => {
             state.isLoading = false;
             state.isError = true;
+        },
+        resetSearchForLanguage: (state, action: {type: string, payload: string}) => {
+            state.contentLanguage = action.payload;
+            state.searchedTvShows = [];
+            state.loadedPagesCount = 0;
+            state.availablePages = 0;
+            state.isLoading = false;
+            state.searchedTvShowsListPage = [];
+            state.tvShowsListLoadedPagesCount = 0;
+            state.searchedTvShowsListPageAvailablePages = 0;
+            state.isSearchListPageLoading = false;
+            state.isSearchListPageError = false;
         },
         clearSearchedShows: (state) => {
             state.searchedTvShows = [];
@@ -102,6 +116,7 @@ export const {
     fetchSearchShowsSuccess,
     fetchSearchShowsFailure, 
     clearSearchedShows, 
+    resetSearchForLanguage,
     setSearchedTvShowsListResults,
     fetchSearchShowsListRequest,
     fetchSearchShowsListSuccess,
