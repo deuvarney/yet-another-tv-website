@@ -110,6 +110,8 @@ The site has three modes: live data with a key, **demo mode** (the saved snapsho
 4. **Saved user data** (watchlist, settings, filters) stays in `localStorage` and works with no network.
 5. **One browser test** for the offline or demo behaviour, or a line in the pull request saying why it does not apply.
 
+The status of every existing feature against this list, and the open gaps, is in [docs/offline-audit.md](docs/offline-audit.md): update its table when a feature is added or changed.
+
 ## CI and pull requests
 - `main` is protected: the `check` job (`.github/workflows/ci.yml`) must pass. It runs lint, typecheck, unit tests, build, browser tests, Lighthouse and `yarn audit` of production dependencies.
 - The `skip-e2e` label skips only the browser tests and Lighthouse. **Only a person adds it**: never add it to get your own change through. Skipped pull requests are marked `e2e-not-run`.

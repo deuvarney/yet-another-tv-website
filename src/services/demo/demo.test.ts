@@ -47,6 +47,18 @@ describe('demo data files', () => {
         const { data } = await load();
         await expect(data.fetchDemo('meta.json')).rejects.toBeInstanceOf(data.DemoMissingError);
     });
+    it('says "offline", not "missing", when the file could not be fetched and the browser has no connection', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+        vi.stubGlobal('window', { location: { pathname: '/show/9' } });
+        vi.stubGlobal('navigator', { onLine: false });
+        const { data, client } = await load();
+        await expect(data.fetchDemo('tv/9.json')).rejects.toMatchObject({ reason: 'offline' });
+        await expect(client.tvInfo(9)).rejects.toBeInstanceOf(data.DemoMissingError);
+        expect(data.getLastDemoMiss()).toEqual({ file: 'tv/9.json', pathname: '/show/9', reason: 'offline' });
+        // Online, a failed request is not blamed on the connection
+        vi.stubGlobal('navigator', { onLine: true });
+        await expect(data.fetchDemo('tv/10.json')).rejects.toMatchObject({ reason: 'missing' });
+    });
     it('says there is no demo when the snapshot has no meta.json', async () => {
         serve({});
         const { data } = await load();
@@ -64,7 +76,7 @@ describe('demo data files', () => {
         const unsubscribe = data.subscribeToDemoMisses(listener);
         await expect(client.tvInfo(404)).rejects.toBeInstanceOf(data.DemoMissingError);
         expect(listener).toHaveBeenCalledTimes(1);
-        expect(data.getLastDemoMiss()).toEqual({ file: 'tv/404.json', pathname: '/show/1' });
+        expect(data.getLastDemoMiss()).toEqual({ file: 'tv/404.json', pathname: '/show/1', reason: 'missing' });
         unsubscribe();
         await expect(client.tvInfo(405)).rejects.toBeDefined();
         expect(listener).toHaveBeenCalledTimes(1);

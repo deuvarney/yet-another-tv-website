@@ -26,7 +26,7 @@ async function demoFetch<T>(file: string): Promise<T> {
     try {
         return await fetchDemo<T>(file);
     } catch (error) {
-        if (error instanceof DemoMissingError) { reportDemoMiss(file); }
+        if (error instanceof DemoMissingError) { reportDemoMiss(file, error.reason); }
         throw error;
     }
 }

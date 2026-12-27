@@ -1,0 +1,63 @@
+# Offline and demo audit
+
+An audit of every existing feature against the rule in [AGENTS.md](../AGENTS.md) ("Every feature has an offline equivalent", issue #86):
+the site has three modes, **live** (own TMDB key), **demo** (the saved snapshot, no key) and **offline** (the service worker's saved copy),
+and a feature must behave sensibly in all three, or say honestly why it can't.
+
+## How it was checked
+
+- **Code**: for each feature, which TMDB calls it makes (`src/services/demo/demoClient.ts`, `scripts/buildDemoData.mjs`), what `src/sw.ts` / `src/sw/routes.ts` saves, what is kept in `localStorage`, and what the page does when a request fails.
+- **Browser**: offline behaviour was run in Chromium with the service worker on and the connection cut (`context.setOffline(true)`, plus a refusal for snapshot files that were never saved, so they fail like a real lost connection). What the tests assert is in [e2e/offline.spec.ts](../e2e/offline.spec.ts) and [e2e/offline-features.spec.ts](../e2e/offline-features.spec.ts). The "live, offline" rows (a stubbed TMDB that refuses requests) were observed once with a throwaway test and are **not** kept as tests: they describe known gaps, which have issues.
+- **Not verifiable here**: the browser tests answer every image with a 1x1 pixel and refuse YouTube, so how posters, backdrops, the mosaic and trailers behave with a real network cut is read from the code, not observed. Marked "not verified".
+
+Legend: **yes** works and a browser test asserts it; **yes (code)** works by construction, not asserted by a test; **partial** works with a gap listed below; **n/a** does not apply.
+
+## Features
+
+| Feature | Demo mode | Offline | Fallback, not a blank | Saved data | Browser test |
+|---|---|---|---|---|---|
+| App shell, deep links (`/show/123` typed or reloaded) | yes | yes: precached `index.html`, every navigation under the base path is answered with it | n/a | n/a | `offline.spec.ts`, `browse.spec.ts` (deep links) |
+| Installable app, update notice | n/a | yes: manifest, icons precached; a new version waits for "Reload" | n/a | n/a | `offline.spec.ts` (installable, updates) |
+| Home list (Popular / Trending) | yes: `popular/N.json`, `trending/N.json`, 8 + 4 pages, then the "end of the demo list" notice | yes for pages that were loaded (snapshot files saved as used; with a key, TMDB answers kept 100 answers / 1 day); **a list never opened offline is an empty grid** | partial: only the global "You're offline" notice, no message in the page ([#136](https://github.com/deuvarney/yet-another-tv-website/issues/136)) | n/a | `offline.spec.ts` (reload offline, live and demo), `offline-features.spec.ts` |
+| Home filters (Country, Language, Genres) | yes: work on the loaded list; genre names are in the app (`constants/tvGenreMappings`) | yes: client-side only | n/a | on/off in `isHomeFiltersEnabled`; the chosen filters are not saved | `offline-features.spec.ts` (filter offline, setting kept), `compact-toolbar.spec.ts` |
+| Show peek panel (hold the pointer on a poster) | yes: uses only the list item already loaded | yes (code): no request of its own; the backdrop picture comes from the image CDN, so it shows only if the browser has kept it | n/a: without the picture the panel has no background, the text still shows | n/a | `show-peek.spec.ts` (online only); offline not verified |
+| Backdrop mosaic behind the list | yes: pictures from the CDN | **not verified**: pictures are the browser's own HTTP cache (not the worker, on purpose: see `sw.ts`); `onerror` drops a tile, and the layer is decorative | yes (code): nothing is drawn, nothing announced | n/a | `backdrops.spec.ts` (online only) |
+| Posters, stills, profile pictures | yes: from the CDN (not in the snapshot) | **not verified**: only what the browser has kept | yes (code): `ImageLoader` settles on error and shows the placeholder | n/a | none offline |
+| Show page (details, next episode, seasons list) | yes: `tv/ID.json`; "isn't in the demo" for shows outside it | yes for shows opened before; **unsaved show: see below** | demo: now "You're offline" (fixed in this PR); live: skeleton stays, no message ([#136](https://github.com/deuvarney/yet-another-tv-website/issues/136)) | n/a | `offline.spec.ts`, `offline-features.spec.ts` |
+| Cast and crew lists | yes: `tv/ID/credits.json` (top 30 cast, key crew) | yes with the show (same saved page) | yes: a failed cast request shows no cast, not an error | n/a | `offline-features.spec.ts` (cast and crew offline) |
+| Season page (episodes, rotating posters, season rating) | yes: `season/N.json`, `season/N.images.json`; shows with many seasons keep the first and the latest few | yes for seasons opened before | demo: offline notice (this PR); live: skeleton ([#136](https://github.com/deuvarney/yet-another-tv-website/issues/136)) | n/a | `browse.spec.ts` (demo), `offline-features.spec.ts` (offline) |
+| Episode page and pager | yes: episodes come with the season file | yes for episodes opened before | same as season page | n/a | `offline-features.spec.ts` |
+| Season ratings (`isSeasonRatingsEnabled`) | yes: episode ratings are in the snapshot | yes (code): computed from the saved season | n/a | `localStorage` | none offline |
+| Trailers and clips (`isYoutubeEnabled`) | partial: season trailers in `season/N.videos.json`; **episode trailers are not in the snapshot** (one request per episode), the page shows none and hides the opt-in notice | partial: the list of trailers is saved with the page; thumbnails (`i.ytimg.com`) and the player (YouTube) need a connection | **no**: broken thumbnails, no message ([#138](https://github.com/deuvarney/yet-another-tv-website/issues/138)) | on/off saved; "hide the notice" saved (`hideVideosOptInNotice`) | `settings.spec.ts` (setting); offline not verified |
+| Search bar and results page | yes: local search over `index.json` (only shows that have a page) and the "demo search only covers..." note | **needs a connection** with a key; in demo it works only if `index.json` was saved by an earlier search | demo: offline notice (this PR), but the heading still says "No Search Results" ([#137](https://github.com/deuvarney/yet-another-tv-website/issues/137)); live: same heading, no notice | n/a (search history is idea #91) | `search.spec.ts`, `search-panels.spec.ts` (demo); `offline-features.spec.ts` (offline, demo) |
+| Search filters (genre, decade, language, rating, sort) | yes: work on the loaded results | yes (code): client-side | n/a | not saved | `search-panels.spec.ts` |
+| Settings dialog | yes | yes: opens and saves offline | the key check says "Could not reach TMDB" and saves nothing | `tmdbApiKey`, `isYoutubeEnabled`, `isHomeFiltersEnabled`, `isSeasonRatingsEnabled`, `calmMode` | `settings.spec.ts`, `offline-features.spec.ts` (toggles kept offline, key check refused offline) |
+| Entering a key (leave demo mode) | n/a | cannot work offline: the key is checked against TMDB first | yes, see above | `tmdbApiKey` | `offline-features.spec.ts` |
+| Language menu (site language) | yes: 9 languages | yes: every language's messages are in the precache (lazy chunks), so a language never used still opens offline | yes: `language.loadFailed` if a file could not be loaded | `language` | `offline-features.spec.ts`, `i18n.spec.ts`, `language-menu.spec.ts` |
+| Titles and descriptions in the site's language | yes: `translations/<language>.json`, saved as used | yes for a language used before; otherwise English (the file is not in the precache) | yes: falls back to English | `language` | `offline.spec.ts` (demo and live), `content-language.spec.ts` |
+| Calm mode | n/a | yes (code): a stored setting plus CSS, no network | n/a | `calmMode` | `backdrops.spec.ts`, unit tests; not tested offline |
+| Header trail (page name in the header) | n/a | yes (code): uses the page's own heading | n/a | n/a | `header-title.spec.ts` |
+| Terms of service page | yes | yes: part of the precached app | n/a | n/a | `offline-features.spec.ts`, `tos.spec.ts` |
+| Offline notice | n/a | yes: says what still works while offline | n/a | n/a | `offline.spec.ts` |
+| Demo notices ("not in the demo", end of list, search note, banner) | yes | "not in the demo" is now only for files the snapshot lacks; an unsaved file offline gets the offline notice and the page loads by itself when the connection returns | yes | n/a | `browse.spec.ts`, `offline-features.spec.ts` |
+
+## Fixed in this PR
+
+- **A page that was never opened offline said "That one isn't in the demo"** (a show, season, episode or search in demo mode). It is in the snapshot, it just was not saved on the device. `DemoMissingError` now carries a reason (`missing` for a 404, `offline` when `fetch` failed and the browser is offline), `DemoMissNotice` shows the existing "You're offline" text for the second (no "add a key" button: a key does not help offline), and reloads the page once the connection is back. Unit test in `src/services/demo/demo.test.ts`; browser test "a show that was never opened says you are offline" (fails without the fix).
+- Tests added for what already worked but had no test: season, episode and cast offline; filters offline; settings kept offline; key check refused offline; a never-used language offline; the terms page offline.
+
+## Gaps filed as issues
+
+| Gap | Issue |
+|---|---|
+| Empty grid / endless skeleton instead of a message when data was never saved; unhandled rejections; the list is not retried on reconnect | [#136](https://github.com/deuvarney/yet-another-tv-website/issues/136) |
+| Search results page says "No Search Results" when the search failed offline | [#137](https://github.com/deuvarney/yet-another-tv-website/issues/137) |
+| Trailers and clips: no message offline, thumbnails and player need YouTube | [#138](https://github.com/deuvarney/yet-another-tv-website/issues/138) |
+| Live data offline is capped at 100 answers and one day | [#139](https://github.com/deuvarney/yet-another-tv-website/issues/139) |
+| A CI check that every client method the app calls has a demo equivalent (optional item of #86) | [#140](https://github.com/deuvarney/yet-another-tv-website/issues/140) |
+
+## Not covered by this audit
+
+- Anything in the ideas issues (watchlist #40, calendar #42, people #38, galleries #35, ...) does not exist yet: each must follow the checklist when it is built.
+- Pictures with a real network cut (posters, backdrops, mosaic, YouTube thumbnails): see "not verified" above.
+- Live mode against the real TMDB: no key was used. The live rows come from a stubbed TMDB.
