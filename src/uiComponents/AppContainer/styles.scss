@@ -55,6 +55,11 @@ body {
     min-width: 0;
   }
 
+  // The whole slot (search bar or page-name trail) slides up as the row is tucked away
+  .app-header-slot {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s;
+  }
+
   &-actions {
     grid-area: actions;
     display: flex;
@@ -70,6 +75,36 @@ body {
       'search search';
     padding: 0.4rem 0.8rem 0.8rem;
     row-gap: 0.4rem;
+
+    // The home page's toolbar (useStickyToolbar({ tuckHeader: true })) is hidden, i.e. you are scrolling down: only the logo row
+    // stays. The header keeps its height (--app-header-height and everything stuck under it stay put); the search row is clipped
+    // away instead, and the page shows through. Not while the search is in use (focus inside it, which includes its results), so
+    // the on-screen keyboard cannot make it vanish, and focusing it by Tab brings it back. Calm mode drops the transitions globally.
+    // (An inset clip, so it can be animated; the room below the header is for the search results, which hang from it.)
+    clip-path: inset(0 0 -100vh 0);
+    transition: clip-path 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), border-color 0.25s;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: calc(var(--header-tucked-height, 100%) - 1px);
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+  }
+
+  // :has() on the page, so a hidden toolbar with an open popover (which stays in view) keeps the header whole too
+  @media (max-width: 767px) {
+    html:has(.sticky-toolbar[data-tucks-header][data-hidden='true']):not(:has(.sticky-toolbar [data-state='open'])) &:not(:has(.app-header-slot-search:focus-within)) {
+      clip-path: inset(0 0 calc(100% - var(--header-tucked-height, 100%)) 0);
+      border-bottom-color: transparent;
+
+      &::before { opacity: 1; }
+      .app-header-slot { transform: translateY(-8px); opacity: 0; }
+    }
   }
 }
 
