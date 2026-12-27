@@ -4,6 +4,11 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+    inputs:
+      require_snapshot:
+        description: 'Fail the run, before anything is deployed, if no demo snapshot could be built or restored (set by the weekly refresh, so a refresh can never replace a good snapshot with none)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,21 +56,40 @@ jobs:
       # for up to a week (and rebuilt as soon as scripts/buildDemoData.mjs changes), so most deploys skip the ~1,750 TMDB
       # requests. Without the TMDB_API_KEY repository secret, or if TMDB is down, the step is skipped/fails softly and the
       # site falls back to the "add an API key" page.
-      - name: Get the current week
-        id: week
-        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
+      # The key (hash of the build script + ISO week) is made by scripts/demoCacheKey.mjs, which refresh-demo.yml also runs to
+      # look for the same entry: do not write the key out here.
+      - name: Get the demo data cache key
+        id: demo-key
+        run: node scripts/demoCacheKey.mjs
       - name: Restore demo data cache
         id: demo-cache
         uses: actions/cache@v6
         with:
           path: public/demo-data
-          key: demo-data-${{ hashFiles('scripts/buildDemoData.mjs') }}-${{ steps.week.outputs.week }}
+          key: ${{ steps.demo-key.outputs.key }}
       - name: Build demo data
         if: steps.demo-cache.outputs.cache-hit != 'true'
         continue-on-error: true
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: node scripts/buildDemoData.mjs
+      # The build writes meta.json last (into a temporary folder it then renames), so meta.json means a complete snapshot.
+      # A refresh (require_snapshot) stops here when there is none: the previous deploy, with its snapshot, stays live. A normal
+      # deploy still ships without one (and says so), so a code change is never held back by TMDB being down.
+      - name: Check the demo snapshot
+        run: |
+          if [ -f public/demo-data/meta.json ]; then
+            echo "Demo snapshot: $(jq -r '"\(.showCount) shows, generated \(.generatedAt)"' public/demo-data/meta.json)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "${REQUIRE_SNAPSHOT}" = "true" ]; then
+            echo "::error::No demo snapshot was built or restored, so nothing was deployed and the previous deploy stays live."
+            echo "Demo snapshot: **none built, deploy stopped** (refresh run: the live site keeps its previous snapshot)" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          else
+            echo "::warning::No demo snapshot: the site will show the 'add an API key' page to visitors without a key (is TMDB_API_KEY set, was TMDB down?)"
+            echo "Demo snapshot: **none**, the site falls back to the 'add an API key' page" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        env:
+          REQUIRE_SNAPSHOT: ${{ github.event_name == 'workflow_dispatch' && inputs.require_snapshot }}
       - name: Build
         run: yarn build
       - name: Setup Pages

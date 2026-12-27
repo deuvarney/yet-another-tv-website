@@ -1,0 +1,134 @@
+name: Refresh demo snapshot
+
+# A weekly check of the demo snapshot (see docs/demo-mode.md, "Keeping it fresh"). It rebuilds and redeploys only when the snapshot
+# needs it, so a quiet week costs no TMDB requests:
+#   1. `check` (no secrets) looks for the Actions cache entry of the current key and reads the age of the live snapshot.
+#   2. `refresh` (only if the check says so) starts deploy.yml, which builds the snapshot, saves the cache and publishes the site,
+#      then waits for it, so a failed refresh fails this run (and GitHub emails the failure) instead of passing silently.
+
+on:
+  schedule:
+    # Thursdays, 03:17 UTC (off the hour on purpose: GitHub delays runs queued on the hour). The cache key changes every ISO week
+    # (Monday), so by Thursday any deploy of the week has already saved this week's entry and the check can leave it alone.
+    - cron: '17 3 * * 4'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Refresh even if the cache entry exists and the live snapshot is fresh'
+        type: boolean
+        default: false
+      max_age_days:
+        description: 'The live snapshot counts as stale when older than this many days'
+        type: string
+        default: '8'
+
+permissions:
+  contents: read
+
+# One check at a time. It does not share deploy.yml's "pages" group on purpose: a queued run in that group would push out a
+# waiting deploy. The deploy it starts is serialised by deploy.yml's own group, and `check` does not start one while a deploy is active.
+concurrency:
+  group: refresh-demo-data
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read # checkout
+      actions: read # list the cache entries and the deploy runs
+    outputs:
+      refresh: ${{ steps.decide.outputs.refresh }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false # nothing here pushes, so don't leave the token in .git/config
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # The same script deploy.yml uses, so both look for the same entry
+      - name: Get the demo data cache key
+        id: key
+        run: node scripts/demoCacheKey.mjs
+      - name: Look for the cache entry
+        id: cache
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          KEY: ${{ steps.key.outputs.key }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # deploy.yml runs on main, so its entries belong to refs/heads/main (--key matches a prefix, jq makes it exact)
+          found=$(gh cache list --ref "refs/heads/${DEFAULT_BRANCH}" --key "$KEY" --limit 100 --json key --jq '[.[] | select(.key == env.KEY)] | length')
+          if [ "$found" -gt 0 ]; then present=true; else present=false; fi
+          echo "present=$present" >> "$GITHUB_OUTPUT"
+          echo "Cache key: $KEY (entry present: $present)"
+      - name: Look for a running deploy
+        id: busy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          active=$(gh run list --workflow deploy.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
+          if [ "$active" -gt 0 ]; then busy=true; else busy=false; fi
+          echo "busy=$busy" >> "$GITHUB_OUTPUT"
+      - name: Say why a deploy is already running
+        if: steps.busy.outputs.busy == 'true'
+        run: |
+          echo "A deploy is queued or running. It saves the cache entry and publishes a fresh snapshot itself, so nothing is started. The next check looks again." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Decide
+        id: decide
+        if: steps.busy.outputs.busy != 'true'
+        env:
+          CACHE_PRESENT: ${{ steps.cache.outputs.present }}
+          MAX_AGE_DAYS: ${{ inputs.max_age_days }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          node scripts/demoRefresh.mjs
+          if [ "$FORCE" = "true" ]; then
+            echo "refresh=true" >> "$GITHUB_OUTPUT"
+            echo "Forced by hand: refreshing whatever the check said." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  refresh:
+    needs: check
+    if: needs.check.outputs.refresh == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90 # the deploy runs CI first, then maybe ~1,750 TMDB requests, then deploys
+    permissions:
+      actions: write # start deploy.yml (workflow_dispatch); write includes reading the run to wait for it
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+    steps:
+      # The TMDB_API_KEY secret is only ever read by deploy.yml's build step: it is not handed to this workflow at all.
+      # require_snapshot makes that deploy stop (leaving the live site as it is) if no snapshot could be built.
+      - name: Start the deploy
+        id: start
+        run: |
+          started=$(date -u -d '-20 seconds' +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run deploy.yml --ref "$DEFAULT_BRANCH" -f require_snapshot=true
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            sleep 10
+            id=$(gh run list --workflow deploy.yml --event workflow_dispatch --branch "$DEFAULT_BRANCH" --limit 10 --json databaseId,createdAt --jq "[.[] | select(.createdAt >= \"$started\")] | sort_by(.createdAt) | .[0].databaseId // empty")
+            [ -n "$id" ] && break
+          done
+          if [ -z "$id" ]; then
+            echo "::error::Started deploy.yml but could not find its run."
+            exit 1
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+          echo "Started the deploy: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$id" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Wait for the deploy
+        run: gh run watch "${{ steps.start.outputs.id }}" --interval 30 --exit-status
+      - name: Report the outcome
+        if: always() && steps.start.outputs.id != ''
+        env:
+          RUN_ID: ${{ steps.start.outputs.id }}
+        run: |
+          conclusion=$(gh run view "$RUN_ID" --json conclusion --jq '.conclusion // "still running"')
+          echo "Deploy result: **$conclusion** ($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$RUN_ID). If it failed before deploying, the live site keeps its previous snapshot." >> "$GITHUB_STEP_SUMMARY"
