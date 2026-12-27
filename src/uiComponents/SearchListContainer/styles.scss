@@ -1,5 +1,10 @@
+@use '../PopularTvShowsContainer/ShowListFilters/compact';
+
 // Filter bar above the search results (same chip look as the home page filters). The bar sticks under the header; the row inside keeps its own entrance animation
+// It is a size container: on a narrow screen the bar tightens before it wraps (the same steps as the home toolbar): no "Filter" label and the
+// chips as icons, then the two selects show an icon instead of their name (the name stays for screen readers).
 .search-filters-bar {
+  container-type: inline-size;
   padding: 0.8rem 0 0.8rem;
   margin-bottom: 0.8rem;
 }
@@ -14,6 +19,42 @@
   margin: 0 auto;
   padding: 0 1.2rem;
   animation: yatw-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @container (max-width: 1000px) {
+    gap: 0.6rem;
+
+    .show-filters-label {
+      display: none;
+    }
+
+    @include compact.filter-chips-icon-only;
+  }
+
+  @container (max-width: 700px) {
+    .search-select {
+      min-height: 4.4rem;
+      padding-inline: 1.2rem 0.4rem;
+    }
+
+    .search-select-icon {
+      display: block;
+    }
+
+    .search-select-text {
+      @include compact.visually-hidden;
+    }
+
+    .search-filters-clear {
+      min-height: 4.4rem;
+    }
+
+    // The count of results has a line of its own rather than squeezing in beside the controls
+    .search-filters-count {
+      flex: 0 0 100%;
+      margin-inline-start: 0;
+      text-align: center;
+    }
+  }
 
   &-count {
     margin-inline-start: 0.8rem;
@@ -46,6 +87,7 @@
 
 // A native select styled like a chip, so it stays keyboard- and screen-reader-friendly
 .search-select {
+  position: relative; // the name, when it is hidden, is placed against it
   display: inline-flex;
   align-items: center;
   gap: 0.8rem;
@@ -65,6 +107,14 @@
   &:focus-within {
     border-color: var(--yatw-accent);
     box-shadow: 0 0 0 3px rgba(90, 169, 245, 0.22);
+  }
+
+  // Only shown when the bar is narrow and the name is hidden
+  &-icon {
+    display: none;
+    flex: none;
+    width: 1.8rem;
+    height: 1.8rem;
   }
 
   select {

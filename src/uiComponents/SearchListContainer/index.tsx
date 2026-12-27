@@ -1,6 +1,6 @@
 import useTheMovieDB from "@/hooks/useTheMovieDB";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Filter, X } from "lucide-react";
+import { ArrowUpDown, CalendarDays, Filter, Languages, Star, Tag, X } from "lucide-react";
 import type { TvResult } from "@/modules/moviedb-promise-main/src";
 import { genreName } from "@/constants/tvGenreMappings";
 import { useI18n } from "@/i18n";
@@ -100,17 +100,17 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
                 <div className="sticky-toolbar search-filters-bar" {...toolbarProps}>
                 <div className="search-filters" role="group" aria-label={t('searchResults.filterLabel')}>
                     <span className="show-filters-label"><Filter aria-hidden="true" />{t('searchResults.filter')}</span>
-                    <ShowListFilterOption title={t('filters.genres')} listSet={options.genres} activeItems={genres} onApply={setGenres} />
-                    <ShowListFilterOption title={t('searchResults.decade')} listSet={options.decades} activeItems={decades} onApply={setDecades} />
-                    <ShowListFilterOption title={t('filters.language')} listSet={options.languages} activeItems={languages} onApply={setLanguages} />
+                    <ShowListFilterOption title={t('filters.genres')} icon={Tag} listSet={options.genres} activeItems={genres} onApply={setGenres} />
+                    <ShowListFilterOption title={t('searchResults.decade')} icon={CalendarDays} listSet={options.decades} activeItems={decades} onApply={setDecades} />
+                    <ShowListFilterOption title={t('filters.language')} icon={Languages} listSet={options.languages} activeItems={languages} onApply={setLanguages} />
                     <label className="search-select">
-                        <span>{t('searchResults.rating')}</span>
+                        <Star className="search-select-icon" aria-hidden="true" /><span className="search-select-text">{t('searchResults.rating')}</span>
                         <select value={minRating} onChange={(evt) => setMinRating(Number(evt.target.value))}>
                             {MIN_RATINGS.map((rating) => <option key={rating} value={rating}>{rating ? t('searchResults.ratingMin', { rating }) : t('searchResults.any')}</option>)}
                         </select>
                     </label>
                     <label className="search-select">
-                        <span>{t('searchResults.sort')}</span>
+                        <ArrowUpDown className="search-select-icon" aria-hidden="true" /><span className="search-select-text">{t('searchResults.sort')}</span>
                         <select value={sort} onChange={(evt) => setSort(evt.target.value as SortOrder)}>
                             <option value="relevance">{t('searchResults.sortRelevance')}</option>
                             <option value="rating">{t('searchResults.sortRating')}</option>

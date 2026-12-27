@@ -1,3 +1,5 @@
+@use 'compact';
+
 // Filter bar: a row of chips under the Popular/Trending switch. A chip lights up (with a count) when its filter is active.
 .show-filters {
   display: flex;
@@ -6,22 +8,36 @@
   justify-content: flex-end;
   gap: 1rem;
   padding: 1.6rem 1.2rem 0;
+  animation: yatw-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 
-  // Beside the Popular/Trending switch there is only room for the chips: keep them on one line, without the label
-  @media (min-width: 1101px) {
+  // Beside the Popular/Trending switch there is only room for the chips: keep them on one line
+  @container (min-width: 1101px) {
     flex-wrap: nowrap;
+  }
 
-    @media (max-width: 1699px) {
-      .show-filters-label {
-        display: none;
-      }
+  // The "Filters" label only when there is room to spare
+  @container (max-width: 1699px) {
+    .show-filters-label {
+      display: none;
     }
   }
 
-  @media (max-width: 1100px) {
+  // Tighten first: the chips share the row with the switch, with less padding and smaller gaps
+  @container (max-width: 1100px) {
+    flex-wrap: nowrap;
     justify-content: center;
+    gap: 0.6rem;
+
+    .filter-chip {
+      gap: 0.5rem;
+      padding-inline: 1.4rem 1rem;
+    }
   }
-  animation: yatw-fade-up 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  // Then icons: there is no room for the text
+  @container (max-width: 860px) {
+    @include compact.filter-chips-icon-only;
+  }
 
   &-label {
     display: inline-flex;
@@ -73,6 +89,12 @@
   &[data-state='open'] {
     border-color: var(--yatw-accent);
     box-shadow: 0 0 0 3px rgba(90, 169, 245, 0.22);
+  }
+
+  // Only shown when the chip is an icon (see _compact.scss)
+  &-icon {
+    display: none;
+    flex: none;
   }
 
   &-count {
