@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { settled } from './support/axe';
 import { expect, test } from './support/test';
 
 // Issue #21: the home toolbar (Popular/Trending switch and the Country / Language / Genres chips) tightens before it wraps.
@@ -11,6 +12,7 @@ const home = async (page: Page, viewport: { width: number; height: number }) => 
     await page.setViewportSize(viewport);
     await page.goto('./');
     await expect(page.getByRole('link', { name: MOONLIT })).toBeVisible();
+    await settled(page); // the filters rise in when the page opens: measure once they stopped moving
 };
 const box = async (locator: Locator) => (await locator.boundingBox())!;
 const switchButton = (page: Page, name: string) => page.locator('.show-type-switch').getByRole('button', { name });
@@ -175,6 +177,7 @@ test.describe('the search page filter bar', () => {
         await page.goto('search?q=e');
         const bar = page.locator('.search-filters');
         await expect(bar).toBeVisible();
+        await settled(page);
         const chips = bar.locator('.filter-chip');
         await expect(chips).toHaveCount(3);
         const tops = new Set<number>();
@@ -209,6 +212,7 @@ test.describe('the search page filter bar', () => {
         await page.goto('search?q=e');
         const genres = page.locator('.search-filters .filter-chip').first();
         await expect(genres).toBeVisible();
+        await settled(page);
         expect((await box(genres.locator('.filter-chip-text'))).width).toBeGreaterThan(30);
         await expect(genres.locator('.filter-chip-icon')).toBeHidden();
         await expect(page.locator('.search-filters .show-filters-label')).toBeVisible();
