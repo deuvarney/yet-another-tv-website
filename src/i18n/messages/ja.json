@@ -158,6 +158,7 @@
   "episode.previous": "前のエピソード",
   "episode.next": "次のエピソード",
   "episode.latest": "最新のエピソード",
+  "episode.details": "エピソードの詳細",
   "season.number": "シーズン{number}",
   "season.specials": "スペシャル",
   "airs.sr": "{date}放送",
