@@ -1,5 +1,5 @@
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
-import type { PersonCard } from '@/utils/credits';
+import { jobLabel, type PersonCard } from '@/utils/credits';
 import './styles.scss';
 import PersonSVG from '../PlaceholderPersonSVG';
 import ImageLoader from '../ImageLoader';
@@ -54,7 +54,7 @@ export function PeopleCarousel(props: PeopleListProps) {
                                         {
                                             props.showJob &&
                                             personItem.job &&
-                                            <p className='PeopleList-createdBy-detail'>{personItem.job}</p>
+                                            <p className='PeopleList-createdBy-detail'>{jobLabel(personItem.job, t)}</p>
                                         }
 
                                         {!!props.showEpisodes && !!personItem.episodeCount && personItem.episodeCount > 1 &&
@@ -80,6 +80,7 @@ export function PeopleCarousel(props: PeopleListProps) {
 
 export default function PeopleList(props: PeopleListProps) {
     const { peopleList } = props;
+    const { t } = useI18n();
     if (!peopleList.length) {
         return null;
     }
@@ -104,7 +105,7 @@ export default function PeopleList(props: PeopleListProps) {
                             {
                                 props.showJob &&
                                 personItem.job &&
-                                <p className='PeopleList-createdBy-detail'>{personItem.job}</p>
+                                <p className='PeopleList-createdBy-detail'>{jobLabel(personItem.job, t)}</p>
                             }
 
                         </div>

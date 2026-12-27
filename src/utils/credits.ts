@@ -1,4 +1,5 @@
 import type { AggregateCreditsResponse } from '@/modules/moviedb-promise-main/src';
+import type { MessageKey } from '@/i18n';
 
 /** What the people rows need to show one person */
 export interface PersonCard {
@@ -33,6 +34,28 @@ export function splitCast(credits: AggregateCreditsResponse, featured: number, m
 
 // The crew worth a row of their own, most important first
 const KEY_JOBS = ['Creator', 'Showrunner', 'Executive Producer', 'Director', 'Writer', 'Screenplay', 'Original Music Composer', 'Director of Photography'];
+
+/**
+ * TMDB names every job in English whatever language is asked for, so the jobs the site shows are translated here (and cost no
+ * request). A job that is not listed (the page only shows the ones above) is shown as TMDB gives it.
+ */
+const JOB_LABELS: Record<string, MessageKey> = {
+    'Creator': 'job.creator',
+    'Showrunner': 'job.showrunner',
+    'Executive Producer': 'job.executiveProducer',
+    'Director': 'job.director',
+    'Writer': 'job.writer',
+    'Screenplay': 'job.screenplay',
+    'Original Music Composer': 'job.composer',
+    'Director of Photography': 'job.cinematographer',
+};
+
+/** A crew job in the site's language (`t` from `useI18n`). Only for crew: a cast member's character is not a job. */
+export function jobLabel(job: string | undefined, t: (key: MessageKey) => string): string {
+    if (!job) { return ''; }
+    const key = JOB_LABELS[job];
+    return key ? t(key) : job;
+}
 
 /** Directors, writers, producers and composers (one entry per person, under their most prominent job), busiest first */
 export function keyCrew(credits: AggregateCreditsResponse, max = 12, excludeIds: number[] = []): PersonCard[] {
