@@ -54,3 +54,16 @@ test.describe('home list', () => {
         }).length)).toBe(0);
     });
 });
+
+// A blur behind every poster (the rating pill had one) is an offscreen GPU pass per card, and the home list grows to hundreds of them:
+// on a 120 Hz display it made scrolling lag. Blurred panels are fine where there is one of them (the header, the toolbar, dialogs).
+test.describe('GPU cost of the list', () => {
+    test('no poster card has a backdrop blur', async ({ page }) => {
+        await page.goto('./');
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible();
+        const blurred = await page.evaluate(() => [...document.querySelectorAll('.movie-item, .movie-item *')]
+            .filter((el) => getComputedStyle(el).backdropFilter !== 'none')
+            .map((el) => (el as HTMLElement).className));
+        expect(blurred, 'elements inside a poster card with a backdrop-filter').toEqual([]);
+    });
+});
