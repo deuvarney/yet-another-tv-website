@@ -267,6 +267,7 @@
   "episode.pagerPrevious": "前へ",
   "episode.pagerNext": "次へ",
   "episode.pagerItem": "{number}. {name}",
+  "episode.pagerPosition": "全{total}話中 第{current}話",
   "episode.videos": "エピソードの動画",
   "episode.guestStars": "ゲスト出演",
   "episode.crew": "スタッフ",

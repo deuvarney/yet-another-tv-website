@@ -11,12 +11,13 @@ import { Season, Episode } from '../../types/themoviedbTypes';
 import { PeopleCarousel } from '../base/PeopleList';
 import ContentContainer from '../base/ContentContainer';
 import IconWithText from '../base/IconWIthText';
-import { ArrowLeftToLine, CalendarDays, ChevronLeft, ChevronRight, Clock, Star } from 'lucide-react';
+import { ArrowLeftToLine, CalendarDays, Clock, Star } from 'lucide-react';
 import { formatLongDate, formatRuntime } from '@/utils/formatAirDate';
 import { ShowResponse } from '@/modules/moviedb-promise-main/dist';
 
 import PageHero from '../base/PageHero';
 import { HeroMenu, HeroTrail } from '../base/PageHero/trail';
+import EpisodePager from '../EpisodePager';
 import { useHeaderPage } from '../HeaderTrail';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
@@ -76,7 +77,7 @@ function TvEpisodeSideNav(props: TvEpisodeSideNavProps) {
 
 function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const { seasonNumber, showId, episodeNumber: episodeNumberPropValue } = props;
-    const { t, formatNumber, formatRating } = useI18n();
+    const { t, formatRating } = useI18n();
 
     const [episodes, setEpisodes] = useState<Episode[]>([]);
     const [seasonName, setSeasonName] = useState('');
@@ -211,22 +212,14 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                             )}
                         </PageHero>
 
-                        {(previousEpisode || nextEpisode) && (
-                            <nav className="episode-pager" aria-label={t('season.episodes')}>
-                                {previousEpisode ? (
-                                    <Link className="episode-pager-link" to={`/show/${showId}/season/${seasonNumber}/episode/${previousEpisode.episode_number}`}>
-                                        <ChevronLeft aria-hidden="true" className="rtl:-scale-x-100" />
-                                        <span><small>{t('episode.pagerPrevious')}</small><strong>{t('episode.pagerItem', { number: formatNumber(previousEpisode.episode_number ?? 0, { useGrouping: false }), name: previousEpisode.name ?? '' })}</strong></span>
-                                    </Link>
-                                ) : <span />}
-                                {nextEpisode ? (
-                                    <Link className="episode-pager-link episode-pager-next" to={`/show/${showId}/season/${seasonNumber}/episode/${nextEpisode.episode_number}`}>
-                                        <span><small>{t('episode.pagerNext')}</small><strong>{t('episode.pagerItem', { number: formatNumber(nextEpisode.episode_number ?? 0, { useGrouping: false }), name: nextEpisode.name ?? '' })}</strong></span>
-                                        <ChevronRight aria-hidden="true" className="rtl:-scale-x-100" />
-                                    </Link>
-                                ) : <span />}
-                            </nav>
-                        )}
+                        <EpisodePager
+                            showId={showId}
+                            seasonNumber={seasonNumber}
+                            previous={previousEpisode}
+                            next={nextEpisode}
+                            position={selectedIndex + 1}
+                            total={episodes.length}
+                        />
 
                         <VideosDialogListContent videos={episodeVideos} title={t('episode.videos')} />
                         <VideosOptInNotice scope="episode" />

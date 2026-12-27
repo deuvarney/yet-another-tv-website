@@ -11,6 +11,18 @@ test.describe('accessibility scans (axe)', () => {
         await expectNoViolations(page);
     });
     test('episode', async ({ page }) => { await page.goto('show/9001/season/2/episode/1'); await expect(page.getByText('What happens in episode 1 of season 2.')).toBeVisible(); await expectNoViolations(page); });
+    test('episode on a phone, scrolled down to the Previous / Next links under the header with the page name', async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.goto('show/9001/season/1/episode/2');
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const pager = page.locator('nav.episode-pager');
+        await expect(pager).toBeVisible();
+        // scrollIntoView leaves the pager's scroll-margin below the sticky header. Scrolled further, any link half hidden behind the
+        // header is a "target size" violation (not only these: the pager is not sticky, the app header is)
+        await pager.evaluate((el) => el.scrollIntoView());
+        await expect(page.getByRole('navigation', { name: 'Where you are' })).toHaveCSS('opacity', '1');
+        await expectNoViolations(page);
+    });
     test('season scrolled down, with the page name in the header', async ({ page }) => {
         await page.goto('show/9001/season/2');
         await expect(page.getByRole('heading', { level: 1, name: 'Season 2' })).toBeVisible();
