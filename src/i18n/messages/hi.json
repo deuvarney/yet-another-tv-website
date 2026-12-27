@@ -267,6 +267,7 @@
   "episode.pagerPrevious": "पिछला",
   "episode.pagerNext": "अगला",
   "episode.pagerItem": "{number}. {name}",
+  "episode.pagerPosition": "एपिसोड {current} / {total}",
   "episode.videos": "एपिसोड के वीडियो",
   "episode.guestStars": "अतिथि कलाकार",
   "episode.crew": "क्रू",

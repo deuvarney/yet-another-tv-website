@@ -267,6 +267,7 @@
   "episode.pagerPrevious": "Anterior",
   "episode.pagerNext": "Siguiente",
   "episode.pagerItem": "{number}. {name}",
+  "episode.pagerPosition": "Episodio {current} de {total}",
   "episode.videos": "Vídeos del episodio",
   "episode.guestStars": "Estrellas invitadas",
   "episode.crew": "Equipo",

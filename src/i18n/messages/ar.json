@@ -267,6 +267,7 @@
   "episode.pagerPrevious": "السابق",
   "episode.pagerNext": "التالي",
   "episode.pagerItem": "{number}. {name}",
+  "episode.pagerPosition": "الحلقة {current} من {total}",
   "episode.videos": "فيديوهات الحلقة",
   "episode.guestStars": "النجوم الضيوف",
   "episode.crew": "الطاقم",

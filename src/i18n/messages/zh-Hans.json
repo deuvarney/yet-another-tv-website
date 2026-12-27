@@ -267,6 +267,7 @@
   "episode.pagerPrevious": "上一集",
   "episode.pagerNext": "下一集",
   "episode.pagerItem": "{number}. {name}",
+  "episode.pagerPosition": "第 {current} 集，共 {total} 集",
   "episode.videos": "本集视频",
   "episode.guestStars": "特邀嘉宾",
   "episode.crew": "制作人员",
