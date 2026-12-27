@@ -27,6 +27,8 @@ export const Phone: Story = { decorators: [(Story) => <div style={{ width: 366 }
 export const PhoneVeryLongTitles: Story = { ...VeryLongTitles, decorators: [(Story) => <div style={{ width: 366 }}><Story /></div>] };
 export const PhoneFirstEpisode: Story = { ...FirstEpisode, decorators: [(Story) => <div style={{ width: 366 }}><Story /></div>] };
 export const SmallPhone: Story = { decorators: [(Story) => <div style={{ width: 336 }}><Story /></div>] };
-/** Previous on the right, the chevrons point the other way round */
+/** Previous on the right, the chevrons point the other way round. The titles are English (TMDB has no Arabic one): they start at the right edge, with the label */
 export const Arabic: Story = { decorators: [(Story) => <div style={{ width: 366 }}><Story /></div>], globals: { locale: 'ar' } };
 export const ArabicFirstEpisode: Story = { ...FirstEpisode, decorators: [(Story) => <div style={{ width: 366 }}><Story /></div>], globals: { locale: 'ar' } };
+/** English titles that wrap and are cut after two lines, on the Arabic site: right-aligned, the ellipsis still at the end of the English text */
+export const ArabicVeryLongTitles: Story = { ...VeryLongTitles, decorators: [(Story) => <div style={{ width: 366 }}><Story /></div>], globals: { locale: 'ar' } };
