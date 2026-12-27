@@ -157,6 +157,8 @@ In a browser that supports it, use "Install" (or "Add to Home Screen") to instal
 the app opens without a connection, and so do pages you have already viewed (with demo data, or with your own key's answers from the last day).
 A new version waits until you choose to reload, so a page is never swapped out under you. Pages you have not visited cannot load offline, and posters come from your browser's own cache, so they may be missing.
 
+Contributing: every new feature must also work in demo mode and offline, or say why it can't. See [AGENTS.md](AGENTS.md#every-feature-has-an-offline-equivalent) and [docs/demo-mode.md](docs/demo-mode.md).
+
 ## Privacy
 
 - Your TMDB key and settings are stored in your browser's `localStorage`. The key is sent only to TMDB (`api.themoviedb.org`), straight from your browser. There is no server of ours to send it to.
