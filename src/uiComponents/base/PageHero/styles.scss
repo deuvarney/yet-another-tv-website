@@ -268,6 +268,46 @@
       font-weight: 700;
     }
   }
+
+  // Seasons that have not started: a quieter, striped fill. The "Upcoming" pill carries the meaning; this only echoes it.
+  &[data-state='upcoming'] {
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 5%) 0 6px, transparent 6px 12px),
+      rgb(255 255 255 / 2%);
+
+    .hero-menu-label {
+      color: var(--yatw-text-soft);
+      font-weight: 400;
+    }
+
+    &[data-highlighted],
+    &:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  // The season that is airing: a green bar at the start edge, matching the sidebar's green pill
+  &[data-state='airing'] {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0.8rem;
+      inset-inline-start: 0.2rem;
+      width: 0.3rem;
+      border-radius: 999px;
+      background: var(--yatw-success);
+    }
+  }
+
+  &[aria-current='page'][data-state] {
+    background: rgba(90, 169, 245, 0.16);
+  }
+
+  .season-badge {
+    align-self: flex-start;
+  }
 }
 
 .hero-menu-lead {

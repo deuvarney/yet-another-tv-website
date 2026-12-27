@@ -35,8 +35,8 @@ const SHOWS: ShowSpec[] = [
     {
         id: 9001, name: 'The Lighthouse Keepers', overview: 'Two sisters inherit a lighthouse and the secrets in its cellar.',
         genres: [{ id: 18, name: 'Drama' }, { id: 9648, name: 'Mystery' }], country: 'GB', language: 'en', firstAired: '2025-03-04', popularity: 300,
-        // Season 2: two episodes are out, the third is on 2026-12-20 (5 days after TODAY)
-        seasons: [{ episodes: 4, start: '2025-03-04' }, { episodes: 3, start: '2026-12-06' }], status: 'Returning Series',
+        // Season 2: two episodes are out, the third is on 2026-12-20 (5 days after TODAY). Season 3 is announced: it starts in 2027.
+        seasons: [{ episodes: 4, start: '2025-03-04' }, { episodes: 3, start: '2026-12-06' }, { episodes: 5, start: '2027-03-01' }], status: 'Returning Series',
     },
     {
         id: 9002, name: 'Moonlit Bakery', overview: 'A night-shift bakery where every customer has a story.',
@@ -103,7 +103,8 @@ export function snapshot(): Record<string, Json> {
     };
 
     for (const show of SHOWS) {
-        const lastSeason = show.seasons.length;
+        // The season that is running now (or ran last): announced seasons, which start after TODAY, come after it
+        const lastSeason = show.seasons.filter((spec) => spec.start <= '2026-12-15').length;
         const lastStart = show.seasons[lastSeason - 1].start;
         const aired = (spec: { episodes: number; start: string }) => Array.from({ length: spec.episodes }, (_, i) => addDays(spec.start, i * 7)).filter((date) => date <= '2026-12-15');
         const lastAired = aired(show.seasons[lastSeason - 1]);
@@ -116,7 +117,7 @@ export function snapshot(): Record<string, Json> {
             last_episode_to_air: lastEpisodeNumber ? episode(show, lastSeason, lastEpisodeNumber, lastAired.at(-1)!) : null,
             next_episode_to_air: upcoming ? episode(show, lastSeason, lastEpisodeNumber + 1, upcoming) : null,
             networks: [{ id: 1, name: 'Made-up Network', logo_path: null, origin_country: show.country }],
-            number_of_episodes: show.seasons.reduce((sum, season) => sum + season.episodes, 0), number_of_seasons: lastSeason,
+            number_of_episodes: show.seasons.reduce((sum, season) => sum + season.episodes, 0), number_of_seasons: show.seasons.length,
             production_companies: [{ id: 1, name: 'Invented Pictures', logo_path: null, origin_country: show.country }],
             seasons: show.seasons.map((season, index) => ({ id: show.id * 10 + index + 1, name: `Season ${index + 1}`, season_number: index + 1, episode_count: season.episodes, air_date: season.start, overview: '', poster_path: null, vote_average: 8 })),
             spoken_languages: [{ english_name: show.language === 'ko' ? 'Korean' : 'English', iso_639_1: show.language, name: show.language }],
