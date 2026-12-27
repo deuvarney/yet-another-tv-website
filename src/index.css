@@ -202,6 +202,15 @@
   to { opacity: 1; transform: none; }
 }
 
+/* The drift of a picture that moves slower than the page (useParallax): from the top of the page to `--parallax-range` px of scroll, the picture
+   moves `--parallax-distance` (times `--parallax-sign`, -1 to go up) and then stays there. A scroll-driven animation, so the compositor does it in
+   step with the page. Used through the `parallax-drift` mixin (AppContainer/_Animations.scss), only where `data-driver="scroll"` (set by the hook: not in Calm mode,
+   and the script moves it where this is not supported). */
+@keyframes yatw-parallax {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, calc(var(--parallax-distance, 0px) * var(--parallax-sign, 1)), 0); }
+}
+
 /* Images that were swapped in after loading ease in instead of popping in */
 .yatw-img-fade {
   animation: yatw-fade-in 0.45s ease-out both;

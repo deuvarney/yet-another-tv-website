@@ -1,3 +1,5 @@
+@use '../../AppContainer/Animations';
+
 .page-hero {
   position: relative;
   overflow: hidden;
@@ -18,6 +20,8 @@
     height: 64rem;
     transform: translate3d(0, var(--parallax-y, 0px), 0);
     will-change: transform;
+    // Drifts down slower than the page (useParallax): the scroll-driven animation where it is supported, else --parallax-y
+    @include Animations.parallax-drift;
 
     img {
       width: 100%;
