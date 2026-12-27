@@ -29,6 +29,7 @@ import { useAppSelector } from '@/hooks/redux';
 import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
 import { useI18n } from '@/i18n';
+import { episodeTitle } from '@/utils/names';
 
 
 
@@ -140,7 +141,8 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
         epiClickFn: () => undefined,
         episodes,
         seasonNumber,
-        showId
+        showId,
+        t,
     });
 
     const selectedIndex = episodes.findIndex((episode) => episode.id === selectedEpisode.id);
@@ -150,7 +152,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const isUpcoming = !!selectedEpisode.air_date && new Date(selectedEpisode.air_date).getTime() > currentDate;
 
     const title = (tvShow?.name && Number.isInteger(seasonNumber) && Number.isInteger(selectedEpisode.episode_number) && selectedEpisode.name)
-        ? t('episode.pageTitle', { show: tvShow.name, season: t('season.number', { number: seasonNumber }), number: String(selectedEpisode.episode_number), name: selectedEpisode.name })
+        ? t('episode.pageTitle', { show: tvShow.name, season: t('season.number', { number: seasonNumber }), number: String(selectedEpisode.episode_number), name: episodeTitle(selectedEpisode.name, selectedEpisode.episode_number, t) })
         : t('episode.pageTitleLoading')
 
     return (
@@ -180,7 +182,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                     <>
                         <PageHero image={selectedEpisode.still_path ? `https://image.tmdb.org/t/p/original${selectedEpisode.still_path}` : (tvShow.backdrop_path ? `https://image.tmdb.org/t/p/w1280${tvShow.backdrop_path}` : undefined)} className="episode-hero">
                             <HeroTrail showId={showId} showName={tvShow.name} seasonNumber={seasonNumber} seasonName={seasonName} />
-                            <h1 className="page-hero-title">{selectedEpisode.name}</h1>
+                            <h1 className="page-hero-title">{episodeTitle(selectedEpisode.name, selectedEpisode.episode_number, t)}</h1>
                             <ul className="page-hero-chips">
                                 <li className="hero-chip" data-tone="accent">{t('episode.chip', { season: seasonNumber, episode: selectedEpisode.episode_number ?? 0 })}</li>
                                 {!!selectedEpisode.air_date && <li className="hero-chip"><CalendarDays aria-hidden="true" />{isUpcoming ? t('airs.visible', { date: formatLongDate(selectedEpisode.air_date) }) : formatLongDate(selectedEpisode.air_date)}</li>}
@@ -196,7 +198,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                                             key: episode.id ?? episode.episode_number ?? 0,
                                             to: `/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`,
                                             badge: episode.episode_number,
-                                            label: episode.name || t('episode.number', { number: episode.episode_number ?? 0 }),
+                                            label: episodeTitle(episode.name, episode.episode_number ?? 0, t),
                                             meta: !!episode.air_date && new Date(episode.air_date).getTime() > currentDate ? t('airs.visible', { date: formatLongDate(episode.air_date) }) : undefined,
                                             active: episode.id === selectedEpisode.id,
                                         }))}

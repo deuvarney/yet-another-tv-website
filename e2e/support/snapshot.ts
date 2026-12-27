@@ -63,7 +63,7 @@ const summary = (show: ShowSpec) => ({
 });
 
 const episode = (show: ShowSpec, seasonNumber: number, number: number, airDate: string) => ({
-    id: show.id * 1000 + seasonNumber * 100 + number, name: `${show.name}: S${seasonNumber}E${number}`, overview: `What happens in episode ${number} of season ${seasonNumber}.`,
+    id: show.id * 1000 + seasonNumber * 100 + number, name: show.id === 9002 && number === 2 ? `Episode ${number}` : `${show.name}: S${seasonNumber}E${number}`, overview: `What happens in episode ${number} of season ${seasonNumber}.`,
     air_date: airDate, episode_number: number, season_number: seasonNumber, still_path: null, runtime: 45, vote_average: 7.5, vote_count: 10, production_code: null,
     guest_stars: [{ ...people.dara, character: 'The Visitor', order: 500 }],
     crew: [{ ...people.ben, job: 'Director' }],

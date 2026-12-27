@@ -37,6 +37,7 @@ import SeasonRatings from '../base/SeasonRatings';
 import ImageLoader from '../base/ImageLoader';
 import { PlaceholderPosterImageSVG } from '../base/PlaceHolderImageSVG';
 import { useI18n, type MessageKey } from '@/i18n';
+import { episodeTitle, seasonTitle } from '@/utils/names';
 
 
 function getStatusText(season: Season, currentDate: number, lastEpisode?: Episode): MessageKey | '' {
@@ -220,6 +221,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
         episodes,
         seasonNumber,
         showId,
+        t,
     })
 
     // The season's own overview, falling back to the one on the show (matched by season number: the list index is off when there is no Season 0)
@@ -238,7 +240,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const isExpanded = !canCollapse || expandedKey === pageKey;
     const visibleEpisodes = isExpanded ? episodes : episodes.slice(0, previewCount);
 
-    const title = (tvShow.name && seasonNumber !== undefined && seasonName) ? t('season.pageTitle', { show: tvShow.name, season: seasonName }) : t('season.pageTitleLoading')
+    const title = (tvShow.name && seasonNumber !== undefined && seasonName) ? t('season.pageTitle', { show: tvShow.name, season: seasonTitle(seasonName, seasonNumber, t) }) : t('season.pageTitleLoading')
 
     return (
         <BackgroundPageImages backdropPath={selectedEpisode.still_path || tvShow.backdrop_path || ''}>
@@ -271,7 +273,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                             <HeroTrail showId={showId} showName={tvShow.name} backOnly>
                                 <SeasonSwitcher showId={showId} seasons={tvShow.seasons as Season[] | undefined} currentSeasonNumber={seasonNumber} />
                             </HeroTrail>
-                            <h1 className="page-hero-title">{seasonName}</h1>
+                            <h1 className="page-hero-title">{seasonTitle(seasonName, seasonNumber, t)}</h1>
                             <ul className="page-hero-chips">
                                 {!!statusText && <li className="hero-chip" data-tone={statusText === 'season.airingNow' ? 'live' : undefined}>{t(statusText)}</li>}
                                 {!!season?.air_date && <li className="hero-chip"><CalendarDays aria-hidden="true" />{formatLongDate(season.air_date)}</li>}
@@ -286,7 +288,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                                             key: episode.id ?? episode.episode_number ?? 0,
                                             to: `/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`,
                                             badge: episode.episode_number,
-                                            label: episode.name || t('episode.number', { number: episode.episode_number ?? 0 }),
+                                            label: episodeTitle(episode.name, episode.episode_number ?? 0, t),
                                             meta: !!episode.air_date && new Date(episode.air_date).getTime() > currentDate ? t('airs.visible', { date: formatLongDate(episode.air_date) }) : undefined,
                                         }))}
                                     />
@@ -365,7 +367,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                                                         <span className="season-episode-number">{formatNumber(episode.episode_number ?? 0, { useGrouping: false })}</span>
                                                     </div>
                                                     <div className="season-episode-info">
-                                                        <p className="season-episode-name">{episode.name}</p>
+                                                        <p className="season-episode-name">{episodeTitle(episode.name, episode.episode_number, t)}</p>
                                                         <p className="season-episode-meta">
                                                             {isUpcoming && episode.air_date ? <EpisodeAirDate date={episode.air_date} /> : <span>{formatLongDate(episode.air_date)}</span>}
                                                             {meta.map((item) => <span key={item}>{item}</span>)}

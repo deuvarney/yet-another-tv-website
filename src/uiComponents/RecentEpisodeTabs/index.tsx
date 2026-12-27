@@ -10,6 +10,7 @@ import './styles.scss';
 import ImageLoader from "../base/ImageLoader";
 import { formatLongDate, formatRuntime } from "@/utils/formatAirDate";
 import { useI18n } from "@/i18n";
+import { episodeTitle, seasonTitle } from '@/utils/names';
 
 interface RecentEpisodeImageProps {
     still_path: Episode["still_path"];
@@ -47,8 +48,8 @@ function RecentEpisodeTabContent(props: RecentEpisodeTabContentProps) {
         <Link className='RecentEpisodeTabContent' to={`/show/${showId}/season/${seasonNumber}/episode/${episode.episode_number}`}>
             <RecentEpisodeImage still_path={episode.still_path} name={episode.name} />
             <div className='RecentEpisodeTabContent-info'>
-                <p className='RecentEpisodeTabContent-season'>{seasonName || t('season.number', { number: seasonNumber })}</p>
-                <p className='RecentEpisodeTabContent-name'><span className='RecentEpisodeTabContent-number'>{t('episode.short', { number: episode.episode_number })}</span>{episode.name}</p>
+                <p className='RecentEpisodeTabContent-season'>{seasonTitle(seasonName, seasonNumber, t)}</p>
+                <p className='RecentEpisodeTabContent-name'><span className='RecentEpisodeTabContent-number'>{t('episode.short', { number: episode.episode_number })}</span>{episodeTitle(episode.name, episode.episode_number, t)}</p>
                 <ul className='RecentEpisodeTabContent-meta'>
                     {isUpcoming && episode.air_date
                         ? <li><EpisodeAirDate date={episode.air_date} withCountdown /></li>

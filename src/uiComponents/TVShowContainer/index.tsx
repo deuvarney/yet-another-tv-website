@@ -27,6 +27,7 @@ import { formatCountdown, formatLongDate, formatRuntime } from '@/utils/formatAi
 import type { Season } from '@/types/themoviedbTypes';
 import type { AggregateCreditsResponse } from '@/modules/moviedb-promise-main/src';
 import { keyCrew, splitCast, type PersonCard } from '@/utils/credits';
+import { seasonTitle } from '@/utils/names';
 import { useI18n, type I18n } from '@/i18n';
 import { genreName } from '@/constants/tvGenreMappings';
 import { showStatusLabel, showTypeLabel } from '@/constants/tmdbTerms';
@@ -118,7 +119,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
             <TvSeasonsNavBarListItem key={season.id}>
                 <Link className='TVSeasonsNavBarList-item-link show-season-link' key={season.id} to={`/show/${showId}/season/${season.season_number}`}>
                     <span className="show-season-text">
-                        <span className="show-season-name">{season.name}</span>
+                        <span className="show-season-name">{seasonTitle(season.name, season.season_number, t)}</span>
                         {!!details && <span className="show-season-meta">{details}</span>}
                         {hasAired && nextToAir?.season_number === season.season_number && <SeasonBadge state="airing" />}
                         {!hasAired && <SeasonBadge state="upcoming" />}
@@ -184,7 +185,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
                                     <ul className="page-hero-chips">
                                         {!!status && <li className="hero-chip" data-tone={status === 'Returning Series' ? 'live' : undefined}>{showStatusLabel(status, t)}</li>}
-                                        {!!airingSeason && <li className="hero-chip" data-tone="live"><span className="season-badge" data-state="airing">{t('show.nowAiring')}</span>{airingSeason.name}</li>}
+                                        {!!airingSeason && <li className="hero-chip" data-tone="live"><span className="season-badge" data-state="airing">{t('show.nowAiring')}</span>{seasonTitle(airingSeason.name, airingSeason.season_number, t)}</li>}
                                         {!!years && <li className="hero-chip"><CalendarDays aria-hidden="true" />{years}</li>}
                                         {!!seasonCount && <li className="hero-chip"><Layers aria-hidden="true" />{t('show.seasonCount', { count: seasonCount })}</li>}
                                         {!!runtime && <li className="hero-chip"><Clock aria-hidden="true" />{t('show.runtimePerEpisode', { runtime })}</li>}
@@ -207,7 +208,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                                 items={seasons.map((season: Season) => ({
                                                     key: season.id ?? season.season_number ?? 0,
                                                     to: `/show/${showId}/season/${season.season_number}`,
-                                                    label: season.name || t('season.number', { number: season.season_number }),
+                                                    label: seasonTitle(season.name, season.season_number, t),
                                                     meta: seasonMeta(season, t, formatRating),
                                                 }))}
                                             />

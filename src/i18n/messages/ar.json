@@ -159,6 +159,7 @@
   "episode.next": "الحلقة التالية",
   "episode.latest": "أحدث حلقة",
   "season.number": "الموسم {number}",
+  "season.specials": "حلقات خاصة",
   "airs.sr": "يُعرض في {date}",
   "airs.visible": "العرض {date}",
   "season.airingNow": "يُعرض الآن",

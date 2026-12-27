@@ -3,6 +3,7 @@ import { Star } from 'lucide-react';
 import type { Episode } from '@/types/themoviedbTypes';
 import ContentContainer from '../ContentContainer';
 import { useI18n } from '@/i18n';
+import { episodeTitle } from '@/utils/names';
 import './styles.scss';
 
 interface SeasonRatingsProps {
@@ -31,7 +32,7 @@ export default function SeasonRatings(props: SeasonRatingsProps) {
     const best = rated.find((episode) => episode.vote_average === max);
     const lowest = rated.find((episode) => episode.vote_average === min);
 
-    const label = (episode?: Episode) => episode ? `${t('episode.short', { number: episode.episode_number })} ${episode.name ?? ''}`.trim() : '';
+    const label = (episode?: Episode) => episode ? `${t('episode.short', { number: episode.episode_number })} ${episodeTitle(episode.name, episode.episode_number, t)}`.trim() : '';
 
     return (
         <ContentContainer className="season-ratings-panel">
