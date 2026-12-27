@@ -88,6 +88,63 @@ for (const [language, dir] of [['en', 'ltr'], ['ar', 'rtl']] as const) {
     });
 }
 
+// Issue #128: on a phone only the selected option shows its label, and "Popular" and "Trending" differ in length. The switch used to be as
+// wide as the selected label, so the centred group (switch and chips) slid sideways by a few pixels when the other option was picked.
+for (const [language, names] of [['en', { popular: 'Popular', trending: 'Trending' }], ['ar', { popular: 'الشائعة', trending: 'الرائجة' }], ['de', { popular: 'Beliebt', trending: 'Angesagt' }]] as const) {
+    for (const width of [390, 360]) {
+        for (const calm of ['0', '1']) {
+            test(`the switch and the chips stay put when the other option is picked (${language}, ${width} px, calm ${calm})`, async ({ page }) => {
+                await page.addInitScript(([lang, mode]) => {
+                    localStorage.setItem('language', lang);
+                    localStorage.setItem('calmMode', mode);
+                }, [language, calm]);
+                // Not home(): the invented shows keep their English names only in some languages, so wait for the toolbar itself
+                await page.setViewportSize({ width, height: 844 });
+                await page.goto('./');
+                const track = page.locator('.show-type-switch');
+                await expect(track).toBeVisible();
+                await settled(page);
+                const chips = page.locator('.show-filters .filter-chip');
+                await expect(chips).toHaveCount(3);
+                const measure = async () => {
+                    const edges = [await box(track)];
+                    for (let index = 0; index < 3; index++) { edges.push(await box(chips.nth(index))); }
+                    return edges.map(({ x, width: w }) => ({ x, w }));
+                };
+                const expectSame = (a: { x: number; w: number }[], b: { x: number; w: number }[]) => {
+                    a.forEach((edge, index) => {
+                        expect(Math.abs(edge.x - b[index].x), `element ${index} moved sideways`).toBeLessThanOrEqual(1);
+                        expect(Math.abs(edge.w - b[index].w), `element ${index} changed width`).toBeLessThanOrEqual(1);
+                    });
+                };
+
+                const trending = switchButton(page, names.trending);
+                const popular = switchButton(page, names.popular);
+                await expect(trending).toHaveAttribute('aria-pressed', 'true');
+                await expect.poll(() => labelWidth(trending)).toBeGreaterThan(30);
+                const before = await measure();
+
+                // Sample the group while the label animates, too
+                const during: { x: number; w: number }[][] = [];
+                await popular.click();
+                for (let sample = 0; sample < 8; sample++) { during.push(await measure()); }
+                await expect.poll(() => labelWidth(popular)).toBeGreaterThan(30);
+                await expect.poll(() => labelWidth(trending)).toBe(0);
+                await settled(page);
+                expectSame(before, await measure());
+                for (const frame of during) { expectSame(before, frame); }
+
+                // And back
+                await trending.click();
+                await expect.poll(() => labelWidth(trending)).toBeGreaterThan(30);
+                await expect.poll(() => labelWidth(popular)).toBe(0);
+                await settled(page);
+                expectSame(before, await measure());
+            });
+        }
+    }
+}
+
 test.describe('the filter chips', () => {
     test('are icons on a phone but keep their names, and still filter', async ({ page }) => {
         await home(page, PHONE);

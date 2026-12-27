@@ -122,5 +122,21 @@
     button[aria-pressed='true'] .show-type-label {
       grid-template-columns: 1fr;
     }
+
+    // "Popular" and "Trending" differ in length, and the switch is centred with the chips: if the open label were only as wide as its own
+    // text, the whole group would slide sideways when the other option is picked. Each label therefore also reserves the width of the other
+    // one (an invisible, zero-height copy), so the open label is the same width in both states and the closing and opening labels animate
+    // by the same fraction: the sum of the two never changes, not even mid-animation.
+    .show-type-label > span {
+      text-align: center;
+
+      &::after {
+        content: attr(data-sizer);
+        display: block;
+        height: 0;
+        overflow: hidden;
+        visibility: hidden;
+      }
+    }
   }
 }
