@@ -17,7 +17,10 @@ $gap: 6px;
         background: linear-gradient(to bottom, rgba(13, 23, 38, 0.84), rgba(13, 23, 38, 0.72) 28%, rgba(13, 23, 38, 0.4) 55%, rgba(13, 23, 38, 0.55));
     }
 
-    // Slides up as the page scrolls (--mosaic-y is set by the script), more slowly than the page
+    // Slides up as the page scrolls, more slowly than the page.
+    //   data-driver="js": the script writes --mosaic-y on every scroll (browsers without scroll-driven animations).
+    //   data-driver="scroll": a scroll-driven animation (below), moved by the compositor in step with the page; the script only sets the range.
+    //   data-driver="still" (Calm mode): no drift, and no animation at all.
     &-layer {
         transform: translate3d(0, var(--mosaic-y, 0px), 0);
         will-change: transform;
@@ -63,5 +66,22 @@ $gap: 6px;
         &-tile-3 { grid-area: 3 / 1 / 5 / 5; }
         &-tile-4 { grid-area: 3 / 5 / 4 / 7; }
         &-tile-5 { grid-area: 4 / 5 / 5 / 7; }
+    }
+}
+
+// One trip of the drift: the layer holds the pattern twice, so half its height is exactly one repeat. The range (in px of page scroll) is
+// set by the script (see useMosaicParallax): it covers the scroll over which the pattern goes round once, at 0.3 of the page's speed, and
+// moves on to the next stretch each time the repeats swap places. `both`: held at either end of the range, so the picture never jumps.
+@keyframes yatw-mosaic-drift {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, -50%, 0); }
+}
+
+@supports (animation-timeline: scroll()) {
+    .BackdropMosaic-layer[data-driver='scroll'] {
+        transform: none;
+        animation: yatw-mosaic-drift linear both;
+        animation-timeline: scroll(root block);
+        animation-range: var(--mosaic-range-start, 0px) var(--mosaic-range-end, 100000px);
     }
 }

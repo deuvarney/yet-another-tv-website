@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parallaxOffset, pickBackdrop, tileCountFor, wrapCount } from './pickBackdrop';
+import { driftRange, parallaxOffset, pickBackdrop, tileCountFor, wrapCount } from './pickBackdrop';
 
 describe('pickBackdrop', () => {
     const pool = ['/a.jpg', '/b.jpg', '/c.jpg'];
@@ -68,5 +68,30 @@ describe('wrapCount', () => {
         expect(wrapCount(10000, 1000, 0.3)).toBe(3);
         expect(wrapCount(500, 0, 0.3)).toBe(0);
         expect(wrapCount(-50, 1000, 0.3)).toBe(0);
+    });
+});
+
+describe('driftRange', () => {
+    it('is the stretch of scroll over which the pattern travels one period', () => {
+        expect(driftRange(0, 1000, 0.25)).toEqual({ start: 0, end: 4000 });
+        expect(driftRange(2, 1000, 0.25)).toEqual({ start: 8000, end: 12000 });
+    });
+
+    it('lines up with parallaxOffset and wrapCount: start over exactly where a trip ends', () => {
+        for (const wrap of [0, 1, 4]) {
+            const { start, end } = driftRange(wrap, 1074, 0.3);
+            expect(wrapCount(start, 1074, 0.3)).toBe(wrap);
+            expect(wrapCount(end, 1074, 0.3)).toBe(wrap + 1);
+            // Progress through the range times the period is the distance the pattern has moved
+            for (const scrollY of [start, (start + end) / 2, end - 1]) {
+                const progress = (scrollY - start) / (end - start);
+                expect(-progress * 1074).toBeCloseTo(parallaxOffset(scrollY, 1074, 0.3), 6);
+            }
+        }
+    });
+
+    it('has no range until the period is known, and ignores overscroll', () => {
+        expect(driftRange(0, 0, 0.3)).toEqual({ start: 0, end: 0 });
+        expect(driftRange(-1, 1000, 0.5).start).toBe(0);
     });
 });
