@@ -18,7 +18,7 @@ save a key, the site reloads with live data. If a deployment has no snapshot, th
   is first needed, and puts the text over the English one on the lists, search and the show page. A language with no file, or a show with
   no translation, shows English. **Seasons and episodes stay English** in the demo (translating them would need a request per season).
 - Search is a local search over the snapshot's shows (name matches, ordered by popularity), so anything searchable has a page.
-- Anything not in the snapshot shows a "That one isn't in the demo" notice.
+- Anything not in the snapshot shows a "That one isn't in the demo" notice. A file that could not be fetched because the browser is offline (it may be in the snapshot, just not saved on this device) shows the "You're offline" notice instead, and the page reloads when the connection returns.
 
 ## Caching
 
@@ -42,3 +42,5 @@ Locally: `TMDB_API_KEY=... node scripts/buildDemoData.mjs`, then `yarn dev`, and
 If a page starts using another TMDB endpoint, add it to **both** `scripts/buildDemoData.mjs` and `src/services/demo/demoClient.ts`
 (and keep trimming responses to the fields the UI reads: the snapshot is ~30 MB raw, ~8 MB compressed, and only what a page
 needs is downloaded). Then check the page in demo mode.
+
+Feature by feature (demo, offline, saved data, tests): [offline-audit.md](offline-audit.md).

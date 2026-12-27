@@ -1,6 +1,6 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowUpRight, FlaskConical, KeyRound, SearchX } from 'lucide-react';
+import { ArrowUpRight, FlaskConical, KeyRound, SearchX, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAppSelector } from '@/hooks/redux';
 import { toggleSettingsDialog } from '@/utils/actionsHander';
@@ -9,6 +9,7 @@ import { selectDemoListPages, selectIsDemoMode } from '../AppContainer/selectors
 import { selectCurrentShowType, selectPopularShowsLoadedPages, selectTrendingShowsLoadedPages } from '../PopularTvShowsContainer/selectors';
 import { SHOW_FILTER_TYPE } from '@/types/themoviedbTypes';
 import { useI18n } from '@/i18n';
+import { useOnline } from '../Pwa/useOnline';
 import { TMDB_KEY_HELP_URL, useDemoDate } from './useDemo';
 import './styles.scss';
 
@@ -50,23 +51,34 @@ export function DemoPill() {
     );
 }
 
-/** Shown when a page asks for something that isn't in the snapshot */
+/**
+ * Shown when a page asks for something that isn't in the snapshot. When the file could not be fetched because there is no
+ * connection (it may well be in the snapshot, just not saved on this device), it says so instead, and loads the page again once
+ * the connection is back.
+ */
 export function DemoMissNotice() {
     const isDemoMode = useAppSelector(selectIsDemoMode);
     const miss = useSyncExternalStore(subscribeToDemoMisses, getLastDemoMiss);
+    const online = useOnline();
     const { t } = useI18n();
     useLocation(); // re-evaluate when the route changes
+    const isOfflineMiss = miss?.reason === 'offline';
+    useEffect(() => {
+        if (isDemoMode && isOfflineMiss && online && miss?.pathname === window.location.pathname) { window.location.reload(); }
+    }, [isDemoMode, isOfflineMiss, online, miss]);
     if (!isDemoMode || !miss || miss.pathname !== window.location.pathname) { return null; }
+    // Back online, the page is about to reload: no notice in the meantime
+    if (isOfflineMiss && online) { return null; }
 
     return (
         <div className="demo-miss" role="alert">
             <div className="demo-miss-card">
-                <span className="demo-miss-icon"><SearchX aria-hidden="true" /></span>
-                <h1>{t('demo.miss.title')}</h1>
-                <p>{t('demo.miss.text')}</p>
+                <span className="demo-miss-icon">{isOfflineMiss ? <WifiOff aria-hidden="true" /> : <SearchX aria-hidden="true" />}</span>
+                <h1>{isOfflineMiss ? t('pwa.offline.title') : t('demo.miss.title')}</h1>
+                <p>{isOfflineMiss ? t('pwa.offline.text') : t('demo.miss.text')}</p>
                 <div className="demo-miss-actions">
                     <Button asChild variant="outline" className="h-[40px] px-5 text-[15px]"><Link to="/">{t('demo.miss.back')}</Link></Button>
-                    <Button className="h-[40px] px-5 text-[15px]" onClick={() => toggleSettingsDialog()}>{t('demo.addKey')}</Button>
+                    {!isOfflineMiss && <Button className="h-[40px] px-5 text-[15px]" onClick={() => toggleSettingsDialog()}>{t('demo.addKey')}</Button>}
                 </div>
             </div>
         </div>

@@ -1,0 +1,159 @@
+import { type BrowserContext, type Page, type Route } from '@playwright/test';
+import { expectNoViolations } from './support/axe';
+import { expect, test } from './support/test';
+
+// What still works with no connection, feature by feature (docs/offline-audit.md). The basics (app shell, a show opened
+// before, the language of the snapshot, live answers) are in offline.spec.ts.
+test.use({ serviceWorkers: 'allow' });
+
+const OFFLINE_TITLE = "You're offline.";
+
+/** Opens the site once with the worker in charge, so what is opened next is saved the way a visitor's browser would save it */
+async function prime(page: Page) {
+    await page.goto('./');
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    await page.reload();
+    await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible();
+}
+
+/**
+ * Cuts the connection. Snapshot files the worker has not saved fail the way they would for a real visitor (the tests' stand-in
+ * server would otherwise keep answering them); the returned function brings the connection back.
+ */
+async function goOffline(context: BrowserContext) {
+    const refuse = (route: Route) => route.abort('internetdisconnected');
+    await context.route('**/demo-data/**', refuse);
+    await context.setOffline(true);
+    return async () => { await context.unroute('**/demo-data/**', refuse); await context.setOffline(false); };
+}
+
+/** Chrome logs every request that fails for lack of a connection as a console error: expected here, the page is meant to cope */
+// (the next page of the list and the language's translations, which were never saved, are two such requests)
+const ignoreOfflineErrors = (problems: string[]) => problems.splice(0, problems.length, ...problems.filter((problem) => !/ERR_INTERNET_DISCONNECTED|ERR_FAILED/.test(problem)));
+
+test.describe('offline, feature by feature', () => {
+    test('a show that was never opened says you are offline (not that it is missing from the demo), and opens when the connection is back', async ({ page, context, problems }) => {
+        await prime(page);
+        const comeBack = await goOffline(context);
+
+        await page.goto('show/9002');
+        const notice = page.getByRole('alert');
+        await expect(notice.getByRole('heading', { name: OFFLINE_TITLE })).toBeVisible();
+        await expect(page.getByText("That one isn't in the demo")).toHaveCount(0);
+        // A way out, and no "add a key" button: a key would not help without a connection
+        await expect(notice.getByRole('link', { name: 'Back to the demo' })).toBeVisible();
+        await expect(notice.getByRole('button', { name: 'Add API key' })).toHaveCount(0);
+        await expectNoViolations(page);
+
+        // The page the visitor asked for loads by itself once the connection returns
+        await comeBack();
+        await expect(page.getByRole('heading', { name: 'Moonlit Bakery' })).toBeVisible();
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        ignoreOfflineErrors(problems);
+    });
+
+    test('a show, season and episode opened before open again, with the cast and the crew', async ({ page, context, problems }) => {
+        await prime(page);
+        await page.goto('show/9001');
+        await expect(page.getByText('Cleo Ventura')).toBeVisible();
+        await page.goto('show/9001/season/1');
+        await expect(page.getByText('The story of season 1.')).toBeVisible();
+        await page.goto('show/9001/season/1/episode/2');
+        await expect(page.getByText('What happens in episode 2 of season 1.')).toBeVisible();
+
+        await goOffline(context);
+
+        await page.goto('show/9001');
+        await expect(page.getByRole('heading', { name: 'The Lighthouse Keepers' })).toBeVisible();
+        await expect(page.getByText('Cleo Ventura')).toBeVisible();
+        await expect(page.getByText('Ada Marlowe')).toBeVisible();
+        await page.goto('show/9001/season/1');
+        await expect(page.getByText('The story of season 1.')).toBeVisible();
+        await page.goto('show/9001/season/1/episode/2');
+        await expect(page.getByText('What happens in episode 2 of season 1.')).toBeVisible();
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        ignoreOfflineErrors(problems);
+    });
+
+    test('the home list and its filters work offline once the list was opened', async ({ page, context, problems }) => {
+        await prime(page);
+        await goOffline(context);
+        await page.reload();
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible();
+
+        await page.getByRole('button', { name: 'Genres', exact: true }).click();
+        const popover = page.locator('.filter-popover');
+        await popover.getByRole('checkbox', { name: 'Drama' }).click();
+        await popover.getByRole('button', { name: 'Apply' }).click();
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toHaveCount(0);
+        await expect(page.getByRole('link', { name: /The Lighthouse Keepers/ })).toBeVisible();
+        ignoreOfflineErrors(problems);
+    });
+
+    test('settings are kept on the device and take effect offline', async ({ page, context, problems }) => {
+        await prime(page);
+        await goOffline(context);
+
+        await page.getByRole('button', { name: 'Open Settings' }).click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByRole('switch', { name: /Home filters/ }).click();
+        await dialog.getByRole('switch', { name: /Trailers & videos/ }).click();
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('button', { name: 'Genres', exact: true })).toHaveCount(0);
+        expect(await page.evaluate(() => [localStorage.getItem('isHomeFiltersEnabled'), localStorage.getItem('isYoutubeEnabled')])).toEqual(['0', '1']);
+
+        // Still there after a reload with no connection
+        await page.reload();
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible();
+        await expect(page.getByRole('button', { name: 'Genres', exact: true })).toHaveCount(0);
+        await page.getByRole('button', { name: 'Open Settings' }).click();
+        await expect(page.getByRole('dialog').getByRole('switch', { name: /Trailers & videos/ })).toBeChecked();
+        ignoreOfflineErrors(problems);
+    });
+
+    test('a key cannot be checked offline: the form says so and saves nothing', async ({ page, context, problems }) => {
+        await prime(page);
+        await goOffline(context);
+        // The key check goes to TMDB itself; the tests' stand-in refuses everything outside the site, so make it fail like a lost connection
+        await context.route('https://api.themoviedb.org/**', (route) => route.abort('internetdisconnected'));
+
+        await page.getByRole('button', { name: 'Open Settings' }).click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByPlaceholder('Paste your TMDB API key').fill('00000000000000000000000000000000');
+        await dialog.getByRole('button', { name: 'Submit' }).click();
+        await expect(dialog.getByText('Could not reach TMDB. Check your connection and try again.')).toBeVisible();
+        expect(await page.evaluate(() => localStorage.getItem('tmdbApiKey'))).toBeNull();
+        ignoreOfflineErrors(problems);
+        problems.splice(0, problems.length, ...problems.filter((problem) => !problem.startsWith('blocked request: https://api.themoviedb.org')));
+    });
+
+    test('a language that was never used still opens offline: its words are in the saved app', async ({ page, context, problems }) => {
+        await prime(page);
+        await goOffline(context);
+
+        await page.getByTestId('language-button').click();
+        await page.getByRole('menuitemradio', { name: 'Français' }).click();
+        await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+        await expect(page.getByRole('heading', { level: 1, name: /Séries TV/ })).toBeVisible();
+        await expect(page.getByText("Couldn't load that language")).toHaveCount(0);
+        // The choice is saved with the other settings
+        expect(await page.evaluate(() => localStorage.getItem('language'))).toBe('fr');
+        ignoreOfflineErrors(problems);
+    });
+
+    test('a search that was never made says you are offline, and the terms page opens (it is part of the saved app)', async ({ page, context, problems }) => {
+        await prime(page);
+        await goOffline(context);
+
+        await page.goto('search?q=bakery');
+        await expect(page.getByRole('alert').getByRole('heading', { name: OFFLINE_TITLE })).toBeVisible();
+        await expect(page.getByText("That one isn't in the demo")).toHaveCount(0);
+
+        await page.goto('tos');
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        ignoreOfflineErrors(problems);
+        // The search logs the failed request it is about to explain (#137)
+        problems.splice(0, problems.length, ...problems.filter((problem) => !problem.includes('Not part of the demo data: index.json')));
+    });
+});

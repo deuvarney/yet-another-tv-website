@@ -13,14 +13,22 @@ export interface DemoMeta {
     trendingPages: number;
 }
 
+/**
+ * 'missing': the snapshot has no such file. 'offline': the file could not be fetched because the browser has no connection
+ * (it may well be in the snapshot, just not saved on this device yet), which the page must not call "not in the demo".
+ */
+export type DemoMissReason = 'missing' | 'offline';
+
 export class DemoMissingError extends Error {
-    constructor(public readonly path: string) {
+    constructor(public readonly path: string, public readonly reason: DemoMissReason = 'missing') {
         super(`Not part of the demo data: ${path}`);
         this.name = 'DemoMissingError';
     }
 }
 
 const cache = new Map<string, Promise<unknown>>();
+
+const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 /** Reads one snapshot file. Rejects with DemoMissingError when it isn't there (also when a dev server answers with its HTML fallback). */
 export function fetchDemo<T>(file: string): Promise<T> {
@@ -33,7 +41,9 @@ export function fetchDemo<T>(file: string): Promise<T> {
             })
             .catch((error) => {
                 cache.delete(file);
-                throw error instanceof DemoMissingError ? error : new DemoMissingError(file);
+                if (error instanceof DemoMissingError) { throw error; }
+                // fetch() itself failing (not a 404, not bad JSON) while the browser says it is offline: nothing is wrong with the file
+                throw new DemoMissingError(file, error instanceof TypeError && isOffline() ? 'offline' : 'missing');
             });
         cache.set(file, pending);
     }
@@ -52,10 +62,10 @@ export function loadDemoMeta(): Promise<DemoMeta | null> {
 
 type MissListener = () => void;
 const missListeners = new Set<MissListener>();
-let lastMiss: { file: string; pathname: string } | null = null;
+let lastMiss: { file: string; pathname: string; reason: DemoMissReason } | null = null;
 
-export function reportDemoMiss(file: string) {
-    lastMiss = { file, pathname: window.location.pathname };
+export function reportDemoMiss(file: string, reason: DemoMissReason = 'missing') {
+    lastMiss = { file, pathname: window.location.pathname, reason };
     missListeners.forEach((listener) => listener());
 }
 
