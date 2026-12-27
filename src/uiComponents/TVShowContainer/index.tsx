@@ -29,7 +29,8 @@ import type { Season } from '@/types/themoviedbTypes';
 import type { AggregateCreditsResponse } from '@/modules/moviedb-promise-main/src';
 import { keyCrew, splitCast, type PersonCard } from '@/utils/credits';
 import { seasonTitle } from '@/utils/names';
-import { useI18n, type I18n } from '@/i18n';
+import { useI18n } from '@/i18n';
+import { seasonMeta, seasonState } from '@/utils/seasons';
 import { genreName } from '@/constants/tvGenreMappings';
 import { showStatusLabel, showTypeLabel } from '@/constants/tmdbTerms';
 import { languageLabel } from '@/utils/languageLabel';
@@ -49,11 +50,6 @@ function SideNav(props: SideNavProps) {
 }
 
 const MAX_CAST = 24;
-
-/** "10 episodes · 2021 · ★ 8.1": what the season lists show under a season's name */
-function seasonMeta(season: Season, t: I18n['t'], formatRating: I18n['formatRating']) {
-    return [season.episode_count ? t('season.episodeCount', { count: season.episode_count }) : '', season.air_date?.slice(0, 4), season.vote_average ? `★ ${formatRating(season.vote_average)}` : ''].filter(Boolean).join(' · ');
-}
 
 type TVSeasonsContainerPropsType = {
     showId: number;
@@ -116,7 +112,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
     const now = new Date().getTime();
     const seasonsList = seasons.map((season: Season) => {
-        const hasAired = !!season.air_date && new Date(season.air_date).getTime() < now;
+        const state = seasonState(season, nextToAir, now);
         const details = seasonMeta(season, t, formatRating);
 
         return (
@@ -125,15 +121,14 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                     <span className="show-season-text">
                         <span className="show-season-name">{seasonTitle(season.name, season.season_number, t)}</span>
                         {!!details && <span className="show-season-meta">{details}</span>}
-                        {hasAired && nextToAir?.season_number === season.season_number && <SeasonBadge state="airing" />}
-                        {!hasAired && <SeasonBadge state="upcoming" />}
+                        {!!state && <SeasonBadge state={state} />}
                     </span>
                 </Link>
             </TvSeasonsNavBarListItem>
         );
     });
 
-    const airingSeason = seasons.find((season: Season) => !!season.air_date && new Date(season.air_date).getTime() < now && nextToAir?.season_number === season.season_number);
+    const airingSeason = seasons.find((season: Season) => seasonState(season, nextToAir, now) === 'airing');
     const lastToAirSeason = seasons.find((season: Season) => season.season_number === lastAired?.season_number);
     const nextToAirSeason = seasons.find((season: Season) => season.season_number === nextToAir?.season_number);
 
@@ -214,6 +209,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                                     to: `/show/${showId}/season/${season.season_number}`,
                                                     label: seasonTitle(season.name, season.season_number, t),
                                                     meta: seasonMeta(season, t, formatRating),
+                                                    state: seasonState(season, nextToAir, now),
                                                 }))}
                                             />
                                         </div>

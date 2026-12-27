@@ -275,7 +275,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                     <>
                         <PageHero image={tvShow.backdrop_path ? `https://image.tmdb.org/t/p/w1280${tvShow.backdrop_path}` : undefined}>
                             <HeroTrail showId={showId} showName={tvShow.name} backOnly>
-                                <SeasonSwitcher showId={showId} seasons={tvShow.seasons as Season[] | undefined} currentSeasonNumber={seasonNumber} />
+                                <SeasonSwitcher showId={showId} seasons={tvShow.seasons as Season[] | undefined} currentSeasonNumber={seasonNumber} nextToAir={tvShow.next_episode_to_air} />
                             </HeroTrail>
                             <h1 className="page-hero-title" ref={headingRef}>{seasonTitle(seasonName, seasonNumber, t)}</h1>
                             <ul className="page-hero-chips">

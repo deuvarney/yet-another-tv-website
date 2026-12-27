@@ -4,6 +4,8 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import type { Season } from '@/types/themoviedbTypes';
 import { useI18n } from '@/i18n';
 import { seasonTitle } from '@/utils/names';
+import { seasonMeta, seasonState, type SeasonState } from '@/utils/seasons';
+import { SeasonBadge } from '../AirStatus';
 
 interface HeroTrailProps {
     showId: number | string;
@@ -46,6 +48,8 @@ export interface HeroMenuItem {
     /** A smaller second line (e.g. "10 episodes · 2021") */
     meta?: string;
     active?: boolean;
+    /** Seasons: airing now / upcoming. Shows the same pill as the sidebar and styles the item (data-state) */
+    state?: SeasonState;
 }
 
 interface HeroMenuProps {
@@ -75,6 +79,7 @@ export function HeroMenu(props: HeroMenuProps) {
                         <DropdownMenuItem key={item.key} asChild>
                             <Link
                                 className="hero-menu-item"
+                                data-state={item.state}
                                 to={item.to}
                                 aria-current={item.active ? 'page' : undefined}
                                 // Long lists open at the current item instead of the top
@@ -90,6 +95,7 @@ export function HeroMenu(props: HeroMenuProps) {
                                 <span className="hero-menu-text">
                                     <span className="hero-menu-label">{item.label}</span>
                                     {!!item.meta && <span className="hero-menu-meta">{item.meta}</span>}
+                                    {!!item.state && <SeasonBadge state={item.state} />}
                                 </span>
                             </Link>
                         </DropdownMenuItem>
@@ -104,12 +110,15 @@ interface SeasonSwitcherProps {
     showId: number | string;
     seasons?: Season[];
     currentSeasonNumber: number;
+    /** The show's `next_episode_to_air`: the season it belongs to is the one airing now */
+    nextToAir?: { season_number?: number } | null;
 }
 
 /** The season picker beside the trail. Hidden for single-season shows. */
 export function SeasonSwitcher(props: SeasonSwitcherProps) {
-    const { showId, seasons = [], currentSeasonNumber } = props;
-    const { t } = useI18n();
+    const { showId, seasons = [], currentSeasonNumber, nextToAir } = props;
+    const { t, formatRating } = useI18n();
+    const now = new Date().getTime();
     if (seasons.length < 2) { return null; }
     return (
         <HeroMenu
@@ -119,7 +128,8 @@ export function SeasonSwitcher(props: SeasonSwitcherProps) {
                 key: season.id ?? season.season_number ?? 0,
                 to: `/show/${showId}/season/${season.season_number}`,
                 label: seasonTitle(season.name, season.season_number ?? 0, t),
-                meta: [season.episode_count ? t('season.episodeCount', { count: season.episode_count }) : '', season.air_date?.slice(0, 4)].filter(Boolean).join(' · '),
+                meta: seasonMeta(season, t, formatRating),
+                state: seasonState(season, nextToAir, now),
                 active: season.season_number === currentSeasonNumber,
             }))}
         />
