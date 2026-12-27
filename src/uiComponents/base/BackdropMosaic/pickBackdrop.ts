@@ -33,3 +33,14 @@ export function wrapCount(scrollY: number, period: number, speed: number): numbe
     if (period <= 0) { return 0; }
     return Math.floor(Math.max(0, scrollY) * speed / period);
 }
+
+/**
+ * The stretch of page scroll (px from the top of the page) over which the pattern's `wrap`-th trip goes from the top of its path to the
+ * end of it, for a scroll-driven animation (`animation-range`): the pattern travels one `period` while the page scrolls `period / speed`,
+ * which is `parallaxOffset` without the start over. Once the page has gone past `end` the next trip (`wrap + 1`) takes over.
+ */
+export function driftRange(wrap: number, period: number, speed: number): { start: number; end: number } {
+    if (period <= 0 || speed <= 0) { return { start: 0, end: 0 }; }
+    const trip = period / speed;
+    return { start: Math.max(0, wrap) * trip, end: (Math.max(0, wrap) + 1) * trip };
+}

@@ -125,6 +125,134 @@ test.describe('backdrop mosaic behind the show list', () => {
         expect(await layerOffset(page)).toBe(0);
     });
 
+    // The drift is a CSS scroll-driven animation in browsers that have them (the compositor moves the pictures in step with the page, not a
+    // script on every scroll), and a script that writes --mosaic-y elsewhere. Either way the picture is where parallaxOffset puts it.
+    const SPEED = 0.3;
+    /** A page tall enough to go round the pattern several times: the made-up list is short, and the mosaic only reads window.scrollY and the repeat's height */
+    async function tallPage(page: Page) {
+        await manyShows(page, 60);
+        await page.goto('./');
+        await expect(page.locator('.BackdropMosaic-tile').first()).toBeAttached();
+        await page.evaluate(() => { const spacer = document.createElement('div'); spacer.style.height = '20000px'; document.body.append(spacer); });
+    }
+    /** How far the layer sits from the top of the window, the repeat's height, and where the scroll is */
+    const layerState = (page: Page) => page.evaluate(() => {
+        const layer = document.querySelector('.BackdropMosaic-layer') as HTMLElement;
+        const repeat = (layer.firstElementChild as HTMLElement).getBoundingClientRect().height;
+        return { top: layer.getBoundingClientRect().top, period: repeat, offsetHeight: (layer.firstElementChild as HTMLElement).offsetHeight, scrollY: window.scrollY };
+    });
+    /** The sawtooth the layer must follow (the same as parallaxOffset): up at 0.3 of the scroll, starting over after one period */
+    const sawtooth = (scrollY: number, period: number) => -((scrollY * SPEED) % period);
+    /** The layer is where the sawtooth puts it for the scroll position the page has reached (it follows a frame or so after scrollTo) */
+    const expectLayerAtScroll = (page: Page, period: number, scrollY: number) => expect.poll(async () => {
+        const now = await layerState(page);
+        return now.scrollY === scrollY ? Math.abs(now.top - sawtooth(now.scrollY, period)) : Infinity;
+    }, { message: `layer position at scroll ${scrollY}` }).toBeLessThan(1);
+    async function expectFollowsSawtooth(page: Page, period: 'rect' | 'rounded') {
+        const first = await layerState(page);
+        const p = period === 'rect' ? first.period : first.offsetHeight;
+        const trip = p / SPEED;
+        // Top, a few px into the first trip, either side of the first two wraps (going down), and back up across the second wrap
+        for (const y of [0, 400, Math.round(trip) - 30, Math.round(trip) + 30, Math.round(2 * trip) - 5, Math.round(2 * trip) + 700, Math.round(trip) + 30, Math.round(trip) - 30, 200]) {
+            await page.evaluate((to) => window.scrollTo(0, to), y);
+            await expectLayerAtScroll(page, p, y);
+            expect((await layerState(page)).scrollY).toBeCloseTo(y, 0);
+        }
+    }
+    const layerAnimations = (page: Page) => page.evaluate(() => document.getAnimations().filter((animation) => (animation.effect as KeyframeEffect | null)?.target?.classList.contains('BackdropMosaic-layer')).map((animation) => ({ timeline: animation.timeline?.constructor.name ?? null, name: (animation as CSSAnimation).animationName, state: animation.playState })));
+
+    test('the drift is a scroll-driven animation, so the browser moves the pictures in step with the page', async ({ page }) => {
+        await tallPage(page);
+        await expect(page.locator('.BackdropMosaic-layer')).toHaveAttribute('data-driver', 'scroll');
+        expect(await layerAnimations(page)).toEqual([{ timeline: 'ScrollTimeline', name: 'yatw-mosaic-drift', state: 'running' }]);
+        // No script writes the offset on scroll
+        expect(await page.locator('.BackdropMosaic-layer').evaluate((el) => el.style.getPropertyValue('--mosaic-y'))).toBe('');
+        await expectFollowsSawtooth(page, 'rect');
+        expect(await page.locator('.BackdropMosaic-layer').evaluate((el) => el.style.getPropertyValue('--mosaic-y'))).toBe('');
+    });
+
+    test('the repeats swap at each wrap without the pictures jumping', async ({ page }) => {
+        await tallPage(page);
+        const tileAtCentre = () => page.evaluate(() => {
+            const x = innerWidth / 2, y = innerHeight * 0.45;
+            // The tile whose middle is nearest the point (the point itself can fall in the gap between two bands)
+            const tile = [...document.querySelectorAll<HTMLElement>('.BackdropMosaic-tile')].filter((el) => { const r = el.getBoundingClientRect(); return r.left <= x && r.right >= x; })
+                .sort((a, b) => { const mid = (el: HTMLElement) => { const r = el.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - y); }; return mid(a) - mid(b); })[0];
+            return { repeat: tile?.dataset.repeat, tile: tile?.dataset.tile, top: tile?.getBoundingClientRect().top ?? 0, first: (document.querySelector('.BackdropMosaic-repeat .BackdropMosaic-tile') as HTMLElement).dataset.repeat };
+        });
+        const { period } = await layerState(page);
+        const boundary = Math.ceil(period / SPEED);
+        await page.evaluate((to) => window.scrollTo(0, to), boundary - 4);
+        await expectLayerAtScroll(page, period, boundary - 4);
+        const before = await tileAtCentre();
+        await page.evaluate((to) => window.scrollTo(0, to), boundary + 4);
+        await expectLayerAtScroll(page, period, boundary + 4);
+        // The repeats have swapped places (the first in the layer is the other one)...
+        await expect.poll(async () => (await tileAtCentre()).first).not.toBe(before.first);
+        const after = await tileAtCentre();
+        // ...yet the same tile is under the same point, 8px of scrolling (2.4px of drift) further on
+        expect([after.repeat, after.tile]).toEqual([before.repeat, before.tile]);
+        expect(before.top - after.top).toBeCloseTo(8 * SPEED, 0);
+        // and back up across it
+        await page.evaluate((to) => window.scrollTo(0, to), boundary - 4);
+        await expectLayerAtScroll(page, period, boundary - 4);
+        await expect.poll(async () => (await tileAtCentre()).first).toBe(before.first);
+        const back = await tileAtCentre();
+        expect([back.repeat, back.tile]).toEqual([before.repeat, before.tile]);
+    });
+
+    test('keeps the drift right when the mosaic is built while the page is already scrolled', async ({ page }) => {
+        test.skip(!wide(), 'the mosaic is rebuilt by crossing the width where the pattern changes');
+        await tallPage(page);
+        const { period } = await layerState(page);
+        await page.evaluate((to) => window.scrollTo(0, to), Math.round(2 * period / SPEED + 500));
+        await expectFollowsSawtooth(page, 'rect');
+        // A narrower window uses the phone's pattern, so the mosaic is built again, at this scroll position
+        await page.setViewportSize({ width: 600, height: 900 });
+        await expect(page.locator('.BackdropMosaic-tile')).toHaveCount(4);
+        await page.setViewportSize({ width: 1280, height: 720 });
+        await expect(page.locator('.BackdropMosaic-tile')).toHaveCount(12);
+        await page.evaluate((to) => window.scrollTo(0, to), 7000);
+        await expectFollowsSawtooth(page, 'rect');
+    });
+
+    test('a browser without scroll-driven animations keeps the script-driven drift, at the same positions', async ({ page }) => {
+        await page.addInitScript(() => {
+            const supports = CSS.supports.bind(CSS);
+            CSS.supports = ((...args: [string, string?]) => String(args[0]).includes('animation-timeline') ? false : (supports as (...a: unknown[]) => boolean)(...args)) as typeof CSS.supports;
+        });
+        await tallPage(page);
+        await expect(page.locator('.BackdropMosaic-layer')).toHaveAttribute('data-driver', 'js');
+        expect(await layerAnimations(page)).toEqual([]);
+        await expectFollowsSawtooth(page, 'rounded');
+        expect(await page.locator('.BackdropMosaic-layer').evaluate((el) => el.style.getPropertyValue('--mosaic-y'))).not.toBe('');
+    });
+
+    test('Calm mode (chosen in Settings): no animation on the layer, and the pictures do not move', async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem('calmMode', '1'));
+        await tallPage(page);
+        await expect(page.locator('html')).toHaveAttribute('data-calm', 'on');
+        await expect(page.locator('.BackdropMosaic-layer')).toHaveAttribute('data-driver', 'still');
+        expect(await layerAnimations(page)).toEqual([]);
+        for (const y of [500, 4000, 9000]) {
+            await page.evaluate((to) => window.scrollTo(0, to), y);
+            await expect.poll(async () => (await layerState(page)).scrollY).toBe(y);
+            await page.waitForTimeout(100);
+            expect((await layerState(page)).top).toBe(0);
+        }
+        expect(await layerAnimations(page)).toEqual([]);
+    });
+
+    test('a device that asks for reduced motion is still, unless Calm mode was switched off in Settings', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.addInitScript(() => localStorage.setItem('calmMode', '0'));
+        await tallPage(page);
+        await expect(page.locator('html')).toHaveAttribute('data-calm', 'off');
+        // The global Calm rules (0.01ms animations) must not freeze or flatten the scroll-driven animation when Calm is off
+        await expect(page.locator('.BackdropMosaic-layer')).toHaveAttribute('data-driver', 'scroll');
+        await expectFollowsSawtooth(page, 'rect');
+    });
+
     test('with only a few shows the tiles reuse them rather than stay empty', async ({ page }) => {
         await page.goto('./');
         await page.clock.runFor(3000);

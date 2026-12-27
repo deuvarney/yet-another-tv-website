@@ -1,6 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useCalmMotion } from '@/hooks/useCalmMotion';
-import { parallaxOffset, pickBackdrop, tileCountFor, wrapCount } from './pickBackdrop';
+import { driftRange, parallaxOffset, pickBackdrop, tileCountFor, wrapCount } from './pickBackdrop';
 import './styles.scss';
 
 /** A medium size is plenty: each tile is a fraction of the screen, and the picture sits dimmed behind the cards */
@@ -139,29 +139,74 @@ function useMosaicPictures(count: number, pictures: readonly string[], still: bo
     return { shown, refresh };
 }
 
+type Driver = 'scroll' | 'js' | 'still';
+
+/** Can the browser tie an animation to the page's scroll position (Chrome 115+, Safari 26)? Then the compositor can move the pictures. */
+const supportsScrollTimeline = () => typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline: scroll()');
+
 /**
  * Moves the pictures up slower than the page scrolls (see parallaxOffset), and says each time the pattern has gone round
- * (`onWrap(times, before)`; `before` is null the first time). Does nothing in Calm mode.
+ * (`onWrap(times, before)`; `before` is null the first time). `times` is the number of trips the page has committed so far (what
+ * the repeats' order shows). Does nothing in Calm mode (`still`).
+ *
+ * `scroll`: the drift is a CSS scroll-driven animation (see styles.scss), so the browser's compositor moves the layer in step with the
+ * page, with no script running per frame. The script only keeps `--mosaic-range-start/end` (the scroll range one trip of the animation
+ * covers) up to date, and only when the pattern goes round or the repeat's height changes.
+ * `js` (browsers without scroll-driven animations): every scroll event writes `--mosaic-y` in an animation frame.
  */
-function useMosaicParallax(layer: React.RefObject<HTMLDivElement | null>, still: boolean, onWrap: (times: number, before: number | null) => void) {
+function useMosaicParallax(layer: React.RefObject<HTMLDivElement | null>, driver: Driver, times: number, onWrap: (times: number, before: number | null) => void) {
     const wrapped = useRef(onWrap);
     useEffect(() => { wrapped.current = onWrap; });
+    // The trip the repeats' order shows right now. The range moves on to the next trip in the same commit that swaps the repeats, so
+    // the picture is the same one before and after (the repeats are identical in layout).
+    const committed = useRef(times);
+    const apply = useRef<() => void>(() => undefined);
+    useLayoutEffect(() => { committed.current = times; apply.current(); }, [times]);
 
     useEffect(() => {
         const element = layer.current;
         const first = element?.firstElementChild as HTMLElement | null;
-        if (!element || !first || still) { return; }
-        let period = first.offsetHeight;
+        if (!element || !first || driver === 'still') { return; }
+        // The animation moves the layer by exactly half its height, which is a repeat's true height (a fraction of a pixel on a phone), so the
+        // scroll driver measures that, not the rounded offsetHeight
+        const measure = () => driver === 'scroll' ? first.getBoundingClientRect().height : first.offsetHeight;
+        let period = measure();
         let frame = 0;
-        let times: number | null = null;
+        let announced: number | null = null;
+        // Tells the page which trip the scroll position is on, once per trip
+        const announce = () => {
+            const now = wrapCount(window.scrollY, period, PARALLAX_SPEED);
+            if (now !== announced) { const before = announced; announced = now; wrapped.current(now, before); }
+        };
+
+        if (driver === 'scroll') {
+            apply.current = () => {
+                if (period <= 0) { return; }
+                const { start, end } = driftRange(committed.current, period, PARALLAX_SPEED);
+                element.style.setProperty('--mosaic-range-start', `${start}px`);
+                element.style.setProperty('--mosaic-range-end', `${end}px`);
+            };
+            const observer = new ResizeObserver(() => { period = measure(); announce(); apply.current(); });
+            observer.observe(first);
+            announce();
+            apply.current();
+            window.addEventListener('scroll', announce, { passive: true });
+            return () => {
+                window.removeEventListener('scroll', announce);
+                observer.disconnect();
+                apply.current = () => undefined;
+                element.style.removeProperty('--mosaic-range-start');
+                element.style.removeProperty('--mosaic-range-end');
+            };
+        }
+
         const update = () => {
             frame = 0;
             element.style.setProperty('--mosaic-y', `${Math.round(parallaxOffset(window.scrollY, period, PARALLAX_SPEED))}px`);
-            const now = wrapCount(window.scrollY, period, PARALLAX_SPEED);
-            if (now !== times) { const before = times; times = now; wrapped.current(now, before); }
+            announce();
         };
         const onScroll = () => { if (!frame) { frame = requestAnimationFrame(update); } };
-        const observer = new ResizeObserver(() => { period = first.offsetHeight; if (!frame) { frame = requestAnimationFrame(update); } });
+        const observer = new ResizeObserver(() => { period = measure(); if (!frame) { frame = requestAnimationFrame(update); } });
         observer.observe(first);
         frame = requestAnimationFrame(update);
         window.addEventListener('scroll', onScroll, { passive: true });
@@ -171,7 +216,7 @@ function useMosaicParallax(layer: React.RefObject<HTMLDivElement | null>, still:
             if (frame) { cancelAnimationFrame(frame); }
             element.style.removeProperty('--mosaic-y');
         };
-    }, [layer, still]);
+    }, [layer, driver]);
 }
 
 interface BackdropMosaicProps {
@@ -206,14 +251,15 @@ function Mosaic({ count, pictures, imageBase }: { count: number; pictures: reado
         if (before !== null) { refresh(now > before ? (now + 1) % REPEATS : now % REPEATS); }
         setTimes(now);
     }, [refresh]);
-    useMosaicParallax(layer, calm, onWrap);
+    const driver: Driver = calm ? 'still' : supportsScrollTimeline() ? 'scroll' : 'js';
+    useMosaicParallax(layer, driver, times, onWrap);
 
     // The two repeats swap places each time the pattern goes round, so the one that scrolled off the top moves to the bottom
     const order = times % 2 === 0 ? [0, 1] : [1, 0];
     return (
         <ImageBase.Provider value={imageBase}>
         <div className="BackdropMosaic" aria-hidden="true" data-testid="backdrop-mosaic">
-            <div className="BackdropMosaic-layer" ref={layer}>
+            <div className="BackdropMosaic-layer" ref={layer} data-driver={driver}>
                 {order.map((repeat) => (
                     <div className="BackdropMosaic-repeat" key={repeat}>
                         {Array.from({ length: count }, (_, index) => <Tile key={index} repeat={repeat} index={index} shown={shown[repeat * count + index]} />)}
