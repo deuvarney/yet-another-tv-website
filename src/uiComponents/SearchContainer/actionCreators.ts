@@ -88,6 +88,14 @@ export const clearSearchResults: DispatchThunk = () => (
     }
 );
 
+/** Forget the search typed in the header (going home): its text and its dropdown results. An answer still on its way is ignored, as its query no longer matches. */
+export const clearSearchQuery: DispatchThunk = () => (
+    (dispatch) => {
+        dispatch(setSearchQuery(''));
+        dispatch(clearSearchedShows());
+    }
+);
+
 export const copySearchResultsToSearchListPageResults: DispatchThunk = () => (
     (dispatch, getState) => {
         const searchQuery = selectSearchQuery(getState());

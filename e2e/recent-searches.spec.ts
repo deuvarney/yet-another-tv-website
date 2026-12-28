@@ -85,6 +85,37 @@ test.describe('recent searches', () => {
         expect(await page.evaluate(() => JSON.parse(localStorage.getItem('recentSearches') ?? '{}').items)).toEqual([]);
     });
 
+    test('clicking anywhere else closes the list, and it stays closed (#154)', async ({ page }) => {
+        await search(page, 'harbor');
+        await page.goto('./');
+        await page.getByLabel(FIELD).click();
+        const panel = page.getByRole('region', { name: 'Recent searches' });
+        await expect(panel).toBeVisible();
+
+        // Focus used to be handed back to the field, which opened the list again a moment later
+        await page.mouse.click(5, 400);
+        await page.waitForTimeout(700);
+        await expect(panel).toHaveCount(0);
+
+        // Clicking the field opens it again
+        await page.getByLabel(FIELD).click();
+        await expect(panel).toBeVisible();
+    });
+
+    test('going home empties the search field (#153)', async ({ page }) => {
+        await search(page, 'harbor');
+        await expect(page.getByLabel(FIELD)).toHaveValue('harbor');
+
+        await page.getByRole('link', { name: 'Home' }).click();
+        await expect(page).toHaveURL(/\/yet-another-tv-website\/?$/);
+        await expect(page.getByLabel(FIELD)).toHaveValue('');
+
+        // Nothing from the old search is offered: the field is empty, so the recent searches are
+        await page.getByLabel(FIELD).click();
+        await expect(page.getByRole('region', { name: 'Recent searches' })).toBeVisible();
+        await expect(page.locator('.searched-tv-show-list-item')).toHaveCount(0);
+    });
+
     test('old or broken stored data is ignored and never breaks the page', async ({ page }) => {
         await page.addInitScript(() => localStorage.setItem('recentSearches', '{"v":9,"items":["x"]}'));
         await page.goto('./');

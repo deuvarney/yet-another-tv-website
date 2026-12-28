@@ -1,5 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import ArrowStepper from '../base/ArrowStepper';
 
@@ -13,7 +13,7 @@ import { useI18n } from '@/i18n';
 import { TvResult } from '@/modules/moviedb-promise-main/src';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
 import { selectSearchedTvShows, selectSearchFailed, selectSearchQuery } from './selectors';
-import { copySearchResultsToSearchListPageResults, resetSearchListResults, updateSearchQuery } from './actionCreators';
+import { clearSearchQuery, copySearchResultsToSearchListPageResults, resetSearchListResults, updateSearchQuery } from './actionCreators';
 import { Dialog, DialogContentInline, DialogOverlay, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft, History, Search, X } from 'lucide-react';
@@ -101,6 +101,8 @@ interface InputAreaProps {
     onBackBtnClick?: () => void;
     /** Opens the list of recent searches (when the field is empty) */
     onSearchInputFocus?: () => void;
+    /** Same, for a click: a click is always meant, so unlike focus it is never held back */
+    onSearchInputClick?: () => void;
     /** The arrow keys step through the field and the list below it */
     hasPanel?: boolean;
 }
@@ -161,7 +163,7 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
             <input
                 defaultValue={props.searchQuery}
                 disabled={!props.enabled} type="search" ref={searchInputRef} className={(props.searchedTvShows.length || props.hasPanel ? 'has-content focusable' : '') + " search-tv-show-input"} tabIndex={0}
-                onFocus={props.onSearchInputFocus} onClick={props.onSearchInputFocus}
+                onFocus={props.onSearchInputFocus} onClick={props.onSearchInputClick}
                 onChange={props.onSearchInputChange} onKeyDown={props.onSearchInputKeydown} placeholder={props.enabled ? t('search.placeholder') : t('search.placeholderNoKey')} aria-label={t('search.label')}
                 onSelect={props.onSearchInputSelect}
             />
@@ -235,6 +237,9 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const { items: recentItems, add: recentAdd, remove: recentRemove, clear: recentClear } = useRecentSearches();
     // Focusing the field opens the recent searches, but not when focus is only being handed back after the list was closed
     const skipFocusOpenRef = useRef(false);
+    // Set when a click outside closed the list, so Radix does not drag focus back into the field (which would open the list again)
+    const closedByOutsideRef = useRef(false);
+    const guardTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const searchInputInfoRef = useRef<{ selectionStart: number | null, selectionEnd: number | null }>({ selectionStart: 0, selectionEnd: 0 });
     const [backBtnAnimationStatus, setBackBtnAnimationStatus] = useState('initial');
     const [isDialogOpen, setDialogOpen] = useState(!!searchedTvShows.length);
@@ -246,7 +251,34 @@ function SearchTVContainer(props: SearchTVContainerProps) {
         clearTimeout(debounceTimerRef.current);
         debounceTimerRef.current = undefined;
     }, []);
-    useEffect(() => cancelPendingSearch, [cancelPendingSearch]);
+    useEffect(() => () => { cancelPendingSearch(); clearTimeout(guardTimerRef.current); }, [cancelPendingSearch]);
+
+    // Focus handed back to the field after the list was closed must not open it again
+    const guardFocusOpen = useCallback(() => {
+        skipFocusOpenRef.current = true;
+        clearTimeout(guardTimerRef.current);
+        guardTimerRef.current = setTimeout(() => { skipFocusOpenRef.current = false; }, 400);
+    }, []);
+
+    // Going home starts with an empty search: the text, the pending search and the dropdown's results are dropped
+    const { pathname } = useLocation();
+    const [lastPathname, setLastPathname] = useState(pathname);
+    if (lastPathname !== pathname) {
+        setLastPathname(pathname);
+        if (pathname === '/') {
+            setTypedQuery('');
+            setDialogOpen(false);
+        }
+    }
+    const previousPathnameRef = useRef(pathname);
+    useEffect(() => {
+        const previous = previousPathnameRef.current;
+        previousPathnameRef.current = pathname;
+        if (pathname !== '/' || previous === '/') { return; }
+        cancelPendingSearch();
+        inputRef.current?.clearInputValue();
+        dispatch(clearSearchQuery());
+    }, [cancelPendingSearch, dispatch, pathname]);
 
     // Open the dropdown whenever new results arrive. Done while rendering (not in an effect) and without
     // reading isDialogOpen, so closing it manually doesn't immediately re-open it.
@@ -269,10 +301,12 @@ function SearchTVContainer(props: SearchTVContainerProps) {
 
     // The recent searches are offered while the field is empty and focused
     const showRecent = !typedQuery.trim() && recentItems.length > 0;
-    const onSearchInputFocus = useCallback(() => {
-        if (skipFocusOpenRef.current || !enabled) { return; }
-        if (showRecent) { setDialogOpen(true); }
+    const onSearchInputClick = useCallback(() => {
+        if (enabled && showRecent) { setDialogOpen(true); }
     }, [enabled, showRecent]);
+    const onSearchInputFocus = useCallback(() => {
+        if (!skipFocusOpenRef.current) { onSearchInputClick(); }
+    }, [onSearchInputClick]);
 
     const onSearchInputSelect = useCallback((evt: React.SyntheticEvent) => {
         searchInputInfoRef.current.selectionStart = (evt.target as HTMLInputElement).selectionStart;
@@ -297,9 +331,10 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const onSearchTVBlur = useCallback((evt: React.FocusEvent) => {
         // TODO: Add proper check for IE and move blur logic to a shared util.
         if (!evt.relatedTarget || (evt.relatedTarget && !searchTVContainerRef?.current?.contains(evt.relatedTarget))) {
+            guardFocusOpen();
             setDialogOpen(false);
         }
-    }, []);
+    }, [guardFocusOpen]);
 
     const onShowClicked = useCallback(() => {
         setDialogOpen(false);
@@ -365,37 +400,45 @@ function SearchTVContainer(props: SearchTVContainerProps) {
         }
     }, [backBtnAnimationStatus])
 
-    function focusOnSearchInput(delay = true) {
+    const focusOnSearchInput = useCallback((delay = true) => {
         function fn() {
             inputRef.current?.focusOnInput();
         }
         if (delay) {
-            // Handing focus back after the list was closed must not open it again
-            skipFocusOpenRef.current = true;
+            guardFocusOpen();
             setTimeout(fn, 100);
-            setTimeout(() => { skipFocusOpenRef.current = false; }, 400);
         } else {
             fn();
         }
-    }
+    }, [guardFocusOpen]);
 
     const onEscapeKeydown = useCallback(() => {
         focusOnSearchInput()
-    }, []);
+    }, [focusOnSearchInput]);
 
     const onBackButtonClick = useCallback(() => {
         setDialogOpen(false);
         focusOnSearchInput();
-    }, []);
+    }, [focusOnSearchInput]);
 
+    // A click elsewhere closes the list and leaves focus where the click put it
     const onInteractOutside = useCallback(() => {
+        closedByOutsideRef.current = true;
+        guardFocusOpen();
         setDialogOpen(false);
+    }, [guardFocusOpen]);
+
+    const onCloseAutoFocus = useCallback((evt: Event) => {
+        if (closedByOutsideRef.current) {
+            closedByOutsideRef.current = false;
+            evt.preventDefault();
+        }
     }, []);
 
     const onOpenAutoFocus = useCallback((evt: Event) => {
         evt.preventDefault();
         focusOnSearchInput(false);
-    }, []);
+    }, [focusOnSearchInput]);
 
     return (
         <div className="SearchTVContainer" onKeyDown={onSearchTvContainerKeyDown} ref={searchTVContainerRef} onBlur={onSearchTVBlur}>
@@ -414,6 +457,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                                 onSearchInputKeydown={onSearchInputKeydown}
                                 onSearchInputSelect={onSearchInputSelect}
                                 onSearchInputFocus={onSearchInputFocus}
+                                onSearchInputClick={onSearchInputClick}
                                 hasPanel={showRecent}
                                 ref={inputRef}
                             />}
@@ -425,7 +469,8 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                         aria-label={t('search.dialogLabel')}
                         onOpenAutoFocus={onOpenAutoFocus}
                         onEscapeKeyDown={onEscapeKeydown}
-                        onInteractOutside={onInteractOutside}>
+                        onInteractOutside={onInteractOutside}
+                        onCloseAutoFocus={onCloseAutoFocus}>
                         <>
                             {!!isDialogOpen &&
                                 <InputArea key={"Constant_SEARCH_INPUT_KEY"} onBackBtnClick={onBackButtonClick}
@@ -438,6 +483,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                                     onSearchInputKeydown={onSearchInputKeydown}
                                     onSearchInputSelect={onSearchInputSelect}
                                     onSearchInputFocus={onSearchInputFocus}
+                                    onSearchInputClick={onSearchInputClick}
                                     hasPanel={showRecent}
                                     ref={inputRef}
                                 />
