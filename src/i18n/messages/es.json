@@ -339,5 +339,20 @@
   "shortcuts.previous": "Episodio anterior (en la página de un episodio)",
   "shortcuts.next": "Episodio siguiente (en la página de un episodio)",
   "settings.shortcuts.title": "Atajos de teclado",
-  "settings.shortcuts.description": "Teclas sueltas como / para buscar y [ ] para el episodio anterior y el siguiente. Pulsa ? para verlas todas. Desactívalas si interfieren con tu tecnología de apoyo."
+  "settings.shortcuts.description": "Teclas sueltas como / para buscar y [ ] para el episodio anterior y el siguiente. Pulsa ? para verlas todas. Desactívalas si interfieren con tu tecnología de apoyo.",
+  "watchlist.add": "Añadir a mi lista",
+  "watchlist.on": "En tu lista",
+  "watchlist.calendarLink": "Ver próximos episodios",
+  "calendar.navLink": "Próximos episodios",
+  "calendar.pageTitle": "Próximos episodios - YATW",
+  "calendar.title": "Próximos episodios",
+  "calendar.subtitle": "El próximo episodio de cada serie de tu lista en los próximos {days} días. TMDB da fechas, no horas.",
+  "calendar.emptyTitle": "Tu lista está vacía",
+  "calendar.emptyText": "Abre una serie y elige «Añadir a mi lista». Su próximo episodio aparecerá aquí cuando se acerque.",
+  "calendar.browse": "Explorar series",
+  "calendar.nothingTitle": "No hay nada próximo",
+  "calendar.nothingText": "Ninguna serie de tu lista tiene un episodio anunciado para los próximos {days} días.",
+  "calendar.someFailed": "No se {count, plural, one {pudo cargar # serie} other {pudieron cargar # series}}, así que puede que falten sus próximos episodios.",
+  "calendar.listTitle": "Tu lista",
+  "calendar.remove": "Quitar {name} de tu lista"
 }

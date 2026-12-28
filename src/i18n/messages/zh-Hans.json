@@ -339,5 +339,20 @@
   "shortcuts.previous": "上一集（在剧集页面）",
   "shortcuts.next": "下一集（在剧集页面）",
   "settings.shortcuts.title": "键盘快捷键",
-  "settings.shortcuts.description": "单键快捷键，例如 / 搜索，[ ] 切换上一集和下一集。按 ? 查看全部。如果它们妨碍你使用辅助技术，请关闭。"
+  "settings.shortcuts.description": "单键快捷键，例如 / 搜索，[ ] 切换上一集和下一集。按 ? 查看全部。如果它们妨碍你使用辅助技术，请关闭。",
+  "watchlist.add": "加入关注列表",
+  "watchlist.on": "已在关注列表",
+  "watchlist.calendarLink": "查看即将播出的剧集",
+  "calendar.navLink": "即将播出",
+  "calendar.pageTitle": "即将播出 - YATW",
+  "calendar.title": "即将播出",
+  "calendar.subtitle": "关注列表中每部剧在未来 {days} 天内的下一集。TMDB 只提供日期，不提供时间。",
+  "calendar.emptyTitle": "关注列表是空的",
+  "calendar.emptyText": "打开一部剧并选择“加入关注列表”。它的下一集临近时会显示在这里。",
+  "calendar.browse": "浏览剧集",
+  "calendar.nothingTitle": "近期没有新剧集",
+  "calendar.nothingText": "关注列表中的剧集在未来 {days} 天内都没有已公布的新一集。",
+  "calendar.someFailed": "{count, plural, other {有 # 部剧集}}无法加载，因此它们的下一集可能没有显示。",
+  "calendar.listTitle": "你的关注列表",
+  "calendar.remove": "从关注列表中移除 {name}"
 }
