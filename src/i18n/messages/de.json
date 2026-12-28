@@ -339,5 +339,20 @@
   "shortcuts.previous": "Vorherige Folge (auf einer Folgenseite)",
   "shortcuts.next": "Nächste Folge (auf einer Folgenseite)",
   "settings.shortcuts.title": "Tastenkürzel",
-  "settings.shortcuts.description": "Einzelne Tasten wie / für die Suche und [ ] für die vorherige und nächste Folge. Mit ? siehst du alle. Schalte sie aus, wenn sie deine Hilfstechnik stören."
+  "settings.shortcuts.description": "Einzelne Tasten wie / für die Suche und [ ] für die vorherige und nächste Folge. Mit ? siehst du alle. Schalte sie aus, wenn sie deine Hilfstechnik stören.",
+  "watchlist.add": "Zur Merkliste hinzufügen",
+  "watchlist.on": "Auf deiner Merkliste",
+  "watchlist.calendarLink": "Kommende Folgen ansehen",
+  "calendar.navLink": "Kommende Folgen",
+  "calendar.pageTitle": "Kommende Folgen - YATW",
+  "calendar.title": "Kommende Folgen",
+  "calendar.subtitle": "Die nächste Folge jeder Serie auf deiner Merkliste in den nächsten {days} Tagen. TMDB nennt Daten, keine Uhrzeiten.",
+  "calendar.emptyTitle": "Deine Merkliste ist leer",
+  "calendar.emptyText": "Öffne eine Serie und wähle „Zur Merkliste hinzufügen“. Ihre nächste Folge erscheint hier, sobald sie bevorsteht.",
+  "calendar.browse": "Serien durchsuchen",
+  "calendar.nothingTitle": "In nächster Zeit kommt nichts",
+  "calendar.nothingText": "Für keine Serie auf deiner Merkliste ist in den nächsten {days} Tagen eine Folge angekündigt.",
+  "calendar.someFailed": "{count, plural, one {# Serie konnte} other {# Serien konnten}} nicht geladen werden, daher fehlen möglicherweise die nächsten Folgen.",
+  "calendar.listTitle": "Deine Merkliste",
+  "calendar.remove": "{name} von der Merkliste entfernen"
 }

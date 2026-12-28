@@ -339,5 +339,20 @@
   "shortcuts.previous": "पिछला एपिसोड (एपिसोड पेज पर)",
   "shortcuts.next": "अगला एपिसोड (एपिसोड पेज पर)",
   "settings.shortcuts.title": "कीबोर्ड शॉर्टकट",
-  "settings.shortcuts.description": "एकल कुंजियाँ, जैसे खोज के लिए / और पिछले व अगले एपिसोड के लिए [ ]। सभी देखने के लिए ? दबाएँ। यदि ये आपकी सहायक तकनीक में बाधा डालें तो इन्हें बंद करें।"
+  "settings.shortcuts.description": "एकल कुंजियाँ, जैसे खोज के लिए / और पिछले व अगले एपिसोड के लिए [ ]। सभी देखने के लिए ? दबाएँ। यदि ये आपकी सहायक तकनीक में बाधा डालें तो इन्हें बंद करें।",
+  "watchlist.add": "वॉचलिस्ट में जोड़ें",
+  "watchlist.on": "आपकी वॉचलिस्ट में है",
+  "watchlist.calendarLink": "आने वाले एपिसोड देखें",
+  "calendar.navLink": "आने वाले एपिसोड",
+  "calendar.pageTitle": "आने वाले एपिसोड - YATW",
+  "calendar.title": "आने वाले एपिसोड",
+  "calendar.subtitle": "आपकी वॉचलिस्ट के हर शो का अगला एपिसोड, अगले {days} दिनों में। TMDB तारीखें देता है, समय नहीं।",
+  "calendar.emptyTitle": "आपकी वॉचलिस्ट खाली है",
+  "calendar.emptyText": "कोई शो खोलें और “वॉचलिस्ट में जोड़ें” चुनें। उसका अगला एपिसोड नज़दीक आने पर यहाँ दिखेगा।",
+  "calendar.browse": "शो देखें",
+  "calendar.nothingTitle": "जल्द कुछ नहीं आ रहा",
+  "calendar.nothingText": "आपकी वॉचलिस्ट के किसी भी शो का अगले {days} दिनों में कोई एपिसोड घोषित नहीं है।",
+  "calendar.someFailed": "{count, plural, one {# शो लोड नहीं हो सका} other {# शो लोड नहीं हो सके}}, इसलिए उनके अगले एपिसोड छूट सकते हैं।",
+  "calendar.listTitle": "आपकी वॉचलिस्ट",
+  "calendar.remove": "{name} को वॉचलिस्ट से हटाएँ"
 }

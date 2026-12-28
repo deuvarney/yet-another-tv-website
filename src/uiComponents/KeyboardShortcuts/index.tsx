@@ -43,7 +43,7 @@ export default function KeyboardShortcuts() {
 
     return (
         <>
-            <button type="button" className="shortcuts-open" onClick={() => setHelpOpen(true)}>
+            <button type="button" className="footer-action" onClick={() => setHelpOpen(true)}>
                 <Keyboard aria-hidden="true" />{t('shortcuts.open')}
             </button>
             <Dialog open={helpOpen} onOpenChange={setHelpOpen}>

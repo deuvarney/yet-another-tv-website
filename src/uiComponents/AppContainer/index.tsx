@@ -20,6 +20,7 @@ const TVSeasonContainer = lazy(() => import('../TVEpisodeContainer'));
 const TVSeasonOverviewContainer = lazy(() => import('../TVSeasonOverviewContainer'));
 const SearchListContainer = lazy(() => import('../SearchListContainer'));
 const TermsOfServiceContainer = lazy(() => import('../TermsOfServiceContainer'));
+const CalendarContainer = lazy(() => import('../CalendarContainer'));
 
 function PageLoading() {
     const { t } = useI18n();
@@ -36,6 +37,7 @@ import { useApplyCalmMotion } from '@/hooks/useCalmMotion';
 import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
 import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
 import KeyboardShortcuts from '../KeyboardShortcuts';
+import { CalendarDays } from 'lucide-react';
 import basePath from '@/config/basePath';
 import { OfflineNotice, UpdateNotice } from '../Pwa';
 
@@ -99,6 +101,7 @@ function AppRoutes() {
             <Route path="/show/:showId/season/:seasonNumber/episode/:episodeNumber" element={<WrappedTVSeasonEpisodeContainer />} />
             <Route path="/search" element={<WrappedSearchShowContainer />} />
             <Route path="/tos" element={<TermsOfServiceContainer />} />
+            <Route path="/calendar" element={<CalendarContainer />} />
             <Route path="*" element={<PopularTvShowsContainer />} />
         </Routes>
     )
@@ -184,7 +187,10 @@ function AppContainerContent(props: AppContainerContentProps) {
             </main>
             <footer className="footer">
                 <p className="footer-text">{rich('footer.tmdb', {}, { link: (text) => <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">{text}</a> })}</p>
-                <div className="footer-actions"><KeyboardShortcuts /></div>
+                <div className="footer-actions">
+                    <Link className="footer-action" to="/calendar"><CalendarDays aria-hidden="true" />{t('calendar.navLink')}</Link>
+                    <KeyboardShortcuts />
+                </div>
             </footer>
             <OfflineNotice />
             {/* The service worker only exists in a production build */}

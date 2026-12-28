@@ -339,5 +339,20 @@
   "shortcuts.previous": "Épisode précédent (sur la page d'un épisode)",
   "shortcuts.next": "Épisode suivant (sur la page d'un épisode)",
   "settings.shortcuts.title": "Raccourcis clavier",
-  "settings.shortcuts.description": "Des touches seules, comme / pour la recherche et [ ] pour l'épisode précédent et suivant. Appuyez sur ? pour toutes les voir. Désactivez-les si elles gênent votre technologie d'assistance."
+  "settings.shortcuts.description": "Des touches seules, comme / pour la recherche et [ ] pour l'épisode précédent et suivant. Appuyez sur ? pour toutes les voir. Désactivez-les si elles gênent votre technologie d'assistance.",
+  "watchlist.add": "Ajouter à ma liste",
+  "watchlist.on": "Dans votre liste",
+  "watchlist.calendarLink": "Voir les prochains épisodes",
+  "calendar.navLink": "Prochains épisodes",
+  "calendar.pageTitle": "Prochains épisodes - YATW",
+  "calendar.title": "Prochains épisodes",
+  "calendar.subtitle": "Le prochain épisode de chaque série de votre liste, dans les {days} prochains jours. TMDB donne des dates, pas des heures.",
+  "calendar.emptyTitle": "Votre liste est vide",
+  "calendar.emptyText": "Ouvrez une série et choisissez « Ajouter à ma liste ». Son prochain épisode apparaîtra ici quand il approchera.",
+  "calendar.browse": "Parcourir les séries",
+  "calendar.nothingTitle": "Rien de prévu prochainement",
+  "calendar.nothingText": "Aucune série de votre liste n'a d'épisode annoncé dans les {days} prochains jours.",
+  "calendar.someFailed": "{count, plural, one {# série n'a pas pu être chargée} other {# séries n'ont pas pu être chargées}} : leurs prochains épisodes peuvent manquer.",
+  "calendar.listTitle": "Votre liste",
+  "calendar.remove": "Retirer {name} de votre liste"
 }
