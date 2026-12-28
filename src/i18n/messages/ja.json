@@ -320,5 +320,12 @@
   "loadFailed.retry": "再試行",
   "searchResults.titleFailed": "検索できませんでした: <em>\"{query}\"</em>",
   "search.failed": "検索できませんでした。検索にはインターネット接続が必要です。",
-  "video.offline": "予告編の再生にはインターネット接続が必要です。"
+  "video.offline": "予告編の再生にはインターネット接続が必要です。",
+  "search.recent.title": "最近の検索",
+  "search.recent.clear": "すべて消去",
+  "search.recent.run": "{query} を検索",
+  "search.recent.remove": "{query} を最近の検索から削除",
+  "settings.recent.title": "検索履歴を保存する",
+  "settings.recent.description": "直近の検索をこの端末に保存し、もう一度実行できるようにします。オフにすると履歴も削除されます。データが端末の外に出ることはありません。",
+  "tos.s2.p4": "検索を使うと、サイトは直近の検索(最大 10 件)をブラウザのローカルストレージに保存し、もう一度実行できるようにします。これらは端末内にのみ残り、どこにも送信されません。設定でオフにすると削除されます。"
 }

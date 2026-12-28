@@ -320,5 +320,12 @@
   "loadFailed.retry": "Réessayer",
   "searchResults.titleFailed": "Impossible de rechercher : <em>\"{query}\"</em>",
   "search.failed": "La recherche n'a pas pu aboutir. Elle nécessite une connexion.",
-  "video.offline": "Les bandes-annonces nécessitent une connexion."
+  "video.offline": "Les bandes-annonces nécessitent une connexion.",
+  "search.recent.title": "Recherches récentes",
+  "search.recent.clear": "Tout effacer",
+  "search.recent.run": "Rechercher {query}",
+  "search.recent.remove": "Retirer {query} des recherches récentes",
+  "settings.recent.title": "Mémoriser mes recherches",
+  "settings.recent.description": "Garde vos dernières recherches sur cet appareil pour pouvoir les relancer. Le désactiver les supprime aussi. Rien ne quitte votre appareil.",
+  "tos.s2.p4": "Si vous utilisez la recherche, le Site peut conserver vos dernières recherches (jusqu'à 10) dans le stockage local de votre navigateur pour que vous puissiez les relancer. Elles restent sur votre appareil et ne sont envoyées nulle part. Les désactiver dans les Réglages les supprime aussi."
 }

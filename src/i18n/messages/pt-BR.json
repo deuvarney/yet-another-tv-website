@@ -320,5 +320,12 @@
   "loadFailed.retry": "Tentar de novo",
   "searchResults.titleFailed": "Não foi possível buscar: <em>\"{query}\"</em>",
   "search.failed": "Não foi possível fazer a busca. A busca precisa de conexão.",
-  "video.offline": "Os trailers precisam de conexão."
+  "video.offline": "Os trailers precisam de conexão.",
+  "search.recent.title": "Buscas recentes",
+  "search.recent.clear": "Limpar tudo",
+  "search.recent.run": "Buscar {query}",
+  "search.recent.remove": "Remover {query} das buscas recentes",
+  "settings.recent.title": "Lembrar minhas buscas",
+  "settings.recent.description": "Guarda suas últimas buscas neste dispositivo para você repeti-las. Desativar também as apaga. Nada sai do seu dispositivo.",
+  "tos.s2.p4": "Se você usa a busca, o Site pode guardar suas últimas buscas (até 10) no armazenamento local do navegador para você repeti-las. Elas ficam no seu dispositivo e não são enviadas a lugar nenhum. Desativar isso em Configurações também as apaga."
 }

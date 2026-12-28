@@ -320,5 +320,12 @@
   "loadFailed.retry": "Try again",
   "searchResults.titleFailed": "Couldn't search for: <em>\"{query}\"</em>",
   "search.failed": "The search couldn't be done. Searching needs a connection.",
-  "video.offline": "Trailers need a connection."
+  "video.offline": "Trailers need a connection.",
+  "search.recent.title": "Recent searches",
+  "search.recent.clear": "Clear all",
+  "search.recent.run": "Search for {query}",
+  "search.recent.remove": "Remove {query} from recent searches",
+  "settings.recent.title": "Remember my searches",
+  "settings.recent.description": "Keeps your last searches on this device so you can run them again. Turning this off also deletes them. Nothing leaves your device.",
+  "tos.s2.p4": "If you use search, the Site can keep your last searches (up to 10) in your browser's local storage so you can run them again. They stay on your device and are never sent anywhere. Turning this off in Settings also deletes them."
 }

@@ -320,5 +320,12 @@
   "loadFailed.retry": "重试",
   "searchResults.titleFailed": "无法搜索：<em>\"{query}\"</em>",
   "search.failed": "无法完成搜索。搜索需要联网。",
-  "video.offline": "预告片需要联网。"
+  "video.offline": "预告片需要联网。",
+  "search.recent.title": "最近搜索",
+  "search.recent.clear": "全部清除",
+  "search.recent.run": "搜索 {query}",
+  "search.recent.remove": "从最近搜索中移除 {query}",
+  "settings.recent.title": "记住我的搜索",
+  "settings.recent.description": "把你最近的搜索保存在这台设备上，方便再次搜索。关闭后这些记录也会被删除。任何内容都不会离开你的设备。",
+  "tos.s2.p4": "如果你使用搜索，本网站可以把你最近的搜索（最多 10 条）保存在浏览器的本地存储中，方便再次搜索。这些记录只保存在你的设备上，不会发送到任何地方。在设置中关闭该功能也会删除它们。"
 }

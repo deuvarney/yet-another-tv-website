@@ -272,3 +272,119 @@ $container-width: 200px;
   font-size: 1.8rem;
   text-align: center;
 }
+
+// Recent searches: the dropdown's panel while the field is empty. One column (the results use two).
+.searched-tv-show-list.recent-searches {
+  display: block;
+  padding: 1.2rem 1.2rem 1.4rem;
+  // The panel is a section here, not the results grid
+  text-align: start;
+}
+
+.recent-searches-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+  margin-bottom: 0.8rem;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--yatw-text-muted);
+
+    svg {
+      width: 1.8rem;
+      height: 1.8rem;
+    }
+  }
+}
+
+.recent-searches-clear {
+  padding: 0.4rem 1.2rem;
+  font-size: 1.4rem;
+  color: var(--yatw-accent-light);
+  background: transparent;
+  border-color: transparent;
+
+  &:hover {
+    border-color: transparent;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+.recent-searches-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recent-search {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  transition: background-color 0.2s;
+
+  &:hover,
+  &:focus-within {
+    background: rgba(255, 255, 255, 0.1);
+  }
+}
+
+.recent-search-choose,
+.recent-search-remove {
+  background: transparent;
+  border-color: transparent;
+  color: var(--yatw-text);
+
+  &:hover {
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+.recent-search-choose {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem 1.2rem;
+  font-size: 1.7rem;
+  text-align: start;
+
+  svg {
+    width: 1.8rem;
+    height: 1.8rem;
+    flex-shrink: 0;
+    color: var(--yatw-text-muted);
+  }
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.recent-search-remove {
+  flex-shrink: 0;
+  padding: 0.8rem;
+  border-radius: 50%;
+  color: var(--yatw-text-muted);
+
+  svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+
+  &:hover {
+    color: var(--yatw-text);
+  }
+}

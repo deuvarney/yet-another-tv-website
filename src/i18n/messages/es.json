@@ -320,5 +320,12 @@
   "loadFailed.retry": "Reintentar",
   "searchResults.titleFailed": "No se pudo buscar: <em>\"{query}\"</em>",
   "search.failed": "No se pudo hacer la búsqueda. Buscar necesita conexión.",
-  "video.offline": "Los tráilers necesitan conexión."
+  "video.offline": "Los tráilers necesitan conexión.",
+  "search.recent.title": "Búsquedas recientes",
+  "search.recent.clear": "Borrar todo",
+  "search.recent.run": "Buscar {query}",
+  "search.recent.remove": "Quitar {query} de las búsquedas recientes",
+  "settings.recent.title": "Recordar mis búsquedas",
+  "settings.recent.description": "Guarda tus últimas búsquedas en este dispositivo para que puedas repetirlas. Si lo desactivas, también se borran. Nada sale de tu dispositivo.",
+  "tos.s2.p4": "Si usas la búsqueda, el Sitio puede guardar tus últimas búsquedas (hasta 10) en el almacenamiento local de tu navegador para que puedas repetirlas. Se quedan en tu dispositivo y no se envían a ningún sitio. Si lo desactivas en Ajustes, también se borran."
 }
