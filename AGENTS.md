@@ -15,6 +15,7 @@ yarn lint
 yarn typecheck      # tsc -b
 yarn test           # Vitest (unit; the stories have their own project: yarn test:stories)
 yarn test:stories   # every Storybook story rendered in Chromium, with axe
+yarn i18n:missing   # messages other languages lack (they show English until a release); yarn test:i18n is the strict check for that release
 yarn storybook      # component library on http://localhost:6006 (build-storybook builds it)
 yarn build          # tsc -b && vite build, production mode: base path /yet-another-tv-website/
 yarn test:e2e       # Playwright, against dist/: run yarn build first; once: yarn playwright install chromium
@@ -64,8 +65,9 @@ before the browser tests or Lighthouse: both test `dist/`, not the source.
 - Other saved settings (`localStorage`): `isYoutubeEnabled` (trailers, off by default), `isHomeFiltersEnabled` (home filters, **on** by default; a stored `'0'` turns them off), `isSeasonRatingsEnabled` (off by default). These are the "feature flags".
 
 ### Translations
-- Every visible string, `aria-label`, `alt` and `title` goes through `useI18n().t('key')` (`src/i18n`). Keys are flat (`area.thing`), defined in `src/i18n/messages/en.json` first and then in **every** other file;
-  `src/i18n/messages.test.ts` (part of `yarn test`) fails on a missing key, a changed placeholder or plural form, an unused English key, or hard-coded JSX text. How to add a string or a language: the README, "Translations".
+- Every visible string, `aria-label`, `alt` and `title` goes through `useI18n().t('key')` (`src/i18n`). Keys are flat (`area.thing`) and go into `src/i18n/messages/en.json`.
+- **Translations are done right before a release, not per feature.** English is the source and the runtime fallback (`t()` shows the English text for a key a language lacks), so a feature pull request adds its keys to `en.json` **only**: do not write the other eight files, and do not spend time on translations. What a language does have must stay valid: `src/i18n/messages.test.ts` (part of `yarn test`) fails on a translation with the wrong placeholder, tags or plural forms, or an empty one, so **when you change the wording or the placeholders of an English message, delete that key from the other files** (English is then shown) or update it. It also fails on an unused English key and hard-coded JSX text, as always.
+- **Before a release** (its own pull request, ahead of tagging): `yarn i18n:missing` lists what each language lacks (`--json` gives the English text to translate from); translate it into every other file, in English's key order (the files are flat JSON, so a small script can append the keys); then `yarn test:i18n` (the strict check: same keys in the same order, no sentence left in English) must pass. Say in the release notes that the translations are unreviewed. The README, "Translations", has the details.
 - Components that are not React (utilities, the service worker) can use `translate(key)`; components must use `useI18n` so they redraw when the language changes. Dates and numbers: `formatLocale()` / `formatNumber` / `formatRating`, never `toLocaleString()` with no locale.
 - **Portalled Radix content** (menus, popovers, dialogs) lives in `<body>` and takes its direction from Radix's own `DirectionProvider`, not from `<html dir>`: `SiteDirection` (`src/i18n/Direction.tsx`, around the app and in Storybook's providers) feeds it from the site's language, so a new menu needs no `dir` prop. `e2e/rtl-portals.spec.ts` opens each one in Arabic; add new portalled pieces there.
 - Use logical CSS (`ms-*`, `ps-*`, `text-start`, `inset-inline-*`) rather than left/right, so Arabic mirrors. `src/config/siteMeta.ts` and the static `index.html` description stay English on purpose (crawlers read the file as it is). TMDB content follows the site's language (next section); cast, trailers and posters do not.

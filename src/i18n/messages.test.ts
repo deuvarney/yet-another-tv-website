@@ -8,9 +8,16 @@ import { LOCALES } from './locales';
 import { describeMessage } from './message';
 
 /**
- * Keeps the translations honest. A missing, extra or mismatched message in any language fails `yarn test` (and so CI and the
- * build pipeline), and so does text that was left in the code instead of being moved into the messages.
+ * Keeps the translations honest. Two levels:
+ *
+ * - `yarn test` (CI, every day): English is the source and the fallback, so another language may lack a message (the site shows the
+ *   English text). What a language does have must be right: it parses, is not empty, and has the values, tags and plural forms of
+ *   English (a stale one would break the page: delete it, and English is used, or update it). Text left in the code instead of the
+ *   messages, and English messages nothing uses, fail as always.
+ * - `yarn test:i18n` (`I18N_STRICT=1`, right before a release): every language must have exactly the English keys, in the same order,
+ *   and no sentence may still be English. `yarn i18n:missing` lists what is left to translate.
  */
+const STRICT = process.env.I18N_STRICT === '1';
 const SRC = path.resolve(import.meta.dirname, '..');
 const english = en as Record<string, string>;
 const OTHER_LOCALES = LOCALES.filter((locale) => locale.code !== 'en');
@@ -19,7 +26,7 @@ async function load(code: string): Promise<Record<string, string>> {
     return (await loaders[code as keyof typeof loaders]()).default;
 }
 
-describe('every language has exactly the English messages', () => {
+describe(STRICT ? 'every language has exactly the English messages (release check)' : 'what the languages have is right (a missing message falls back to English)', () => {
     it('has a loader and a locale entry for every message file', () => {
         const files = fs.readdirSync(path.join(import.meta.dirname, 'messages')).filter((file) => file.endsWith('.json')).map((file) => file.replace('.json', '')).sort();
         expect(files).toEqual(LOCALES.map((locale) => locale.code).sort());
@@ -33,7 +40,7 @@ describe('every language has exactly the English messages', () => {
     });
 
     describe.each(OTHER_LOCALES.map((locale) => locale.code))('%s', (code) => {
-        it('has the same keys as English, in the same order', async () => {
+        it.runIf(STRICT)('has the same keys as English, in the same order', async () => {
             const messages = await load(code);
             const missing = Object.keys(english).filter((key) => !(key in messages));
             const extra = Object.keys(messages).filter((key) => !(key in english));
@@ -41,10 +48,14 @@ describe('every language has exactly the English messages', () => {
             expect(Object.keys(messages)).toEqual(Object.keys(english));
         });
 
-        it('has no empty messages, and none still left in English by mistake', async () => {
+        it('has no empty messages (an empty one would show nothing instead of falling back to English)', async () => {
             const messages = await load(code);
             const empty = Object.entries(messages).filter(([, message]) => typeof message !== 'string' || !message.trim()).map(([key]) => key);
             expect(empty).toEqual([]);
+        });
+
+        it.runIf(STRICT)('has none still left in English by mistake', async () => {
+            const messages = await load(code);
             // Brand names, symbols and numbers can legitimately be the same; sentences cannot
             const untranslated = Object.entries(messages).filter(([key, message]) => message === english[key] && /\p{L}{3,}/u.test(message.replace(/\{[^}]*\}|<\/?\w+>|YATW/g, '')) && /\s/.test(message) && message.length > 24).map(([key]) => key);
             expect(untranslated, 'still the English text').toEqual([]);
@@ -58,6 +69,8 @@ describe('every language has exactly the English messages', () => {
             const required = rules.filter((category) => category !== 'many' || !/^(es|fr|pt)/.test(code));
             const problems: string[] = [];
             for (const [key, source] of Object.entries(english)) {
+                // Not translated yet: English is shown (the release check, above, is where that is not allowed)
+                if (!STRICT && !(key in messages)) { continue; }
                 const wanted = describeMessage(source);
                 let actual;
                 try { actual = describeMessage(messages[key] ?? ''); } catch (error) { problems.push(`${key}: ${(error as Error).message}`); continue; }
