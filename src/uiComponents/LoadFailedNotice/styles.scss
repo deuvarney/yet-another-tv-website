@@ -5,6 +5,8 @@
   align-items: center;
   gap: 0.8rem;
   max-width: 52rem;
+  position: relative; // above the backdrop mosaic when it sits after the home list
+  z-index: 1;
   margin: 4rem auto;
   padding: 2.8rem 2.4rem;
   text-align: center;

@@ -10,6 +10,19 @@ test.describe('browsing the demo', () => {
         await expect(page.getByText("That's the end of the demo list")).toBeVisible();
     });
 
+    test('the end-of-list notice is drawn above the backdrop pictures, not under them', async ({ page }) => {
+        await page.goto('./');
+        const notice = page.locator('.demo-end');
+        await notice.scrollIntoViewIfNeeded();
+        await expect(notice).toBeVisible();
+        // Nothing else paints over its middle (the backdrop mosaic used to, which made it look see-through)
+        await expect.poll(() => notice.evaluate((element) => {
+            const box = element.getBoundingClientRect();
+            const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+            return !!top && element.contains(top);
+        })).toBe(true);
+    });
+
     // Issue #26: getPopularShows used to check whether *Trending* was loading. At the end of the demo list the next Trending
     // page is requested and never answered, so Trending stayed "loading" and the click on Popular was ignored.
     test('Popular opens after the end of Trending was reached', async ({ page }) => {

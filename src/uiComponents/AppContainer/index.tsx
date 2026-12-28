@@ -37,6 +37,7 @@ import { useApplyCalmMotion } from '@/hooks/useCalmMotion';
 import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
 import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
 import KeyboardShortcuts from '../KeyboardShortcuts';
+import WatchlistLink from '../WatchlistLink';
 import { CalendarDays } from 'lucide-react';
 import basePath from '@/config/basePath';
 import { OfflineNotice, UpdateNotice } from '../Pwa';
@@ -171,7 +172,7 @@ function AppContainerContent(props: AppContainerContentProps) {
                         </nav>
                     </HeaderSlot>
                 }
-                <div className="app-header-actions"><DemoPill /><LanguageMenu /><Settings /></div>
+                <div className="app-header-actions"><DemoPill /><WatchlistLink /><LanguageMenu /><Settings /></div>
             </header>
 
             <main className="main">

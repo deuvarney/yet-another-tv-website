@@ -356,5 +356,18 @@
   "calendar.listTitle": "قائمة المتابعة",
   "calendar.remove": "إزالة {name} من قائمة المتابعة",
   "shortcuts.group.general": "عام",
-  "shortcuts.group.navigate": "التنقل"
+  "shortcuts.group.navigate": "التنقل",
+  "header.calendar": "قائمة المتابعة والحلقات القادمة",
+  "calendar.upcomingTitle": "قريبًا",
+  "calendar.view.label": "العرض",
+  "calendar.view.list": "قائمة",
+  "calendar.view.grid": "تقويم",
+  "calendar.gridLabel": "الحلقات القادمة حسب اليوم",
+  "calendar.todayNote": "اليوم",
+  "calendar.card.next": "التالي: {episode} · {when}",
+  "calendar.card.none": "لا توجد حلقة قادمة معلنة",
+  "calendar.card.remove": "إزالة",
+  "calendar.removed": "تمت إزالة {name} من قائمة المتابعة.",
+  "calendar.undo": "تراجع",
+  "shortcuts.calendar": "فتح قائمة المتابعة والتقويم"
 }

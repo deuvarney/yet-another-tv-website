@@ -356,5 +356,18 @@
   "calendar.listTitle": "Tu lista",
   "calendar.remove": "Quitar {name} de tu lista",
   "shortcuts.group.general": "General",
-  "shortcuts.group.navigate": "Moverse por el sitio"
+  "shortcuts.group.navigate": "Moverse por el sitio",
+  "header.calendar": "Lista de seguimiento y próximos episodios",
+  "calendar.upcomingTitle": "Próximamente",
+  "calendar.view.label": "Vista",
+  "calendar.view.list": "Lista",
+  "calendar.view.grid": "Calendario",
+  "calendar.gridLabel": "Próximos episodios por día",
+  "calendar.todayNote": "hoy",
+  "calendar.card.next": "Siguiente: {episode} · {when}",
+  "calendar.card.none": "No hay ningún episodio próximo anunciado",
+  "calendar.card.remove": "Quitar",
+  "calendar.removed": "Se quitó {name} de tu lista de seguimiento.",
+  "calendar.undo": "Deshacer",
+  "shortcuts.calendar": "Abrir la lista de seguimiento y el calendario"
 }

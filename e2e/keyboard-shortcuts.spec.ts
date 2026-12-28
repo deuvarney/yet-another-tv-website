@@ -19,7 +19,7 @@ test.describe('keyboard shortcuts', () => {
         await page.keyboard.press('?');
         const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
         await expect(dialog).toBeVisible();
-        await expect(dialog.locator('kbd')).toHaveText(['/', '?', 'g', 'h', '[', ']']);
+        await expect(dialog.locator('kbd')).toHaveText(['/', '?', 'g', 'h', 'g', 'c', '[', ']']);
         await expectNoViolations(page);
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
@@ -31,7 +31,7 @@ test.describe('keyboard shortcuts', () => {
         await page.keyboard.press('?');
         const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
         await expect(dialog.getByRole('region', { name: 'General' }).locator('kbd')).toHaveText(['/', '?']);
-        await expect(dialog.getByRole('region', { name: 'Getting around' }).locator('kbd')).toHaveText(['g', 'h', '[', ']']);
+        await expect(dialog.getByRole('region', { name: 'Getting around' }).locator('kbd')).toHaveText(['g', 'h', 'g', 'c', '[', ']']);
 
         // Nothing sticks out of the panel (a narrow phone stacks the keys above the sentence)
         const viewport = page.viewportSize()!;

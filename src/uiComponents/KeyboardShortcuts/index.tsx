@@ -32,6 +32,7 @@ export default function KeyboardShortcuts() {
                 }
                 case 'help': event.preventDefault(); setHelpOpen(true); break;
                 case 'home': event.preventDefault(); navigate('/'); break;
+                case 'calendar': event.preventDefault(); navigate('/calendar'); break;
                 // The pager's own links, so the target is always what the page shows (and nothing happens outside an episode page)
                 case 'previous': document.querySelector<HTMLAnchorElement>('.episode-pager-prev')?.click(); break;
                 case 'next': document.querySelector<HTMLAnchorElement>('.episode-pager-next')?.click(); break;
@@ -66,7 +67,8 @@ export function ShortcutsDialog({ open, onOpenChange, enabled }: { open: boolean
                         <DialogDescription className="shortcuts-subtitle">{t('shortcuts.description')}</DialogDescription>
                     </div>
                 </DialogHeader>
-                <div className="shortcuts-body">
+                {/* tabIndex: where it is taller than the screen it scrolls, and a scrolling area must be reachable with the keyboard */}
+                <div className="shortcuts-body" tabIndex={0}>
                     {!enabled && <p className="shortcuts-off" role="note"><Info aria-hidden="true" />{t('shortcuts.disabled')}</p>}
                     {SHORTCUT_GROUPS.map((group) => {
                         const Icon = GROUP_ICONS[group];
