@@ -6,7 +6,7 @@ export const MAX_RECENT_SEARCHES = 10;
 const MAX_LENGTH = 100;
 
 const normalise = (text: string) => text.trim().replace(/\s+/g, ' ');
-const same = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
+const same = (a: string, b: string) => normalise(a).toLocaleLowerCase() === normalise(b).toLocaleLowerCase();
 
 /** The list with `query` at the top (an earlier entry for the same text is moved, not repeated). Blank text changes nothing. */
 export function addRecentSearch(list: readonly string[], query: string): string[] {
