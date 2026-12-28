@@ -48,15 +48,23 @@ export function useDemoWatchlist(active: boolean): DemoWatchlistState {
         if (!active) { return; }
         let cancelled = false;
         let stopWarming = () => undefined as void;
-        loadDemoWatchlist()
+        let retry: (() => void) | undefined;
+        const load = () => loadDemoWatchlist()
             .then((list) => {
                 if (cancelled) { return; }
                 setState(list ? { status: 'ready', shows: list } : { status: 'none' });
                 stopWarming = warmDemoWatchlist(list);
             })
-            // Offline with nothing saved: the example list is not here, so the calendar behaves like any other page that needs the network
-            .catch(() => { if (!cancelled) { setState({ status: 'none' }); } });
-        return () => { cancelled = true; stopWarming(); };
+            // Offline with nothing saved: the example list is not here yet, so the visitor's own list is used meanwhile, and the example
+            // list is asked for again when the connection comes back
+            .catch(() => {
+                if (cancelled) { return; }
+                setState({ status: 'none' });
+                retry = () => { if (!cancelled) { load(); } };
+                window.addEventListener('online', retry, { once: true });
+            });
+        load();
+        return () => { cancelled = true; stopWarming(); if (retry) { window.removeEventListener('online', retry); } };
     }, [active]);
     return active ? state : { status: 'none' };
 }

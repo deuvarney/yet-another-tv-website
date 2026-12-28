@@ -64,6 +64,9 @@ const PICTURE = flatPng(1280, 720, 0x3a);
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error('No ./dist: run yarn build first.'); process.exit(2); }
 
 const files = snapshot();
+// Every deployed snapshot has the demo's example watchlist (scripts/demoWatchlist.mjs); with it the show page is laid out as in production
+// (the "fixed example" note is there from the first paint), without it the page would change once the missing file is known
+files['watchlist.json'] = { shows: [{ id: 9001, name: 'The Lighthouse Keepers' }, { id: 9002, name: 'Moonlit Bakery' }] };
 const site = http.createServer((request, response) => {
     const { pathname } = new URL(request.url, 'http://localhost');
     if (!pathname.startsWith(`${BASE}/`)) { response.writeHead(404).end(); return; }

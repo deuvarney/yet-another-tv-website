@@ -214,6 +214,24 @@ test.describe('the demo\'s example watchlist', () => {
         await expect(page.getByRole('dialog')).toBeVisible();
     });
 
+    test('when the example list cannot be fetched offline, the visitor\'s own list is used, and the example list comes when the connection returns', async ({ page, context, problems }) => {
+        const refuse = (route: import('@playwright/test').Route) => route.abort('internetdisconnected');
+        await context.route('**/demo-data/watchlist.json', refuse);
+        // The page believes it is offline (what fetchDemo checks), until the test says otherwise
+        await page.addInitScript(() => { (window as unknown as { __online: boolean }).__online = false; Object.defineProperty(navigator, 'onLine', { get: () => (window as unknown as { __online: boolean }).__online }); });
+        await save(page, [{ id: 9003, name: 'Silent Harbor' }]);
+        await page.goto('calendar');
+        await expect(page.getByRole('region', { name: 'Your watchlist' }).getByRole('link', { name: 'Silent Harbor' })).toBeVisible();
+        await expect(page.getByText('In the demo the watchlist is a fixed example')).toHaveCount(0);
+
+        await context.unroute('**/demo-data/watchlist.json', refuse);
+        await page.evaluate(() => { (window as unknown as { __online: boolean }).__online = true; window.dispatchEvent(new Event('online')); });
+        await expect(page.getByRole('region', { name: 'Example watchlist' }).getByRole('listitem')).toHaveCount(2);
+        await expect(page.getByRole('link', { name: 'Silent Harbor' })).toHaveCount(0);
+        // Chrome logs the refused request as a console error: expected here
+        problems.splice(0, problems.length, ...problems.filter((problem) => !/ERR_INTERNET_DISCONNECTED|ERR_FAILED/.test(problem)));
+    });
+
     test('the example shows are fetched ahead, so the calendar is ready offline', async ({ page }) => {
         const requested: string[] = [];
         page.on('request', (request) => { const match = request.url().match(/demo-data\/tv\/(\d+)\.json/); if (match) { requested.push(match[1]); } });
