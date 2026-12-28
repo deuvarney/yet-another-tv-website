@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { expectNoViolations } from './support/axe';
 import { expect, test } from './support/test';
 
-// Watchlist and the calendar of upcoming episodes (#42). Today is 2026-12-15. Snapshot: The Lighthouse Keepers' next episode (S2 E3)
+// Watchlist and the calendar of upcoming episodes (#42). The tests above run on a snapshot with no example list (one from before the demo
+// had one), so the list is the visitor's own; the last describe gives the snapshot the example list that every deployed one has. Today is 2026-12-15. Snapshot: The Lighthouse Keepers' next episode (S2 E3)
 // airs on 2026-12-20; Moonlit Bakery and Silent Harbor have ended.
 const save = (page: Page, shows: Array<{ id: number; name: string }>) => page.addInitScript((list) => localStorage.setItem('watchlist', JSON.stringify({ v: 1, shows: list })), shows);
 
@@ -160,6 +161,84 @@ test.describe('finding the calendar, the watchlist cards and the calendar view',
         // The name is still the link's name, though it is not drawn
         await expect(link).toHaveAccessibleName(/The Lighthouse Keepers/);
         expect((await link.locator('.calendar-chip-text').boundingBox())!.width).toBeLessThanOrEqual(2);
+    });
+});
+
+// The demo's example watchlist (watchlist.json in the snapshot, picked at build time): a fixed list, so the calendar has something to show
+const EXAMPLE = { shows: [{ id: 9001, name: 'The Lighthouse Keepers' }, { id: 9002, name: 'Moonlit Bakery' }] };
+test.describe('the demo\'s example watchlist', () => {
+    test.beforeEach(async ({ context }) => {
+        await context.route('**/demo-data/watchlist.json', (route) => route.fulfill({ json: EXAMPLE }));
+    });
+
+    test('the calendar is filled from the start, says it is an example, and nothing can be removed', async ({ page }) => {
+        // A list the visitor saved before is left alone, and not shown in the demo
+        await save(page, [{ id: 9003, name: 'Silent Harbor' }]);
+        await page.goto('calendar');
+        await expect(page.getByText("In the demo the watchlist is a fixed example")).toBeVisible();
+        const day = page.getByRole('region', { name: /Sunday, December 20/ });
+        await expect(day.getByRole('link')).toContainText('The Lighthouse Keepers');
+
+        const list = page.getByRole('region', { name: 'Example watchlist' });
+        await expect(list.getByRole('listitem')).toHaveCount(2);
+        await expect(list.getByRole('link', { name: 'Silent Harbor' })).toHaveCount(0);
+        await expect(list.getByRole('button')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(0);
+        await expect(page.getByTestId('watchlist-count')).toHaveAttribute('data-count', '2');
+        await expectNoViolations(page);
+
+        await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+        await expect(page.getByRole('list', { name: 'Upcoming episodes by day' }).getByRole('link')).toHaveCount(1);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('watchlist') ?? '{}').shows)).toEqual([{ id: 9003, name: 'Silent Harbor' }]);
+    });
+
+    test('on a show page the button shows whether it is on the example list, and does nothing', async ({ page }) => {
+        await page.goto('show/9001');
+        const on = page.getByRole('button', { name: 'On the demo watchlist' });
+        await expect(on).toHaveAttribute('aria-pressed', 'true');
+        await expect(on).toHaveAttribute('aria-disabled', 'true');
+        await expect(page.getByText("In the demo, the watchlist is a fixed example.")).toBeVisible();
+        await on.click({ force: true }); // Playwright will not click what is aria-disabled; a visitor can
+        await expect(on).toHaveAttribute('aria-pressed', 'true');
+
+        await page.goto('show/9003');
+        const add = page.getByRole('button', { name: 'Add to watchlist' });
+        await expect(add).toHaveAttribute('aria-pressed', 'false');
+        await add.click({ force: true });
+        await expect(add).toHaveAttribute('aria-pressed', 'false');
+        expect(await page.evaluate(() => localStorage.getItem('watchlist'))).toBeNull();
+        await expectNoViolations(page);
+
+        // The way to a list of one's own
+        await page.getByRole('button', { name: 'Add API key' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+    });
+
+    test('when the example list cannot be fetched offline, the visitor\'s own list is used, and the example list comes when the connection returns', async ({ page, context, problems }) => {
+        const refuse = (route: import('@playwright/test').Route) => route.abort('internetdisconnected');
+        await context.route('**/demo-data/watchlist.json', refuse);
+        // The page believes it is offline (what fetchDemo checks), until the test says otherwise
+        await page.addInitScript(() => { (window as unknown as { __online: boolean }).__online = false; Object.defineProperty(navigator, 'onLine', { get: () => (window as unknown as { __online: boolean }).__online }); });
+        await save(page, [{ id: 9003, name: 'Silent Harbor' }]);
+        await page.goto('calendar');
+        await expect(page.getByRole('region', { name: 'Your watchlist' }).getByRole('link', { name: 'Silent Harbor' })).toBeVisible();
+        await expect(page.getByText('In the demo the watchlist is a fixed example')).toHaveCount(0);
+
+        await context.unroute('**/demo-data/watchlist.json', refuse);
+        await page.evaluate(() => { (window as unknown as { __online: boolean }).__online = true; window.dispatchEvent(new Event('online')); });
+        await expect(page.getByRole('region', { name: 'Example watchlist' }).getByRole('listitem')).toHaveCount(2);
+        await expect(page.getByRole('link', { name: 'Silent Harbor' })).toHaveCount(0);
+        // Chrome logs the refused request as a console error: expected here
+        problems.splice(0, problems.length, ...problems.filter((problem) => !/ERR_INTERNET_DISCONNECTED|ERR_FAILED/.test(problem)));
+    });
+
+    test('the example shows are fetched ahead, so the calendar is ready offline', async ({ page }) => {
+        const requested: string[] = [];
+        page.on('request', (request) => { const match = request.url().match(/demo-data\/tv\/(\d+)\.json/); if (match) { requested.push(match[1]); } });
+        await page.goto('./');
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible();
+        // A few seconds after the page settled (the home page itself never asks for these files)
+        await expect.poll(() => requested.sort(), { timeout: 10_000 }).toEqual(['9001', '9002']);
     });
 });
 

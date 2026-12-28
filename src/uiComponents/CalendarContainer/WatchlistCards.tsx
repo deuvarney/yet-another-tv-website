@@ -12,7 +12,8 @@ interface WatchlistCardsProps {
     shows: readonly WatchlistShow[];
     /** What is known about each show (its picture and next episode). Missing while loading or offline: the card then has the name from the list alone. */
     infos: Readonly<Record<number, WatchedShowInfo | undefined>>;
-    onRemove: (show: WatchlistShow) => void;
+    /** Without it the list can't be changed (the demo's example list): no Remove buttons */
+    onRemove?: (show: WatchlistShow) => void;
 }
 
 /** The shows on the watchlist as cards: picture, name, next episode, and a button to take it off the list */
@@ -21,8 +22,8 @@ export function WatchlistCards({ shows, infos, onRemove }: WatchlistCardsProps) 
     return (
         <ul className="watch-cards">
             {shows.map((show) => {
-                const name = show.name || String(show.id);
                 const info = infos[show.id];
+                const name = info?.name || show.name || String(show.id);
                 const next = info?.next;
                 return (
                     <li key={show.id} className="watch-card">
@@ -41,9 +42,11 @@ export function WatchlistCards({ shows, infos, onRemove }: WatchlistCardsProps) 
                             ) : (
                                 <p className="watch-card-next watch-card-none">{t('calendar.card.none')}</p>
                             )}
-                            <button type="button" className="watch-card-remove" onClick={() => onRemove(show)} aria-label={t('calendar.remove', { name })}>
-                                <Trash2 aria-hidden="true" />{t('calendar.card.remove')}
-                            </button>
+                            {onRemove && (
+                                <button type="button" className="watch-card-remove" onClick={() => onRemove(show)} aria-label={t('calendar.remove', { name })}>
+                                    <Trash2 aria-hidden="true" />{t('calendar.card.remove')}
+                                </button>
+                            )}
                         </div>
                     </li>
                 );

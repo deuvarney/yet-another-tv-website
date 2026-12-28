@@ -369,5 +369,9 @@
   "calendar.card.remove": "Remover",
   "calendar.removed": "{name} foi removido da sua lista de acompanhamento.",
   "calendar.undo": "Desfazer",
-  "shortcuts.calendar": "Abrir a lista de acompanhamento e o calendário"
+  "shortcuts.calendar": "Abrir a lista de acompanhamento e o calendário",
+  "watchlist.demoOn": "Na lista de acompanhamento da demo",
+  "watchlist.demoNote": "Na demo, a lista de acompanhamento é um exemplo fixo.",
+  "calendar.demoNote": "Na demo, a lista de acompanhamento é um exemplo fixo, escolhido do instantâneo salvo, e não pode ser alterada. Adicione sua própria chave do TMDB para criar a sua.",
+  "calendar.demoListTitle": "Lista de acompanhamento de exemplo"
 }

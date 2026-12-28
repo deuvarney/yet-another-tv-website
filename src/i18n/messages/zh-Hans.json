@@ -369,5 +369,9 @@
   "calendar.card.remove": "移除",
   "calendar.removed": "已将 {name} 从关注列表中移除。",
   "calendar.undo": "撤销",
-  "shortcuts.calendar": "打开关注列表和日历"
+  "shortcuts.calendar": "打开关注列表和日历",
+  "watchlist.demoOn": "在演示关注列表中",
+  "watchlist.demoNote": "演示中的关注列表是固定的示例。",
+  "calendar.demoNote": "演示中的关注列表是从已保存的快照中挑选的固定示例，无法修改。添加你自己的 TMDB 密钥即可创建自己的列表。",
+  "calendar.demoListTitle": "示例关注列表"
 }

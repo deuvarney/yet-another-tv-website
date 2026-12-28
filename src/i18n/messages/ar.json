@@ -369,5 +369,9 @@
   "calendar.card.remove": "إزالة",
   "calendar.removed": "تمت إزالة {name} من قائمة المتابعة.",
   "calendar.undo": "تراجع",
-  "shortcuts.calendar": "فتح قائمة المتابعة والتقويم"
+  "shortcuts.calendar": "فتح قائمة المتابعة والتقويم",
+  "watchlist.demoOn": "في قائمة المتابعة التجريبية",
+  "watchlist.demoNote": "في العرض التجريبي، قائمة المتابعة مثال ثابت.",
+  "calendar.demoNote": "في العرض التجريبي، قائمة المتابعة مثال ثابت مأخوذ من اللقطة المحفوظة، لذا لا يمكن تغييرها. أضف مفتاح TMDB الخاص بك لإنشاء قائمتك.",
+  "calendar.demoListTitle": "قائمة متابعة نموذجية"
 }

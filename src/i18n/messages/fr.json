@@ -369,5 +369,9 @@
   "calendar.card.remove": "Retirer",
   "calendar.removed": "{name} a été retiré de votre liste de suivi.",
   "calendar.undo": "Annuler",
-  "shortcuts.calendar": "Ouvrir la liste de suivi et le calendrier"
+  "shortcuts.calendar": "Ouvrir la liste de suivi et le calendrier",
+  "watchlist.demoOn": "Dans la liste de suivi de la démo",
+  "watchlist.demoNote": "Dans la démo, la liste de suivi est un exemple fixe.",
+  "calendar.demoNote": "Dans la démo, la liste de suivi est un exemple fixe, choisi dans l’instantané enregistré, et ne peut pas être modifiée. Ajoutez votre propre clé TMDB pour créer la vôtre.",
+  "calendar.demoListTitle": "Liste de suivi d’exemple"
 }

@@ -369,5 +369,9 @@
   "calendar.card.remove": "Remove",
   "calendar.removed": "Removed {name} from your watchlist.",
   "calendar.undo": "Undo",
-  "shortcuts.calendar": "Open the watchlist and calendar"
+  "shortcuts.calendar": "Open the watchlist and calendar",
+  "watchlist.demoOn": "On the demo watchlist",
+  "watchlist.demoNote": "In the demo, the watchlist is a fixed example.",
+  "calendar.demoNote": "In the demo the watchlist is a fixed example, picked from the saved snapshot, so it can't be changed. Add your own TMDB key to build your own.",
+  "calendar.demoListTitle": "Example watchlist"
 }

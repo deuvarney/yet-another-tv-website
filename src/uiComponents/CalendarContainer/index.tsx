@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { CalendarDays, List } from 'lucide-react';
+import { CalendarDays, FlaskConical, List } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useI18n } from '@/i18n';
 import { CALENDAR_DAYS, toIsoDate, upcomingEpisode, watchedShowInfo, type UpcomingEpisode, type WatchedShowInfo } from '@/utils/calendar';
 import { useCalendarView } from '@/utils/calendarView';
-import { useWatchlist, type WatchlistShow } from '@/utils/watchlist';
+import { useWatchlist } from '@/hooks/useWatchlist';
+import { toggleSettingsDialog } from '@/utils/actionsHander';
+import type { WatchlistShow } from '@/utils/watchlist';
 import { LoadFailedNotice } from '../LoadFailedNotice';
 import { CalendarGrid } from './CalendarGrid';
 import { UpcomingList } from './UpcomingList';
@@ -25,7 +27,7 @@ type ShowInfo = Parameters<typeof upcomingEpisode>[0];
  */
 export default function CalendarContainer() {
     const { t, formatNumber } = useI18n();
-    const { shows, add, remove } = useWatchlist();
+    const { shows, add, remove, isLocked, isLoading: isListLoading } = useWatchlist();
     const { view, setView } = useCalendarView();
     const [client] = useTheMovieDB();
     const [attempt, setAttempt] = useState(0);
@@ -79,6 +81,14 @@ export default function CalendarContainer() {
             <h1>{t('calendar.title')}</h1>
             <p className="calendar-subtitle">{t('calendar.subtitle', { days: formatNumber(CALENDAR_DAYS) })}</p>
 
+            {isLocked && !isListLoading && (
+                <p className="calendar-demo-note">
+                    <FlaskConical aria-hidden="true" />
+                    <span>{t('calendar.demoNote')}</span>
+                    <Button className="h-[36px] px-4 text-[14px]" onClick={() => toggleSettingsDialog()}>{t('demo.addKey')}</Button>
+                </p>
+            )}
+
             {removed && (
                 <p className="calendar-undo" role="status">
                     <span>{t('calendar.removed', { name: removed.name || String(removed.id) })}</span>
@@ -86,7 +96,9 @@ export default function CalendarContainer() {
                 </p>
             )}
 
-            {!shows.length ? (
+            {isListLoading ? (
+                <p role="status" className="calendar-loading">{t('common.loading')}</p>
+            ) : !shows.length ? (
                 <div className="calendar-empty">
                     <CalendarDays aria-hidden="true" />
                     <h2>{t('calendar.emptyTitle')}</h2>
@@ -125,8 +137,8 @@ export default function CalendarContainer() {
 
             {shows.length > 0 && (
                 <section className="calendar-list" aria-labelledby="watchlist-heading">
-                    <h2 id="watchlist-heading" ref={listHeadingRef} tabIndex={-1}>{t('calendar.listTitle')}</h2>
-                    <WatchlistCards shows={shows} infos={infos} onRemove={onRemove} />
+                    <h2 id="watchlist-heading" ref={listHeadingRef} tabIndex={-1}>{isLocked ? t('calendar.demoListTitle') : t('calendar.listTitle')}</h2>
+                    <WatchlistCards shows={shows} infos={infos} onRemove={isLocked ? undefined : onRemove} />
                 </section>
             )}
         </div>

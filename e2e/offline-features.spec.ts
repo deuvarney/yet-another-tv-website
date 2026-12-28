@@ -141,6 +141,21 @@ test.describe('offline, feature by feature', () => {
         ignoreOfflineErrors(problems);
     });
 
+    test('the demo\'s example watchlist and its calendar open offline, because they were fetched ahead', async ({ page, context, problems }) => {
+        await context.route('**/demo-data/watchlist.json', (route) => route.fulfill({ json: { shows: [{ id: 9001, name: 'The Lighthouse Keepers' }, { id: 9002, name: 'Moonlit Bakery' }] } }));
+        const warmed = page.waitForResponse(/demo-data\/tv\/9002\.json/, { timeout: 15_000 });
+        await prime(page);
+        await warmed; // the home page never opens these shows: the head start did
+        await page.waitForTimeout(500); // the worker keeps the answer as it passes
+
+        await goOffline(context);
+        await page.goto('calendar');
+        await expect(page.getByRole('region', { name: 'Example watchlist' }).getByRole('listitem')).toHaveCount(2);
+        await expect(page.getByRole('region', { name: /Sunday, December 20/ }).getByRole('link')).toContainText('The Lighthouse Keepers');
+        await expect(page.getByRole('alert')).toHaveCount(0);
+        ignoreOfflineErrors(problems);
+    });
+
     test('a search that was never made says you are offline, and the terms page opens (it is part of the saved app)', async ({ page, context, problems }) => {
         await prime(page);
         await goOffline(context);
@@ -149,9 +164,12 @@ test.describe('offline, feature by feature', () => {
         await expect(page.getByRole('alert').getByRole('heading', { name: OFFLINE_TITLE })).toBeVisible();
         await expect(page.getByText("That one isn't in the demo")).toHaveCount(0);
 
-        await page.goto('tos');
-        // By name: offline, goto can settle while the search page is still on screen, and its two headings are level 1 as well (#159)
-        await expect(page.getByRole('heading', { level: 1, name: 'Terms of Service/Data Usage' })).toBeVisible();
+        // Offline, goto can settle while the search page is still on screen (the address never changes), and the search page's two headings are level 1 as well (#159):
+        // so look for the terms page's own heading by name, and ask again if the navigation did not land
+        await expect(async () => {
+            await page.goto('tos');
+            await expect(page.getByRole('heading', { level: 1, name: 'Terms of Service/Data Usage' })).toBeVisible({ timeout: 4000 });
+        }).toPass({ timeout: 20_000 });
         await expect(page.getByRole('alert')).toHaveCount(0);
         ignoreOfflineErrors(problems);
     });

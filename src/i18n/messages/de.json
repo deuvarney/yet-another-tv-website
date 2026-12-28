@@ -369,5 +369,9 @@
   "calendar.card.remove": "Entfernen",
   "calendar.removed": "{name} wurde von deiner Merkliste entfernt.",
   "calendar.undo": "Rückgängig",
-  "shortcuts.calendar": "Merkliste und Kalender öffnen"
+  "shortcuts.calendar": "Merkliste und Kalender öffnen",
+  "watchlist.demoOn": "Auf der Demo-Merkliste",
+  "watchlist.demoNote": "In der Demo ist die Merkliste ein festes Beispiel.",
+  "calendar.demoNote": "In der Demo ist die Merkliste ein festes Beispiel aus dem gespeicherten Schnappschuss und kann nicht geändert werden. Füge deinen eigenen TMDB-Schlüssel hinzu, um eine eigene zu erstellen.",
+  "calendar.demoListTitle": "Beispiel-Merkliste"
 }

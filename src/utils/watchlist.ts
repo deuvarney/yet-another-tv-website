@@ -37,8 +37,8 @@ export const watchlist = {
     remove: (id: number) => store.set(removeFromWatchlist(store.get(), id)),
 };
 
-/** The shows on the watchlist (in the order they were added), and the ways to change it */
-export function useWatchlist() {
+/** The watchlist saved on this device (in the order shows were added), and the ways to change it. Components use `useWatchlist` (src/hooks), which also knows about the demo's list. */
+export function useSavedWatchlist() {
     const shows = store.use();
     return { shows, has: (id: number) => shows.some((item) => item.id === id), ...watchlist };
 }

@@ -55,3 +55,42 @@
     height: 1.6rem;
   }
 }
+
+// In the demo the list is a fixed example: the button only shows whether the show is on it
+.watchlist-button[aria-disabled='true'] {
+  cursor: default;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  &[aria-pressed='true']:hover {
+    background: var(--yatw-accent-light);
+    border-color: var(--yatw-accent-light);
+  }
+}
+
+.watchlist-demo-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 1.4rem;
+  line-height: 1.45;
+  color: var(--yatw-text-soft);
+
+  button {
+    padding: 0;
+    color: #98caf9; // AA on the page's background (see DemoSearchNote)
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    background: transparent;
+    border-color: transparent;
+    cursor: pointer;
+
+    &:hover {
+      border-color: transparent;
+      color: #fff;
+    }
+  }
+}

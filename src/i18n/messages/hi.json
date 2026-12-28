@@ -369,5 +369,9 @@
   "calendar.card.remove": "हटाएँ",
   "calendar.removed": "{name} को आपकी वॉचलिस्ट से हटा दिया गया।",
   "calendar.undo": "पूर्ववत करें",
-  "shortcuts.calendar": "वॉचलिस्ट और कैलेंडर खोलें"
+  "shortcuts.calendar": "वॉचलिस्ट और कैलेंडर खोलें",
+  "watchlist.demoOn": "डेमो वॉचलिस्ट में है",
+  "watchlist.demoNote": "डेमो में वॉचलिस्ट एक तय उदाहरण है।",
+  "calendar.demoNote": "डेमो में वॉचलिस्ट सहेजे गए स्नैपशॉट से चुना गया एक तय उदाहरण है, इसलिए इसे बदला नहीं जा सकता। अपनी वॉचलिस्ट बनाने के लिए अपनी TMDB कुंजी जोड़ें।",
+  "calendar.demoListTitle": "उदाहरण वॉचलिस्ट"
 }

@@ -11,6 +11,7 @@
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { LOCALE_MATCH, pickTranslation } from './translations.mjs';
+import { pickDemoWatchlist } from './demoWatchlist.mjs';
 
 const API = 'https://api.themoviedb.org/3';
 const KEY = process.env.TMDB_API_KEY;
@@ -127,6 +128,7 @@ const translationFiles = Object.fromEntries(Object.keys(LOCALE_MATCH).map((local
 
 // Per-show details
 let requests = 0;
+const watchlistCandidates = new Map(); // id -> { id, name, next }: what the demo's example watchlist is picked from
 await mapLimit(shows, CONCURRENCY, async (summary) => {
     const info = await tmdb(`tv/${summary.id}`, { append_to_response: 'translations' });
     if (!info) { return; }
@@ -136,6 +138,7 @@ await mapLimit(shows, CONCURRENCY, async (summary) => {
         if (picked) { translationFiles[locale][summary.id] = picked; }
     }
     delete info.translations;
+    watchlistCandidates.set(summary.id, { id: summary.id, name: info.name, next: info.next_episode_to_air?.air_date || undefined });
     info.production_companies = (info.production_companies || []).slice(0, 6).map((company) => pick(company, ['id', 'name', 'logo_path', 'origin_country']));
     info.spoken_languages = (info.spoken_languages || []).slice(0, 6);
     delete info.production_countries;
@@ -202,9 +205,15 @@ for (const [locale, translations] of Object.entries(translationFiles)) {
     console.log(`  ${locale}: ${Object.keys(translations).length} shows translated`);
 }
 
+// The demo's example watchlist: shows with an episode coming up (the calendar then has something to show), in the order of the lists
+const generatedAt = new Date().toISOString();
+const demoWatchlist = pickDemoWatchlist(shows.map((show) => watchlistCandidates.get(show.id)).filter(Boolean), generatedAt.slice(0, 10));
+await write('watchlist.json', { shows: demoWatchlist });
+console.log(`  demo watchlist: ${demoWatchlist.map((show) => show.name).join(', ')}`);
+
 await write('meta.json', {
     version: 1,
-    generatedAt: new Date().toISOString(),
+    generatedAt,
     showCount: shows.length,
     popularPages: POPULAR_PAGES,
     trendingPages: TRENDING_PAGES,
