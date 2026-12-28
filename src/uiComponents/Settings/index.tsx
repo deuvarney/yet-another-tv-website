@@ -1,4 +1,4 @@
-import { Accessibility, CircleAlert, Languages, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, SlidersHorizontal, CirclePlay } from 'lucide-react';
+import { Accessibility, CircleAlert, Languages, CircleCheck, Eye, EyeOff, ExternalLink, FlaskConical, Grid3x3, KeySquare, LoaderCircle, Settings2, ShieldCheck, SlidersHorizontal, CirclePlay, History, Keyboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -18,6 +18,8 @@ import { selectAPIKey, selectIsDemoMode, selectIsHomeFiltersEnabled, selectIsSea
 import { TMDB_KEY_HELP_URL, useDemoDate } from '../DemoMode/useDemo';
 import LanguageMenu from '../LanguageMenu';
 import { useI18n } from '@/i18n';
+import { useRecentSearches } from '@/utils/recentSearches';
+import { useKeyboardShortcutsEnabled } from '@/utils/keyboardShortcuts';
 
 export default function Settings() {
     const dispatch = useAppDispatch();
@@ -28,12 +30,16 @@ export default function Settings() {
     const isHomeFiltersEnabled = useAppSelector(selectIsHomeFiltersEnabled);
     const isSeasonRatingsEnabled = useAppSelector(selectIsSeasonRatingsEnabled);
     const isDemoMode = useAppSelector(selectIsDemoMode);
+    const recentSearches = useRecentSearches();
+    const shortcuts = useKeyboardShortcutsEnabled();
     const demoDate = useDemoDate();
 
     const useVideoId = useId();
     const useHomeFilterId = useId();
     const useSeasonRatingsId = useId();
     const useCalmId = useId();
+    const useRecentId = useId();
+    const useShortcutsId = useId();
     const isCalm = useCalmMotion();
 
     const [isLoading, setIsLoading] = useState(false);
@@ -261,6 +267,14 @@ export default function Settings() {
                             </div>
                             <Switch id={useCalmId} aria-describedby={`${useCalmId}-desc`} checked={isCalm} onCheckedChange={onCalmChanged} />
                         </div>
+                        <div className='settings-row'>
+                            <span className='settings-card-icon'><Keyboard aria-hidden='true' /></span>
+                            <div className='settings-row-text'>
+                                <Label className='settings-row-title' htmlFor={useShortcutsId}>{t('settings.shortcuts.title')}</Label>
+                                <p id={`${useShortcutsId}-desc`}>{t('settings.shortcuts.description')}</p>
+                            </div>
+                            <Switch id={useShortcutsId} aria-describedby={`${useShortcutsId}-desc`} checked={shortcuts.enabled} onCheckedChange={shortcuts.setEnabled} />
+                        </div>
                     </section>
 
                     <section className='settings-card' aria-label={t('settings.features.label')}>
@@ -290,6 +304,14 @@ export default function Settings() {
                                 <p id={`${useSeasonRatingsId}-desc`}>{t('settings.ratings.description')}</p>
                             </div>
                             <Switch id={useSeasonRatingsId} aria-describedby={`${useSeasonRatingsId}-desc`} checked={isSeasonRatingsEnabled} onCheckedChange={onSeasonRatingsEnabledChanged} />
+                        </div>
+                        <div className='settings-row'>
+                            <span className='settings-card-icon'><History aria-hidden='true' /></span>
+                            <div className='settings-row-text'>
+                                <Label className='settings-row-title' htmlFor={useRecentId}>{t('settings.recent.title')}</Label>
+                                <p id={`${useRecentId}-desc`}>{t('settings.recent.description')}</p>
+                            </div>
+                            <Switch id={useRecentId} aria-describedby={`${useRecentId}-desc`} checked={recentSearches.enabled} onCheckedChange={recentSearches.setEnabled} />
                         </div>
                     </section>
                 </div>

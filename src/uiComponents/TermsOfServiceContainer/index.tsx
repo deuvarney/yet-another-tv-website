@@ -25,7 +25,7 @@ interface Section {
 // section or clause renumbers the rest by itself.
 const SECTIONS: Section[] = [
     { id: 'api-key', title: 'tos.s1.title', clauses: [{ key: 'tos.s1.p1' }, { key: 'tos.s1.p2' }] },
-    { id: 'storage', title: 'tos.s2.title', clauses: [{ key: 'tos.s2.p1' }, { key: 'tos.s2.p2' }, { key: 'tos.s2.p3' }] },
+    { id: 'storage', title: 'tos.s2.title', clauses: [{ key: 'tos.s2.p1' }, { key: 'tos.s2.p2' }, { key: 'tos.s2.p3' }, { key: 'tos.s2.p4' }] },
     { id: 'liability', title: 'tos.s3.title', clauses: [{ key: 'tos.s3.p1' }, { key: 'tos.s3.p2' }] },
     { id: 'content', title: 'tos.s4.title', clauses: [{ key: 'tos.s4.p1', hasLink: true }, { key: 'tos.s4.p2' }] },
     { id: 'amendments', title: 'tos.s5.title', clauses: [{ key: 'tos.s5.p1' }, { key: 'tos.s5.p2' }] },

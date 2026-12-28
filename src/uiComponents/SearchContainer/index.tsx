@@ -16,7 +16,8 @@ import { selectSearchedTvShows, selectSearchFailed, selectSearchQuery } from './
 import { copySearchResultsToSearchListPageResults, resetSearchListResults, updateSearchQuery } from './actionCreators';
 import { Dialog, DialogContentInline, DialogOverlay, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, Search } from 'lucide-react';
+import { ChevronLeft, History, Search, X } from 'lucide-react';
+import { useRecentSearches } from '@/utils/recentSearches';
 import ImageLoader from '../base/ImageLoader';
 
 interface SearchImagePosterProps {
@@ -98,9 +99,13 @@ interface InputAreaProps {
     onSearchInputKeydown: (evt: React.KeyboardEvent<HTMLInputElement>) => void;
     onSearchInputSelect: (evt: React.ChangeEvent<HTMLInputElement>) => void;
     onBackBtnClick?: () => void;
+    /** Opens the list of recent searches (when the field is empty) */
+    onSearchInputFocus?: () => void;
+    /** The arrow keys step through the field and the list below it */
+    hasPanel?: boolean;
 }
 
-interface InputAreaHandle {
+export interface InputAreaHandle {
     clearInputValue: () => void;
     focusOnInput: () => void;
     // Radix's DialogTrigger (asChild) treats this handle as the trigger element and calls focus() on it when the dialog closes
@@ -155,13 +160,59 @@ const InputArea = forwardRef(function InputArea(props: InputAreaProps, ref: Reac
             <Search aria-hidden="true" className="search-input-icon" />
             <input
                 defaultValue={props.searchQuery}
-                disabled={!props.enabled} type="search" ref={searchInputRef} className={(props.searchedTvShows.length ? 'has-content focusable' : '') + " search-tv-show-input"} tabIndex={0}
+                disabled={!props.enabled} type="search" ref={searchInputRef} className={(props.searchedTvShows.length || props.hasPanel ? 'has-content focusable' : '') + " search-tv-show-input"} tabIndex={0}
+                onFocus={props.onSearchInputFocus} onClick={props.onSearchInputFocus}
                 onChange={props.onSearchInputChange} onKeyDown={props.onSearchInputKeydown} placeholder={props.enabled ? t('search.placeholder') : t('search.placeholderNoKey')} aria-label={t('search.label')}
                 onSelect={props.onSearchInputSelect}
             />
         </div>
     )
 });
+
+export interface RecentSearchesProps {
+    items: string[];
+    onChoose: (text: string) => void;
+    onRemove: (text: string) => void;
+    onClear: () => void;
+    inputRef: React.RefObject<InputAreaHandle | null>;
+}
+
+/** The searches made before, newest first, offered while the field is empty. Delete removes the one that has focus. */
+export function RecentSearches({ items, onChoose, onRemove, onClear, inputRef }: RecentSearchesProps) {
+    const { t } = useI18n();
+    const listRef = useRef<HTMLUListElement>(null);
+
+    // Remove one, and keep focus in the list (on the next entry, else the one before, else the field)
+    function removeAndRefocus(text: string, from: HTMLElement) {
+        const choices = Array.from(listRef.current?.querySelectorAll<HTMLElement>('.recent-search-choose') ?? []);
+        const index = choices.findIndex((choice) => choice === from || choice.parentElement?.contains(from));
+        const next = choices[index + 1] ?? choices[index - 1];
+        onRemove(text);
+        if (next) { next.focus(); } else { inputRef.current?.focusOnInput(); }
+    }
+
+    return (
+        <section className="searched-tv-show-list recent-searches" aria-label={t('search.recent.title')}>
+            <div className="recent-searches-head">
+                <h2><History aria-hidden="true" />{t('search.recent.title')}</h2>
+                <button type="button" className="recent-searches-clear" onClick={onClear}>{t('search.recent.clear')}</button>
+            </div>
+            <ul ref={listRef} className="recent-searches-list">
+                {items.map((text) => (
+                    <li key={text} className="recent-search"
+                        onKeyDown={(evt) => { if (evt.key === 'Delete') { evt.preventDefault(); removeAndRefocus(text, evt.target as HTMLElement); } }}>
+                        <button type="button" className="focusable recent-search-choose" onClick={() => onChoose(text)} aria-label={t('search.recent.run', { query: text })}>
+                            <Search aria-hidden="true" /><span>{text}</span>
+                        </button>
+                        <button type="button" className="focusable recent-search-remove" onClick={(evt) => removeAndRefocus(text, evt.currentTarget)} aria-label={t('search.recent.remove', { query: text })}>
+                            <X aria-hidden="true" />
+                        </button>
+                    </li>
+                ))}
+            </ul>
+        </section>
+    );
+}
 
 interface SearchTVContainerProps {
     enabled: boolean;
@@ -181,6 +232,9 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const navigate = useNavigate(); // TODO: have this passed in instead as a prop as this is too tightly coupled
     const searchQuery = useAppSelector(selectSearchQuery);
     const searchFailed = useAppSelector(selectSearchFailed);
+    const { items: recentItems, add: recentAdd, remove: recentRemove, clear: recentClear } = useRecentSearches();
+    // Focusing the field opens the recent searches, but not when focus is only being handed back after the list was closed
+    const skipFocusOpenRef = useRef(false);
     const searchInputInfoRef = useRef<{ selectionStart: number | null, selectionEnd: number | null }>({ selectionStart: 0, selectionEnd: 0 });
     const [backBtnAnimationStatus, setBackBtnAnimationStatus] = useState('initial');
     const [isDialogOpen, setDialogOpen] = useState(!!searchedTvShows.length);
@@ -212,6 +266,13 @@ function SearchTVContainer(props: SearchTVContainerProps) {
             setDialogOpen(true);
         }
     }
+
+    // The recent searches are offered while the field is empty and focused
+    const showRecent = !typedQuery.trim() && recentItems.length > 0;
+    const onSearchInputFocus = useCallback(() => {
+        if (skipFocusOpenRef.current || !enabled) { return; }
+        if (showRecent) { setDialogOpen(true); }
+    }, [enabled, showRecent]);
 
     const onSearchInputSelect = useCallback((evt: React.SyntheticEvent) => {
         searchInputInfoRef.current.selectionStart = (evt.target as HTMLInputElement).selectionStart;
@@ -246,7 +307,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
 
     const onSearchTvContainerKeyDown = useCallback((evt: React.KeyboardEvent) => {
         // TODO: Use centralized key-code
-        if (evt.key === 'Escape' && searchedTvShows.length) {
+        if (evt.key === 'Escape' && (searchedTvShows.length || isDialogOpen)) {
             cancelPendingSearch();
             setTypedQuery('');
             setDialogOpen(false);
@@ -255,7 +316,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                 inputRef.current.clearInputValue();
             }
         }
-    }, [cancelPendingSearch, searchedTvShows.length]);
+    }, [cancelPendingSearch, isDialogOpen, searchedTvShows.length]);
 
     const onSearchWrapperFocus = useCallback((evt: React.FocusEvent) => {
         evt.stopPropagation();
@@ -263,25 +324,40 @@ function SearchTVContainer(props: SearchTVContainerProps) {
         inputRef.current?.focusOnInput();
     }, []);
 
+    // Opens the full results page for a text (Enter, or choosing a recent search)
+    const runSearch = useCallback((queryString: string) => {
+        const params = new URLSearchParams({ q: queryString });
+
+        // It shouldn't wait for the debounce. If the dropdown results are for an older query than what was just typed,
+        // don't hand them to the results page: start it empty so it loads the right page itself.
+        cancelPendingSearch();
+        if (queryString.trim() && queryString.trim() !== searchQuery.trim()) {
+            dispatch(resetSearchListResults({ searchQuery: queryString.trim() }));
+        } else {
+            dispatch(copySearchResultsToSearchListPageResults());
+        }
+        recentAdd(queryString);
+        // TODO: Check if the current path is equal to the new path and do not allow the navigation
+        navigate(`/search?${params.toString()}`, /*{state: {query: event.currentTarget.value}, viewTransition: true}*/);
+        onShowClicked();// TODO: Centralize logic in the state
+    }, [cancelPendingSearch, dispatch, navigate, onShowClicked, recentAdd, searchQuery]);
+
     const onSearchInputKeydown = useCallback((event: React.KeyboardEvent<HTMLInputElement>): void => {
         if (event.key === 'Enter') {
-
-            const queryString = (event.target as HTMLInputElement).value;
-            const params = new URLSearchParams({ q: queryString });
-
-            // Enter shouldn't wait for the debounce. If the dropdown results are for an older query than what was just typed,
-            // don't hand them to the results page: start it empty so it loads the right page itself.
-            cancelPendingSearch();
-            if (queryString.trim() && queryString.trim() !== searchQuery.trim()) {
-                dispatch(resetSearchListResults({ searchQuery: queryString.trim() }));
-            } else {
-                dispatch(copySearchResultsToSearchListPageResults());
-            }
-            // TODO: Check if the current path is equal to the new path and do not allow the navigation
-            navigate(`/search?${params.toString()}`, /*{state: {query: event.currentTarget.value}, viewTransition: true}*/);
-            onShowClicked();// TODO: Centralize logic in the state
+            runSearch((event.target as HTMLInputElement).value);
         }
-    }, [cancelPendingSearch, dispatch, navigate, onShowClicked, searchQuery]);
+    }, [runSearch]);
+
+    // A dropdown result was chosen: remember the text that found it
+    const onResultClicked = useCallback(() => {
+        recentAdd(typedQuery);
+        onShowClicked();
+    }, [onShowClicked, recentAdd, typedQuery]);
+
+    const chooseRecent = useCallback((text: string) => {
+        setTypedQuery(text);
+        runSearch(text);
+    }, [runSearch]);
 
     const onOpenChange = useCallback((isOpen: boolean) => {
         if (!isOpen && backBtnAnimationStatus !== "not-initial") {
@@ -294,7 +370,10 @@ function SearchTVContainer(props: SearchTVContainerProps) {
             inputRef.current?.focusOnInput();
         }
         if (delay) {
+            // Handing focus back after the list was closed must not open it again
+            skipFocusOpenRef.current = true;
             setTimeout(fn, 100);
+            setTimeout(() => { skipFocusOpenRef.current = false; }, 400);
         } else {
             fn();
         }
@@ -334,6 +413,8 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                                 onSearchInputChange={onSearchInputChange}
                                 onSearchInputKeydown={onSearchInputKeydown}
                                 onSearchInputSelect={onSearchInputSelect}
+                                onSearchInputFocus={onSearchInputFocus}
+                                hasPanel={showRecent}
                                 ref={inputRef}
                             />}
                     </DialogTrigger>
@@ -356,17 +437,28 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                                     onSearchInputChange={onSearchInputChange}
                                     onSearchInputKeydown={onSearchInputKeydown}
                                     onSearchInputSelect={onSearchInputSelect}
+                                    onSearchInputFocus={onSearchInputFocus}
+                                    hasPanel={showRecent}
                                     ref={inputRef}
                                 />
                             }
 
+                            {showRecent && (
+                                <RecentSearches
+                                    items={recentItems}
+                                    onChoose={chooseRecent}
+                                    onRemove={recentRemove}
+                                    onClear={() => { recentClear(); setDialogOpen(false); focusOnSearchInput(); }}
+                                    inputRef={inputRef}
+                                />
+                            )}
                             {
-                                !!searchedTvShows.length && (
+                                !showRecent && !!searchedTvShows.length && (
                                     <ul className="searched-tv-show-list">
                                         {
                                             searchedTvShows.slice(0, 6).map((tvShow, idx) => (
                                                 <li key={tvShow.id} className="searched-tv-show-list-item" style={{ '--i': idx } as React.CSSProperties}>
-                                                    <SearchedBarItem tvShow={tvShow} onShowClicked={onShowClicked} />
+                                                    <SearchedBarItem tvShow={tvShow} onShowClicked={onResultClicked} />
                                                 </li>
                                             ))
                                         }
@@ -374,7 +466,8 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                                 )
                             }
                             {
-                                !searchedTvShows.length && (
+                                // Not while the text has just changed: the answer for it has not arrived yet
+                                !showRecent && !searchedTvShows.length && (searchFailed || searchQuery.trim() === typedQuery.trim()) && (
                                     <div className="searched-tv-show-list">
                                         {searchFailed
                                             ? <p className='no-search-results-text' role="alert">{t('search.failed')}</p>
