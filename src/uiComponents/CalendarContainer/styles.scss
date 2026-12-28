@@ -335,6 +335,38 @@
   }
 }
 
+// The demo's list is a fixed example
+.calendar-demo-note {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 0 0 2.4rem;
+  padding: 1.2rem 1.6rem;
+  border-radius: 14px;
+  border: 1px solid rgba(252, 211, 77, 0.3);
+  background: linear-gradient(120deg, rgba(252, 211, 77, 0.1), rgba(90, 169, 245, 0.1)), #292b34; // opaque, like the other demo notices
+  font-size: 1.5rem;
+  line-height: 1.45;
+  color: var(--yatw-text-soft);
+
+  > svg {
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    color: var(--yatw-warning);
+  }
+
+  > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 // ---- the watchlist -------------------------------------------------------------------------------------------------------------------
 .calendar-undo {
   display: flex;

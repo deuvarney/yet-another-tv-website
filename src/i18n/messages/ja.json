@@ -369,5 +369,9 @@
   "calendar.card.remove": "削除",
   "calendar.removed": "{name} をウォッチリストから削除しました。",
   "calendar.undo": "元に戻す",
-  "shortcuts.calendar": "ウォッチリストとカレンダーを開く"
+  "shortcuts.calendar": "ウォッチリストとカレンダーを開く",
+  "watchlist.demoOn": "デモのウォッチリストに入っています",
+  "watchlist.demoNote": "デモのウォッチリストは固定のサンプルです。",
+  "calendar.demoNote": "デモのウォッチリストは、保存されたスナップショットから選んだ固定のサンプルなので、変更できません。自分のリストを作るには、ご自身の TMDB キーを追加してください。",
+  "calendar.demoListTitle": "サンプルのウォッチリスト"
 }

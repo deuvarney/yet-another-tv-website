@@ -44,6 +44,8 @@ export function groupByDay(episodes: UpcomingEpisode[]): Array<{ date: string; e
 
 /** What the watchlist card of a show says: its picture and its next episode (whenever it airs, not only within the calendar's window) */
 export interface WatchedShowInfo {
+    /** The show's name in the site's language (the saved list holds the one it had when it was added) */
+    name?: string;
     posterPath?: string | null;
     next?: { seasonNumber: number; episodeNumber: number; airDate: string; name?: string };
 }
@@ -52,6 +54,7 @@ export function watchedShowInfo(show: ShowWithNext): WatchedShowInfo {
     const next = show.next_episode_to_air;
     const hasNext = !!next?.air_date && Number.isInteger(next.season_number) && Number.isInteger(next.episode_number) && (daysUntil(next.air_date) ?? -1) >= 0;
     return {
+        name: show.name,
         posterPath: show.poster_path,
         next: hasNext ? { seasonNumber: next!.season_number!, episodeNumber: next!.episode_number!, airDate: next!.air_date!, name: next!.name } : undefined,
     };

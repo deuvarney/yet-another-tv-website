@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
 import { useI18n } from '@/i18n';
-import { useWatchlist } from '@/utils/watchlist';
+import { useWatchlist } from '@/hooks/useWatchlist';
 
 /** The header button for the watchlist and upcoming episodes (the same size and look as the language and Settings buttons), with how many shows are on the list */
 export default function WatchlistLink() {
