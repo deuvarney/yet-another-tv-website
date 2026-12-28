@@ -150,7 +150,8 @@ test.describe('offline, feature by feature', () => {
         await expect(page.getByText("That one isn't in the demo")).toHaveCount(0);
 
         await page.goto('tos');
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        // By name: offline, goto can settle while the search page is still on screen, and its two headings are level 1 as well (#159)
+        await expect(page.getByRole('heading', { level: 1, name: 'Terms of Service/Data Usage' })).toBeVisible();
         await expect(page.getByRole('alert')).toHaveCount(0);
         ignoreOfflineErrors(problems);
     });
