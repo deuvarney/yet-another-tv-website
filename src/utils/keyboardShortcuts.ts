@@ -2,14 +2,19 @@ import { createLocalStore } from './localStore';
 
 export type ShortcutAction = 'search' | 'help' | 'home' | 'previous' | 'next';
 
-/** What the help dialog lists: the keys (one entry per key press, in order) and what they do. Messages are `shortcuts.<action>`. */
-export const SHORTCUTS: ReadonlyArray<{ action: ShortcutAction; keys: readonly string[] }> = [
-    { action: 'search', keys: ['/'] },
-    { action: 'help', keys: ['?'] },
-    { action: 'home', keys: ['g', 'h'] },
-    { action: 'previous', keys: ['['] },
-    { action: 'next', keys: [']'] },
+export type ShortcutGroup = 'general' | 'navigate';
+
+/** What the help dialog lists: the keys (one entry per key press, in order), what they do and which card they sit in. Messages are `shortcuts.<action>` and `shortcuts.group.<group>`. */
+export const SHORTCUTS: ReadonlyArray<{ action: ShortcutAction; group: ShortcutGroup; keys: readonly string[] }> = [
+    { action: 'search', group: 'general', keys: ['/'] },
+    { action: 'help', group: 'general', keys: ['?'] },
+    { action: 'home', group: 'navigate', keys: ['g', 'h'] },
+    { action: 'previous', group: 'navigate', keys: ['['] },
+    { action: 'next', group: 'navigate', keys: [']'] },
 ];
+
+/** The cards of the help dialog, in order */
+export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = ['general', 'navigate'];
 
 /** How long `g` waits for the key after it ("g h") */
 export const SEQUENCE_MS = 1000;

@@ -29,51 +29,190 @@
   }
 }
 
+// The help dialog: same design as Settings (rounded panel, gradient header with an icon tile, cards on the dark surface)
+.shortcuts-dialog {
+  width: 94vw;
+  max-width: 52rem;
+  max-height: 88dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(29, 32, 41, 0.97);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  color: var(--yatw-text);
+}
+
+.shortcuts-header {
+  flex-direction: row; // DialogHeader is a column on mobile
+  align-items: center;
+  gap: 1.4rem;
+  padding-block: 2.2rem 1.8rem;
+  padding-inline: 2.4rem 5.6rem; // room for the close button
+  text-align: start;
+  background: linear-gradient(135deg, rgba(90, 169, 245, 0.16), transparent 70%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+  &-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 4.8rem;
+    height: 4.8rem;
+    border-radius: 14px;
+    background: var(--yatw-accent);
+    color: var(--yatw-ink);
+    box-shadow: 0 8px 20px rgba(90, 169, 245, 0.35);
+
+    svg {
+      width: 2.6rem;
+      height: 2.6rem;
+    }
+  }
+}
+
+.shortcuts-title {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+}
+
+.shortcuts-subtitle {
+  margin-top: 0.4rem;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--yatw-text-muted);
+}
+
+.shortcuts-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: 2rem 2.4rem 2.4rem;
+  overflow-y: auto;
+}
+
+// Shown when the shortcuts are switched off in Settings: the list is still here to read
+.shortcuts-off {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin: 0;
+  padding: 1.2rem 1.4rem;
+  border-radius: 12px;
+  background: rgba(252, 211, 77, 0.12);
+  border: 1px solid rgba(252, 211, 77, 0.3);
+  font-size: 1.4rem;
+  line-height: 1.45;
+  color: var(--yatw-warning);
+
+  svg {
+    flex-shrink: 0;
+    width: 1.8rem;
+    height: 1.8rem;
+    margin-top: 0.1rem;
+  }
+}
+
+.shortcuts-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.6rem 1.8rem 0.8rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+
+  &-title {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    font-size: 1.9rem;
+    font-weight: 600;
+    color: var(--yatw-text);
+  }
+
+  &-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 3.6rem;
+    height: 3.6rem;
+    border-radius: 11px;
+    background: rgba(90, 169, 245, 0.18);
+    color: var(--yatw-accent-light);
+
+    svg {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+}
+
 .shortcuts-list {
-  display: grid;
-  gap: 0.4rem;
   margin: 0;
 }
 
 .shortcuts-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 11.5rem 1fr; // one key column for every row (room for "g then h"), so the descriptions line up
   align-items: center;
-  justify-content: space-between;
-  gap: 1.6rem;
-  padding: 0.8rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  column-gap: 1.6rem;
+  padding: 1.1rem 0;
   font-size: 1.5rem;
+  line-height: 1.4;
+
+  & + & {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
 
   dt {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 0.6rem;
-    flex-shrink: 0;
   }
 
   dd {
     margin: 0;
-    color: var(--yatw-text-soft);
-    text-align: end;
+    color: #d4d8e3;
+  }
+
+  @media (max-width: 420px) {
+    grid-template-columns: 1fr; // keys above the sentence on a narrow phone
+    row-gap: 0.6rem;
   }
 }
 
+.shortcuts-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
 .shortcuts-then {
-  margin: 0 0.6rem;
   font-size: 1.2rem;
   color: var(--yatw-text-muted);
 }
 
-kbd {
-  display: inline-block;
-  min-width: 2.8rem;
-  padding: 0.3rem 0.8rem;
-  text-align: center;
+// A raised key cap
+.shortcuts-dialog kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 3.2rem;
+  height: 3.2rem;
+  padding: 0 0.9rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
   color: var(--yatw-text);
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-bottom-width: 2px;
-  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.07));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
 }

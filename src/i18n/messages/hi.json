@@ -354,5 +354,7 @@
   "calendar.nothingText": "आपकी वॉचलिस्ट के किसी भी शो का अगले {days} दिनों में कोई एपिसोड घोषित नहीं है।",
   "calendar.someFailed": "{count, plural, one {# शो लोड नहीं हो सका} other {# शो लोड नहीं हो सके}}, इसलिए उनके अगले एपिसोड छूट सकते हैं।",
   "calendar.listTitle": "आपकी वॉचलिस्ट",
-  "calendar.remove": "{name} को वॉचलिस्ट से हटाएँ"
+  "calendar.remove": "{name} को वॉचलिस्ट से हटाएँ",
+  "shortcuts.group.general": "सामान्य",
+  "shortcuts.group.navigate": "इधर-उधर जाना"
 }

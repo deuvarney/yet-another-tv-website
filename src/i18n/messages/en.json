@@ -354,5 +354,7 @@
   "calendar.nothingText": "None of the shows on your watchlist has an episode announced for the next {days} days.",
   "calendar.someFailed": "{count, plural, one {# show} other {# shows}} could not be loaded, so {count, plural, one {its} other {their}} next episodes may be missing.",
   "calendar.listTitle": "Your watchlist",
-  "calendar.remove": "Remove {name} from the watchlist"
+  "calendar.remove": "Remove {name} from the watchlist",
+  "shortcuts.group.general": "General",
+  "shortcuts.group.navigate": "Getting around"
 }
