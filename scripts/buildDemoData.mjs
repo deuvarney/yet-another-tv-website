@@ -205,7 +205,8 @@ for (const [locale, translations] of Object.entries(translationFiles)) {
     console.log(`  ${locale}: ${Object.keys(translations).length} shows translated`);
 }
 
-// The demo's example watchlist: shows with an episode coming up (the calendar then has something to show), in the order of the lists
+// The demo's example watchlist: shows with an episode coming up, on different days (the calendar then has something to show on several days), in the order of the lists.
+// Changing scripts/demoWatchlist.mjs? Edit this comment too: the snapshot's cache key hashes this file only, so the old snapshot would be reused until the week turns (picker revision: spread over days)
 const generatedAt = new Date().toISOString();
 const demoWatchlist = pickDemoWatchlist(shows.map((show) => watchlistCandidates.get(show.id)).filter(Boolean), generatedAt.slice(0, 10));
 await write('watchlist.json', { shows: demoWatchlist });
