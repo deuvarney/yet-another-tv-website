@@ -20,7 +20,10 @@
     height: 1.6rem;
   }
 
-  // Without a keyboard there is nothing to learn
+}
+
+// Without a keyboard there is nothing to learn
+.footer-action-keyboard {
   @media (pointer: coarse) {
     display: none;
   }
