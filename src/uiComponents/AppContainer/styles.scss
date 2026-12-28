@@ -114,6 +114,8 @@ body {
   background-image: radial-gradient(900px 380px at 50% 0, rgba(90, 169, 245, 0.12), transparent 70%);
   background-repeat: no-repeat;
   flex-grow: 1;
+  // A page that is still loading is short: without this the footer sits high in the window and jumps down when the page arrives (layout shift)
+  min-height: 100svh;
 
   // Every route's page fades/rises in. The page root only remounts when the route changes (not for episode switches).
   // Fill mode "backwards", not "both": the rise ends on a transform (none, but an animated one all the same), and a page that keeps one becomes the
