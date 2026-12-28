@@ -327,5 +327,17 @@
   "search.recent.remove": "Remover {query} das buscas recentes",
   "settings.recent.title": "Lembrar minhas buscas",
   "settings.recent.description": "Guarda suas últimas buscas neste dispositivo para você repeti-las. Desativar também as apaga. Nada sai do seu dispositivo.",
-  "tos.s2.p4": "Se você usa a busca, o Site pode guardar suas últimas buscas (até 10) no armazenamento local do navegador para você repeti-las. Elas ficam no seu dispositivo e não são enviadas a lugar nenhum. Desativar isso em Configurações também as apaga."
+  "tos.s2.p4": "Se você usa a busca, o Site pode guardar suas últimas buscas (até 10) no armazenamento local do navegador para você repeti-las. Elas ficam no seu dispositivo e não são enviadas a lugar nenhum. Desativar isso em Configurações também as apaga.",
+  "shortcuts.open": "Atalhos de teclado",
+  "shortcuts.title": "Atalhos de teclado",
+  "shortcuts.description": "Pressione estas teclas em qualquer lugar do site, exceto ao digitar em um campo de texto.",
+  "shortcuts.disabled": "Os atalhos estão desativados. Você pode ativá-los em Configurações.",
+  "shortcuts.then": "depois",
+  "shortcuts.search": "Buscar",
+  "shortcuts.help": "Mostrar esta lista",
+  "shortcuts.home": "Ir para a página inicial",
+  "shortcuts.previous": "Episódio anterior (na página de um episódio)",
+  "shortcuts.next": "Próximo episódio (na página de um episódio)",
+  "settings.shortcuts.title": "Atalhos de teclado",
+  "settings.shortcuts.description": "Teclas isoladas, como / para buscar e [ ] para o episódio anterior e o próximo. Pressione ? para ver todas. Desative se atrapalharem sua tecnologia assistiva."
 }

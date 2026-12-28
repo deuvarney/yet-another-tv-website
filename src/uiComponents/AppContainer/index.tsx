@@ -35,6 +35,7 @@ import { hasSavedAPIKey, loadApplicationSettings, loadDemoMode } from './actionC
 import { useApplyCalmMotion } from '@/hooks/useCalmMotion';
 import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
 import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
+import KeyboardShortcuts from '../KeyboardShortcuts';
 import basePath from '@/config/basePath';
 import { OfflineNotice, UpdateNotice } from '../Pwa';
 
@@ -182,7 +183,7 @@ function AppContainerContent(props: AppContainerContentProps) {
                 <DemoMissNotice />
             </main>
             <footer className="footer">
-                <p className="footer-text">{rich('footer.tmdb', {}, { link: (text) => <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">{text}</a> })}</p>
+                <p className="footer-text">{rich('footer.tmdb', {}, { link: (text) => <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">{text}</a> })}<KeyboardShortcuts /></p>
             </footer>
             <OfflineNotice />
             {/* The service worker only exists in a production build */}

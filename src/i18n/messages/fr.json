@@ -327,5 +327,17 @@
   "search.recent.remove": "Retirer {query} des recherches récentes",
   "settings.recent.title": "Mémoriser mes recherches",
   "settings.recent.description": "Garde vos dernières recherches sur cet appareil pour pouvoir les relancer. Le désactiver les supprime aussi. Rien ne quitte votre appareil.",
-  "tos.s2.p4": "Si vous utilisez la recherche, le Site peut conserver vos dernières recherches (jusqu'à 10) dans le stockage local de votre navigateur pour que vous puissiez les relancer. Elles restent sur votre appareil et ne sont envoyées nulle part. Les désactiver dans les Réglages les supprime aussi."
+  "tos.s2.p4": "Si vous utilisez la recherche, le Site peut conserver vos dernières recherches (jusqu'à 10) dans le stockage local de votre navigateur pour que vous puissiez les relancer. Elles restent sur votre appareil et ne sont envoyées nulle part. Les désactiver dans les Réglages les supprime aussi.",
+  "shortcuts.open": "Raccourcis clavier",
+  "shortcuts.title": "Raccourcis clavier",
+  "shortcuts.description": "Appuyez sur ces touches n'importe où sur le site, sauf pendant la saisie dans un champ de texte.",
+  "shortcuts.disabled": "Les raccourcis sont désactivés. Vous pouvez les activer dans les Réglages.",
+  "shortcuts.then": "puis",
+  "shortcuts.search": "Rechercher",
+  "shortcuts.help": "Afficher cette liste",
+  "shortcuts.home": "Aller à l'accueil",
+  "shortcuts.previous": "Épisode précédent (sur la page d'un épisode)",
+  "shortcuts.next": "Épisode suivant (sur la page d'un épisode)",
+  "settings.shortcuts.title": "Raccourcis clavier",
+  "settings.shortcuts.description": "Des touches seules, comme / pour la recherche et [ ] pour l'épisode précédent et suivant. Appuyez sur ? pour toutes les voir. Désactivez-les si elles gênent votre technologie d'assistance."
 }
