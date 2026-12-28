@@ -339,5 +339,20 @@
   "shortcuts.previous": "前のエピソード(エピソードのページで)",
   "shortcuts.next": "次のエピソード(エピソードのページで)",
   "settings.shortcuts.title": "キーボードショートカット",
-  "settings.shortcuts.description": "/ で検索、[ ] で前後のエピソードなど、1 キーで使えます。? を押すと一覧を表示します。支援技術の妨げになる場合はオフにしてください。"
+  "settings.shortcuts.description": "/ で検索、[ ] で前後のエピソードなど、1 キーで使えます。? を押すと一覧を表示します。支援技術の妨げになる場合はオフにしてください。",
+  "watchlist.add": "ウォッチリストに追加",
+  "watchlist.on": "ウォッチリストに追加済み",
+  "watchlist.calendarLink": "今後のエピソードを見る",
+  "calendar.navLink": "今後のエピソード",
+  "calendar.pageTitle": "今後のエピソード - YATW",
+  "calendar.title": "今後のエピソード",
+  "calendar.subtitle": "ウォッチリストの各番組の次のエピソードを、今後 {days} 日間で表示します。TMDB が提供するのは日付のみで、時刻はありません。",
+  "calendar.emptyTitle": "ウォッチリストは空です",
+  "calendar.emptyText": "番組を開いて「ウォッチリストに追加」を選ぶと、次のエピソードが近づいたときにここに表示されます。",
+  "calendar.browse": "番組を探す",
+  "calendar.nothingTitle": "近日中の予定はありません",
+  "calendar.nothingText": "ウォッチリストの番組に、今後 {days} 日間で予定されているエピソードはありません。",
+  "calendar.someFailed": "{count, plural, other {# 件の番組を読み込めなかった}}ため、次のエピソードが表示されていない場合があります。",
+  "calendar.listTitle": "ウォッチリスト",
+  "calendar.remove": "{name} をウォッチリストから削除"
 }

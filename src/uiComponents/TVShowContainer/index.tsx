@@ -25,6 +25,7 @@ import { useHeaderPage } from '../HeaderTrail';
 import ImageLoader from '../base/ImageLoader';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
 import { LoadFailedNotice } from '../LoadFailedNotice';
+import WatchlistButton from '../WatchlistButton';
 import { selectIsDemoMode } from '../AppContainer/selectors';
 import { formatCountdown, formatLongDate, formatRuntime } from '@/utils/formatAirDate';
 import type { Season } from '@/types/themoviedbTypes';
@@ -210,6 +211,8 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
                                     )}
 
                                     {!!overview && <p className="page-hero-overview">{overview}</p>}
+
+                                    <WatchlistButton showId={Number(showId)} name={name ?? ''} />
 
                                     {isMobileView && seasons.length > 0 && (
                                         <div className="hero-menu-row">

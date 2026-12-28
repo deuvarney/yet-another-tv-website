@@ -1,0 +1,57 @@
+// "Add to watchlist" in the show's hero. Sizes in px/rem-of-10px (the app's root font-size is 10px).
+.watchlist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+  margin: 1.4rem 0 0.4rem;
+}
+
+.watchlist-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.9rem 1.8rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--yatw-text);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  transition: background-color 0.2s, border-color 0.2s;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: var(--yatw-accent);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--yatw-ink);
+    background: var(--yatw-accent-light);
+    border-color: var(--yatw-accent-light);
+
+    &:hover {
+      background: var(--yatw-accent);
+    }
+  }
+
+  svg {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+}
+
+.watchlist-calendar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.4rem;
+  color: var(--yatw-accent-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}

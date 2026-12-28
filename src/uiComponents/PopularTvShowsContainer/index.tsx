@@ -1,7 +1,7 @@
 
 
-import { memo, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Link } from 'react-router-dom';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 
 import { useDynamicScrollExec } from '@/hooks/useScrollPosition';
@@ -16,10 +16,11 @@ import { useGridColumns } from '@/hooks/useGridColumns';
 import { revealedUpTo, useFirstNearCard } from '@/hooks/useFirstNearCard';
 
 // import action Creators
-import { updateSelectedShowType, getShowTypeShows, retryShows } from './actionCreators';
+import { updateSelectedShowType, getShowTypeShows, retryShows, updateGenresFilter, updateOriginalLanguagesFilter, updateOriginCountriesFilter } from './actionCreators';
 
 // import selectors
-import { selectCurrentListFailed, selectCurrentShowType, selectFilteredShows } from './selectors';
+import { selectCurrentListFailed, selectCurrentShowType, selectFilteredShows, selectSetGenresFilter, selectSetOriginalLanguagesFilter, selectSetOriginCountriesFilter } from './selectors';
+import { hasHomeFilterParams, parseHomeFilters, writeHomeFilters } from '@/utils/filterLinks';
 
 import './styles.scss';
 import { SHOW_FILTER_TYPE, type Show } from '@/types/themoviedbTypes';
@@ -117,11 +118,46 @@ function ShowsGridView(props: ShowsGridViewProps) {
 }
 
 
+/**
+ * The home filters live in the address (/?genres=18&lang=ko&country=KR): an address with filters sets them when the page opens, and
+ * changing them rewrites the address (replacing the entry, so Back does not step through every choice). Nothing happens while the
+ * filters are switched off in Settings, since they could not be seen or cleared.
+ */
+function useHomeFilterLinks(enabled: boolean) {
+    const [params, setParams] = useSearchParams();
+    const dispatch = useAppDispatch();
+    const countries = useAppSelector(selectSetOriginCountriesFilter);
+    const languages = useAppSelector(selectSetOriginalLanguagesFilter);
+    const genres = useAppSelector(selectSetGenresFilter);
+    // The address is read when the page opens, and the pass that follows (which still sees the old state) must not write it back
+    const skipNextWrite = useRef(false);
+
+    useEffect(() => {
+        if (enabled && hasHomeFilterParams(params)) {
+            const filters = parseHomeFilters(params);
+            dispatch(updateOriginCountriesFilter(new Set(filters.countries)));
+            dispatch(updateOriginalLanguagesFilter(new Set(filters.languages)));
+            dispatch(updateGenresFilter(new Set(filters.genres.map(String))));
+            skipNextWrite.current = true;
+        }
+        // Once, when the page opens
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        if (!enabled) { return; }
+        if (skipNextWrite.current) { skipNextWrite.current = false; return; }
+        const next = writeHomeFilters(params, { genres: Array.from(genres), languages: Array.from(languages), countries: Array.from(countries) });
+        if (next.toString() !== params.toString()) { setParams(next, { replace: true }); }
+    }, [enabled, params, setParams, genres, languages, countries]);
+}
+
 function PopularTvShowsContainer(/*props*/) {
     const popularTvShows = useAppSelector(selectFilteredShows);
     const showType = useAppSelector(selectCurrentShowType);
     const showHomeFilters = useAppSelector(selectIsHomeFiltersEnabled);
     const listFailed = useAppSelector(selectCurrentListFailed);
+    useHomeFilterLinks(showHomeFilters);
     const [theMovieDB] = useTheMovieDB();
     const dispatch = useAppDispatch();
     const { t } = useI18n();

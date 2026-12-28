@@ -1,5 +1,5 @@
 // Footer button and help dialog for the keyboard shortcuts. Sizes in px/rem-of-10px (the app's root font-size is 10px).
-.shortcuts-open {
+.footer-action {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -20,7 +20,10 @@
     height: 1.6rem;
   }
 
-  // Without a keyboard there is nothing to learn
+}
+
+// Without a keyboard there is nothing to learn
+.footer-action-keyboard {
   @media (pointer: coarse) {
     display: none;
   }

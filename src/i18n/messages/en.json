@@ -339,5 +339,20 @@
   "shortcuts.previous": "Previous episode (on an episode page)",
   "shortcuts.next": "Next episode (on an episode page)",
   "settings.shortcuts.title": "Keyboard shortcuts",
-  "settings.shortcuts.description": "Single keys such as / for search and [ ] for the previous and next episode. Press ? to see them all. Turn them off if they get in the way of your assistive technology."
+  "settings.shortcuts.description": "Single keys such as / for search and [ ] for the previous and next episode. Press ? to see them all. Turn them off if they get in the way of your assistive technology.",
+  "watchlist.add": "Add to watchlist",
+  "watchlist.on": "On your watchlist",
+  "watchlist.calendarLink": "See upcoming episodes",
+  "calendar.navLink": "Upcoming episodes",
+  "calendar.pageTitle": "Upcoming episodes - YATW",
+  "calendar.title": "Upcoming episodes",
+  "calendar.subtitle": "The next episode of each show on your watchlist, over the next {days} days. TMDB gives dates, not times.",
+  "calendar.emptyTitle": "Your watchlist is empty",
+  "calendar.emptyText": "Open a show and choose “Add to watchlist”. Its next episode shows up here when it is coming up.",
+  "calendar.browse": "Browse shows",
+  "calendar.nothingTitle": "Nothing is coming up soon",
+  "calendar.nothingText": "None of the shows on your watchlist has an episode announced for the next {days} days.",
+  "calendar.someFailed": "{count, plural, one {# show} other {# shows}} could not be loaded, so {count, plural, one {its} other {their}} next episodes may be missing.",
+  "calendar.listTitle": "Your watchlist",
+  "calendar.remove": "Remove {name} from the watchlist"
 }
