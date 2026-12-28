@@ -311,5 +311,14 @@
   "countdown.inWeeks": "{count, plural, other {#週間}}後",
   "countdown.inMonths": "{count, plural, other {#か月}}後",
   "common.carousel": "カルーセル",
-  "common.slide": "スライド"
+  "common.slide": "スライド",
+  "loadFailed.title": "読み込めませんでした",
+  "loadFailed.text": "TMDB に接続できませんでした。接続を確認して、もう一度お試しください。",
+  "loadFailed.pageOffline": "このページはまだこの端末に保存されていません。オンラインに戻ると読み込まれます。",
+  "loadFailed.listOffline": "このリストはまだこの端末に保存されていません。オンラインに戻ると読み込まれます。",
+  "loadFailed.searchOffline": "検索にはインターネット接続が必要です。オンラインに戻ると、もう一度検索します。",
+  "loadFailed.retry": "再試行",
+  "searchResults.titleFailed": "検索できませんでした: <em>\"{query}\"</em>",
+  "search.failed": "検索できませんでした。検索にはインターネット接続が必要です。",
+  "video.offline": "予告編の再生にはインターネット接続が必要です。"
 }

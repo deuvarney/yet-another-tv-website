@@ -1,7 +1,7 @@
 import type { DispatchThunk } from '@/hooks/redux';
 import { MovieDb } from '@/services/theMovieDbApi';
 import { languageOf } from '@/services/tmdbLanguage';
-import { selectAvailablePages, selectLoadedPagesCount, selectSearchedTvShows, selectSearchedTVShowsListPageCanLoadMorePages, selectSearchContentLanguage, selectSearchedTVShowsListPageLoadedCount, selectSearchListRequestIsLoading, selectSearchQuery, selectSearchTvShowListSearchQuery } from './selectors';
+import { selectAvailablePages, selectLoadedPagesCount, selectSearchedTvShows, selectSearchedTVShowsListPageCanLoadMorePages, selectSearchContentLanguage, selectSearchedTVShowsListPageLoadedCount, selectSearchListFailed, selectSearchListRequestIsLoading, selectSearchQuery, selectSearchTvShowListSearchQuery } from './selectors';
 import { resetSearchForLanguage, clearSearchedShows, fetchSearchShowsFailure, fetchSearchShowsListFailure, fetchSearchShowsListRequest, fetchSearchShowsListSuccess, fetchSearchShowsRequest, fetchSearchShowsSuccess, setSearchedTvShowsListResults, setSearchQuery } from './reducer';
 
 
@@ -39,15 +39,16 @@ export const updateSearchQuery: DispatchThunk<{ tmdbInstance: MovieDb, searchQue
                             totalPages: res.total_pages || 1
                         }));
                     }
-                }).catch(err => {
-                    console.error(err);
+                }).catch(() => {
+                    // The dropdown says the search could not be done (it is not "no results")
+                    if (selectSearchQuery(getState()).trim() !== updatedSearchQuery) { return; }
                     dispatch(fetchSearchShowsFailure())
                 });
         }
     }
 );
 
-export const queryMoreSearchListResults: DispatchThunk<{ tmdbInstance: MovieDb, searchQuery: string }> = ({ tmdbInstance, searchQuery }) => (
+export const queryMoreSearchListResults: DispatchThunk<{ tmdbInstance: MovieDb, searchQuery: string, retry?: boolean }> = ({ tmdbInstance, searchQuery, retry = false }) => (
     (dispatch, getState) => {
         const language = languageOf(tmdbInstance);
         dispatch(startOverForLanguage(language));
@@ -55,6 +56,8 @@ export const queryMoreSearchListResults: DispatchThunk<{ tmdbInstance: MovieDb, 
         // TODO: Update this logic to check if available page count against the current loaded count
         if (
             selectSearchListRequestIsLoading(getState()) ||
+            // After a failure it is asked again only on purpose (the retry button, the connection coming back), not by scrolling
+            (!retry && selectSearchListFailed(getState())) ||
             !selectSearchedTVShowsListPageCanLoadMorePages(getState())
         ) {
             return;
@@ -71,8 +74,8 @@ export const queryMoreSearchListResults: DispatchThunk<{ tmdbInstance: MovieDb, 
                 results: res?.results || [],
                 totalPages: res.total_pages || 1
             }));
-        }).catch(err => {
-            console.error(err);
+        }).catch(() => {
+            if (selectSearchContentLanguage(getState()) !== language) { return; }
             dispatch(fetchSearchShowsListFailure())
         });
 

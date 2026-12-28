@@ -311,5 +311,14 @@
   "countdown.inWeeks": "{count, plural, other {#}} 周后",
   "countdown.inMonths": "{count, plural, other {#}} 个月后",
   "common.carousel": "轮播",
-  "common.slide": "幻灯片"
+  "common.slide": "幻灯片",
+  "loadFailed.title": "加载失败",
+  "loadFailed.text": "无法连接到 TMDB。请检查网络后重试。",
+  "loadFailed.pageOffline": "此页面尚未保存到这台设备上。恢复联网后会自动加载。",
+  "loadFailed.listOffline": "此列表尚未保存到这台设备上。恢复联网后会自动加载。",
+  "loadFailed.searchOffline": "搜索需要联网。恢复联网后会自动重新搜索。",
+  "loadFailed.retry": "重试",
+  "searchResults.titleFailed": "无法搜索：<em>\"{query}\"</em>",
+  "search.failed": "无法完成搜索。搜索需要联网。",
+  "video.offline": "预告片需要联网。"
 }

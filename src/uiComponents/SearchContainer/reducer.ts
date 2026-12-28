@@ -89,6 +89,7 @@ const searchTvShowsSlice = createSlice({
             state.searchedTvShowsListPageAvailablePages = action.payload.totalPages;
             state.tvShowsListLoadedPagesCount = action.payload.loadedPagesCount;
             state.searchListSearchQuery = action.payload.searchQuery;
+            state.isSearchListPageError = false;
         },
 
         fetchSearchShowsListRequest: (state,) => {

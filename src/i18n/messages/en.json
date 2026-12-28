@@ -311,5 +311,14 @@
   "countdown.inWeeks": "In {count, plural, one {# week} other {# weeks}}",
   "countdown.inMonths": "In {count, plural, one {# month} other {# months}}",
   "common.carousel": "carousel",
-  "common.slide": "slide"
+  "common.slide": "slide",
+  "loadFailed.title": "That didn't load",
+  "loadFailed.text": "TMDB could not be reached. Check your connection and try again.",
+  "loadFailed.pageOffline": "This page hasn't been saved on this device yet. It will load when you're back online.",
+  "loadFailed.listOffline": "This list hasn't been saved on this device yet. It will load when you're back online.",
+  "loadFailed.searchOffline": "Searching needs a connection. It will run again when you're back online.",
+  "loadFailed.retry": "Try again",
+  "searchResults.titleFailed": "Couldn't search for: <em>\"{query}\"</em>",
+  "search.failed": "The search couldn't be done. Searching needs a connection.",
+  "video.offline": "Trailers need a connection."
 }

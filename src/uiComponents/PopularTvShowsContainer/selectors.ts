@@ -43,6 +43,16 @@ export const selectIsPopularShowsLoading = createSelector(
     (popularTvShows) => (popularTvShows.isPopularShowsLoading),
 );
 
+export const selectIsPopularShowsFailed = createSelector(
+    selectPopularTvShows,
+    (popularTvShows) => (popularTvShows.isPopularShowsFailed),
+);
+
+export const selectIsTrendingShowsFailed = createSelector(
+    selectPopularTvShows,
+    (popularTvShows) => (popularTvShows.isTrendingShowsFailed),
+);
+
 export const selectPopularShowsLoadedPages = createSelector(
     selectPopularTvShows,
     (popularTvShows) => (popularTvShows.loadedPopularPages),
@@ -177,4 +187,11 @@ export const selectFilteredShows = createSelector(
         })
     },
 
+);
+
+/** Whether the last request for the list on show (Popular or Trending) failed */
+export const selectCurrentListFailed = createSelector(
+    selectPopularTvShows,
+    selectCurrentShowType,
+    (popularTvShows, showType) => (showType === SHOW_FILTER_TYPE.SHOW_TYPE_POPULAR ? popularTvShows.isPopularShowsFailed : popularTvShows.isTrendingShowsFailed),
 );

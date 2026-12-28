@@ -12,7 +12,7 @@ import { genreName } from '@/constants/tvGenreMappings';
 import { useI18n } from '@/i18n';
 import { TvResult } from '@/modules/moviedb-promise-main/src';
 import { useAppDispatch, useAppSelector } from '@/hooks/redux';
-import { selectSearchedTvShows, selectSearchQuery } from './selectors';
+import { selectSearchedTvShows, selectSearchFailed, selectSearchQuery } from './selectors';
 import { copySearchResultsToSearchListPageResults, resetSearchListResults, updateSearchQuery } from './actionCreators';
 import { Dialog, DialogContentInline, DialogOverlay, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -180,6 +180,7 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     const [movieDbApi] = useTheMovieDB();
     const navigate = useNavigate(); // TODO: have this passed in instead as a prop as this is too tightly coupled
     const searchQuery = useAppSelector(selectSearchQuery);
+    const searchFailed = useAppSelector(selectSearchFailed);
     const searchInputInfoRef = useRef<{ selectionStart: number | null, selectionEnd: number | null }>({ selectionStart: 0, selectionEnd: 0 });
     const [backBtnAnimationStatus, setBackBtnAnimationStatus] = useState('initial');
     const [isDialogOpen, setDialogOpen] = useState(!!searchedTvShows.length);
@@ -199,6 +200,15 @@ function SearchTVContainer(props: SearchTVContainerProps) {
     if (lastSearchedTvShows !== searchedTvShows) {
         setLastSearchedTvShows(searchedTvShows);
         if (searchedTvShows.length) {
+            setDialogOpen(true);
+        }
+    }
+
+    // A search that could not be done (offline, TMDB down) opens the dropdown with a line saying so, instead of nothing happening
+    const [lastSearchFailed, setLastSearchFailed] = useState(searchFailed);
+    if (lastSearchFailed !== searchFailed) {
+        setLastSearchFailed(searchFailed);
+        if (searchFailed) {
             setDialogOpen(true);
         }
     }
@@ -366,7 +376,9 @@ function SearchTVContainer(props: SearchTVContainerProps) {
                             {
                                 !searchedTvShows.length && (
                                     <div className="searched-tv-show-list">
-                                        <p className='no-search-results-text'>{rich('search.noResults', { query: searchQuery }, { em: (text) => <em>{text}</em> })}</p>
+                                        {searchFailed
+                                            ? <p className='no-search-results-text' role="alert">{t('search.failed')}</p>
+                                            : <p className='no-search-results-text'>{rich('search.noResults', { query: searchQuery }, { em: (text) => <em>{text}</em> })}</p>}
                                     </div>
                                 )
                             }

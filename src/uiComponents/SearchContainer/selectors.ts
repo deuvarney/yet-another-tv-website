@@ -85,3 +85,15 @@ export const selectSearchContentLanguage = createSelector(
     selectSearchTvShows,
     (searchTvShows) => searchTvShows.contentLanguage,
 );
+
+/** The dropdown's last search failed (offline, TMDB down): it is not "no results" */
+export const selectSearchFailed = createSelector(
+    selectSearchTvShows,
+    (searchTvShows) => searchTvShows.isError,
+);
+
+/** The results page's last request failed */
+export const selectSearchListFailed = createSelector(
+    selectSearchTvShows,
+    (searchTvShows) => searchTvShows.isSearchListPageError,
+);

@@ -24,6 +24,8 @@ import { HeroMenu } from '../base/PageHero/trail';
 import { useHeaderPage } from '../HeaderTrail';
 import ImageLoader from '../base/ImageLoader';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
+import { LoadFailedNotice } from '../LoadFailedNotice';
+import { selectIsDemoMode } from '../AppContainer/selectors';
 import { formatCountdown, formatLongDate, formatRuntime } from '@/utils/formatAirDate';
 import type { Season } from '@/types/themoviedbTypes';
 import type { AggregateCreditsResponse } from '@/modules/moviedb-promise-main/src';
@@ -64,11 +66,17 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
     // The cast, tagged with the show it belongs to so a previous show's cast is never shown while the next one loads
     const [castState, setCastState] = useState<{ showId: number; cast: PersonCard[]; moreCast: PersonCard[]; crew: PersonCard[] }>({ showId: 0, cast: [], moreCast: [], crew: [] });
 
+    // The show's own request failed (no connection, TMDB down): said in the page instead of a skeleton that never finishes.
+    // `attempt` asks again. In demo mode the demo notice already says it.
+    const [failedShowId, setFailedShowId] = useState(0);
+    const [attempt, setAttempt] = useState(0);
+    const isDemoMode = useSelector(selectIsDemoMode);
+
     useEffect(() => {
         if (tmdbInstance) {
-            dispatch(getCurrentShowInfo({ showId, tmdbInstance }));
+            dispatch(getCurrentShowInfo({ showId, tmdbInstance, onError: () => setFailedShowId(showId) }));
         }
-    }, [dispatch, showId, tmdbInstance]);
+    }, [dispatch, showId, tmdbInstance, attempt]);
 
     useEffect(() => {
         if (!tmdbInstance) { return; }
@@ -83,6 +91,7 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
 
     // The store still holds the previous show until the new one arrives
     const isLoading = !tvShow || Number(tvShow.id) !== Number(showId);
+    const loadFailed = isLoading && failedShowId === showId && !isDemoMode;
     const castLoaded = castState.showId === showId;
     const cast = castLoaded ? castState.cast : [];
     const moreCast = castLoaded ? castState.moreCast : [];
@@ -163,7 +172,9 @@ function TVSeasonsContainer(props: TVSeasonsContainerPropsType) {
             </Helmet>
 
             <TVContentMainContainer>
-                {isLoading ? (
+                {loadFailed ? (
+                    <LoadFailedNotice onRetry={() => { setFailedShowId(0); setAttempt((n) => n + 1); }} />
+                ) : isLoading ? (
                     <>
                         <HeroSkeleton withPoster />
                         <PanelSkeleton lines={3} />

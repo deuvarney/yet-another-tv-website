@@ -1,0 +1,41 @@
+// Said in the page's own area when what it needs could not be loaded. Sizes in px/rem-of-10px (the app's root font-size is 10px).
+.load-failed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 52rem;
+  margin: 4rem auto;
+  padding: 2.8rem 2.4rem;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  // Opaque: the backdrop pictures behind the page must not show through
+  background: #292b34;
+
+  > svg {
+    width: 4rem;
+    height: 4rem;
+    color: var(--yatw-warning);
+  }
+
+  h2 {
+    margin: 0.4rem 0 0;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--yatw-text);
+  }
+
+  p {
+    margin: 0 0 1.2rem;
+    font-size: 1.5rem;
+    line-height: 1.5;
+    color: var(--yatw-text-soft);
+  }
+
+  button svg {
+    width: 1.6rem;
+    height: 1.6rem;
+    margin-inline-end: 0.6rem;
+  }
+}

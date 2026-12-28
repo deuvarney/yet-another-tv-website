@@ -311,5 +311,14 @@
   "countdown.inWeeks": "In {count, plural, one {# Woche} other {# Wochen}}",
   "countdown.inMonths": "In {count, plural, one {# Monat} other {# Monaten}}",
   "common.carousel": "Karussell",
-  "common.slide": "Folie"
+  "common.slide": "Folie",
+  "loadFailed.title": "Das konnte nicht geladen werden",
+  "loadFailed.text": "TMDB war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "loadFailed.pageOffline": "Diese Seite ist auf diesem Gerät noch nicht gespeichert. Sie lädt, sobald du wieder online bist.",
+  "loadFailed.listOffline": "Diese Liste ist auf diesem Gerät noch nicht gespeichert. Sie lädt, sobald du wieder online bist.",
+  "loadFailed.searchOffline": "Für die Suche brauchst du eine Verbindung. Sie läuft erneut, sobald du wieder online bist.",
+  "loadFailed.retry": "Erneut versuchen",
+  "searchResults.titleFailed": "Suche nach <em>\"{query}\"</em> nicht möglich",
+  "search.failed": "Die Suche war nicht möglich. Dafür brauchst du eine Verbindung.",
+  "video.offline": "Trailer brauchen eine Verbindung."
 }

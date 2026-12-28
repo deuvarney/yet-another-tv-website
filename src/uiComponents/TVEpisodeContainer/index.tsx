@@ -20,6 +20,7 @@ import { HeroMenu, HeroTrail } from '../base/PageHero/trail';
 import EpisodePager from '../EpisodePager';
 import { useHeaderPage } from '../HeaderTrail';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
+import { LoadFailedNotice } from '../LoadFailedNotice';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
 import { EpisodeVideosResponse, Video } from '@/modules/moviedb-promise-main/src';
 import BackgroundPageImages from '../base/BackgroundPageImages';
@@ -28,7 +29,7 @@ import VideosDialogListContent from '../SharedComponents';
 import VideosOptInNotice from '../SharedComponents/VideosOptInNotice';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useAppSelector } from '@/hooks/redux';
-import { selectIsYoutubeEnabled } from '../AppContainer/selectors';
+import { selectIsDemoMode, selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
 import { useI18n } from '@/i18n';
 import { episodeTitle } from '@/utils/names';
@@ -83,6 +84,9 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const [seasonName, setSeasonName] = useState('');
     // Which season's data is on screen: until it matches the route the page shows its loading state
     const [loadedKey, setLoadedKey] = useState('');
+    // The season (or its show) could not be loaded: the page says so instead of staying a skeleton. `attempt` asks again
+    const [failedKey, setFailedKey] = useState('');
+    const [attempt, setAttempt] = useState(0);
     const [currentDate] = useState(new Date().getTime());
     const [tvShow, setTvShow] = useState<ShowResponse>({});
     // const [seasonImages, setSeasonImages] = useState<TvSeasonRequest[]>([]);
@@ -91,6 +95,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const [movieDbApi] = useTheMovieDB();
 
     const isVideoFeatureEnabled = useAppSelector(selectIsYoutubeEnabled);
+    const isDemoMode = useAppSelector(selectIsDemoMode);
     const prevIsVideoFeatureEnabled = usePrevious(isVideoFeatureEnabled);
 
     if (!!prevIsVideoFeatureEnabled && !isVideoFeatureEnabled && !!episodeVideos.length) {
@@ -106,13 +111,13 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
                 setEpisodes(season.episodes || []);
                 setSeasonName(season.name || '');
                 setLoadedKey(`${showId}/${seasonNumber}`);
-            });
+            }).catch(() => setFailedKey(`${showId}/${seasonNumber}`));
 
             movieDbApi?.tvInfo({ id: showId }).then((tvShow: ShowResponse) => {
                 setTvShow(tvShow);
-            })
+            }).catch(() => setFailedKey(`${showId}/${seasonNumber}`));
         },
-        [movieDbApi, showId, seasonNumber], // Run Only Once
+        [movieDbApi, showId, seasonNumber, attempt], // Run Only Once
     );
 
     // The episode shown comes straight from the route, so links, back/forward and the pager all stay in sync
@@ -151,6 +156,7 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
     const previousEpisode = selectedIndex > 0 ? episodes[selectedIndex - 1] : undefined;
     const nextEpisode = selectedIndex >= 0 ? episodes[selectedIndex + 1] : undefined;
     const isLoading = loadedKey !== `${showId}/${seasonNumber}` || !tvShow.name || !selectedEpisode.id;
+    const loadFailed = isLoading && failedKey === `${showId}/${seasonNumber}` && !isDemoMode;
 
     // Once the title below has scrolled away, the header names the show, season and episode
     const headingRef = useHeaderPage(isLoading ? null : { showId, showName: tvShow.name, seasonNumber, seasonName, episodeNumber: selectedEpisode.episode_number, episodeName: selectedEpisode.name });
@@ -177,7 +183,9 @@ function TVSeasonContainer(props: TVSeasonContainerPropsType) {
             }
 
             <TVContentMainContainer>
-                {isLoading ? (
+                {loadFailed ? (
+                    <LoadFailedNotice onRetry={() => { setFailedKey(''); setAttempt((n) => n + 1); }} />
+                ) : isLoading ? (
                     <>
                         <HeroSkeleton />
                         <PanelSkeleton lines={2} />
