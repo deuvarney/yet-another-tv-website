@@ -74,3 +74,92 @@ test.describe('calendar', () => {
         await expect(page).toHaveURL(/\/calendar$/);
     });
 });
+
+test.describe('finding the calendar, the watchlist cards and the calendar view', () => {
+    test('a header button opens it and says how many shows are on the list', async ({ page }) => {
+        await page.goto('./');
+        const link = page.getByRole('link', { name: 'Watchlist and upcoming episodes' });
+        await expect(link).toBeVisible();
+        await expect(page.getByTestId('watchlist-count')).toHaveCount(0);
+
+        await save(page, [{ id: 9001, name: 'The Lighthouse Keepers' }, { id: 9002, name: 'Moonlit Bakery' }]);
+        await page.reload();
+        await expect(page.getByTestId('watchlist-count')).toHaveAttribute('data-count', '2');
+        await expect(link).toHaveAccessibleName('Watchlist and upcoming episodes (2)');
+        await link.click();
+        await expect(page).toHaveURL(/\/calendar$/);
+        await expect(link).toHaveAttribute('aria-current', 'page');
+        await expect(page.getByRole('heading', { level: 1, name: 'Upcoming episodes' })).toBeVisible();
+    });
+
+    test('g then c opens it', async ({ page }) => {
+        await page.goto('./');
+        await page.keyboard.press('g');
+        await page.keyboard.press('c');
+        await expect(page).toHaveURL(/\/calendar$/);
+    });
+
+    test('the watchlist is a set of cards with the next episode, and a show can be removed and brought back', async ({ page }) => {
+        await save(page, [{ id: 9001, name: 'The Lighthouse Keepers' }, { id: 9002, name: 'Moonlit Bakery' }]);
+        await page.goto('calendar');
+        const cards = page.getByRole('region', { name: 'Your watchlist' }).getByRole('listitem');
+        await expect(cards).toHaveCount(2);
+        await expect(cards.filter({ hasText: 'The Lighthouse Keepers' })).toContainText('Next: S2 · E3 · Dec 20');
+        await expect(cards.filter({ hasText: 'The Lighthouse Keepers' })).toContainText('In 5 days');
+        await expect(cards.filter({ hasText: 'Moonlit Bakery' })).toContainText('No upcoming episode announced');
+        await expectNoViolations(page);
+
+        await page.getByRole('button', { name: 'Remove Moonlit Bakery from the watchlist' }).click();
+        await expect(cards).toHaveCount(1);
+        const undo = page.getByRole('button', { name: 'Undo' });
+        await expect(page.getByRole('status').filter({ hasText: 'Removed Moonlit Bakery from your watchlist.' })).toBeVisible();
+        await expect(undo).toBeFocused();
+        await undo.click();
+        await expect(cards).toHaveCount(2);
+        await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('watchlist') ?? '{}').shows.map((show: { id: number }) => show.id).sort())).toEqual([9001, 9002]);
+    });
+
+    test('the calendar view shows the episode on its day, is remembered, and can go back to the list', async ({ page }) => {
+        await save(page, [{ id: 9001, name: 'The Lighthouse Keepers' }]);
+        await page.goto('calendar');
+        const list = page.getByRole('button', { name: 'List', exact: true });
+        const calendar = page.getByRole('button', { name: 'Calendar', exact: true });
+        await expect(list).toHaveAttribute('aria-pressed', 'true');
+        await calendar.click();
+        await expect(calendar).toHaveAttribute('aria-pressed', 'true');
+
+        // Today is Tue 2026-12-15: the grid runs from its week to the end of the two weeks, the episode sits on Sunday the 20th
+        const grid = page.getByRole('list', { name: 'Upcoming episodes by day' });
+        await expect(grid.locator('> li')).toHaveCount(21);
+        await expect(grid.locator('[data-today]')).toContainText('15');
+        const cell = grid.locator('> li', { has: page.getByRole('link') });
+        await expect(cell).toHaveCount(1);
+        await expect(cell).toContainText('Sunday, December 20');
+        await expect(cell.getByRole('link')).toHaveAccessibleName(/The Lighthouse Keepers/);
+        await expectNoViolations(page);
+
+        await page.reload();
+        await expect(page.getByRole('button', { name: 'Calendar', exact: true })).toHaveAttribute('aria-pressed', 'true');
+        await cell.getByRole('link').click();
+        await expect(page).toHaveURL(/\/show\/9001\/season\/2\/episode\/3$/);
+
+        await page.goBack();
+        await page.getByRole('button', { name: 'List', exact: true }).click();
+        await expect(page.getByRole('region', { name: /Sunday, December 20/ })).toBeVisible();
+    });
+
+    test('the calendar view fits a phone: posters stand for the episodes and nothing sticks out', async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'the phone layout');
+        await save(page, [{ id: 9001, name: 'The Lighthouse Keepers' }]);
+        await page.goto('calendar');
+        await page.getByRole('button', { name: 'Calendar', exact: true }).click();
+        const link = page.getByRole('list', { name: 'Upcoming episodes by day' }).getByRole('link');
+        await expect(link).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+        // The name is still the link's name, though it is not drawn
+        await expect(link).toHaveAccessibleName(/The Lighthouse Keepers/);
+        expect((await link.locator('.calendar-chip-text').boundingBox())!.width).toBeLessThanOrEqual(2);
+    });
+});
+

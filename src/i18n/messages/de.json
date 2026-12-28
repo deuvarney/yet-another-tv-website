@@ -356,5 +356,18 @@
   "calendar.listTitle": "Deine Merkliste",
   "calendar.remove": "{name} von der Merkliste entfernen",
   "shortcuts.group.general": "Allgemein",
-  "shortcuts.group.navigate": "Navigation"
+  "shortcuts.group.navigate": "Navigation",
+  "header.calendar": "Merkliste und kommende Folgen",
+  "calendar.upcomingTitle": "Demnächst",
+  "calendar.view.label": "Ansicht",
+  "calendar.view.list": "Liste",
+  "calendar.view.grid": "Kalender",
+  "calendar.gridLabel": "Kommende Folgen nach Tag",
+  "calendar.todayNote": "heute",
+  "calendar.card.next": "Nächste: {episode} · {when}",
+  "calendar.card.none": "Keine kommende Folge angekündigt",
+  "calendar.card.remove": "Entfernen",
+  "calendar.removed": "{name} wurde von deiner Merkliste entfernt.",
+  "calendar.undo": "Rückgängig",
+  "shortcuts.calendar": "Merkliste und Kalender öffnen"
 }

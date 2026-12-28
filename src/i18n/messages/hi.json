@@ -356,5 +356,18 @@
   "calendar.listTitle": "आपकी वॉचलिस्ट",
   "calendar.remove": "{name} को वॉचलिस्ट से हटाएँ",
   "shortcuts.group.general": "सामान्य",
-  "shortcuts.group.navigate": "इधर-उधर जाना"
+  "shortcuts.group.navigate": "इधर-उधर जाना",
+  "header.calendar": "वॉचलिस्ट और आने वाले एपिसोड",
+  "calendar.upcomingTitle": "जल्द आ रहा है",
+  "calendar.view.label": "दृश्य",
+  "calendar.view.list": "सूची",
+  "calendar.view.grid": "कैलेंडर",
+  "calendar.gridLabel": "दिन के अनुसार आने वाले एपिसोड",
+  "calendar.todayNote": "आज",
+  "calendar.card.next": "अगला: {episode} · {when}",
+  "calendar.card.none": "कोई आने वाला एपिसोड घोषित नहीं",
+  "calendar.card.remove": "हटाएँ",
+  "calendar.removed": "{name} को आपकी वॉचलिस्ट से हटा दिया गया।",
+  "calendar.undo": "पूर्ववत करें",
+  "shortcuts.calendar": "वॉचलिस्ट और कैलेंडर खोलें"
 }

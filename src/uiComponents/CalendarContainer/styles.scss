@@ -42,7 +42,8 @@
     color: var(--yatw-accent-light);
   }
 
-  h2 {
+  h2,
+  h3 {
     margin: 0;
     font-size: 2.2rem;
     color: var(--yatw-text);
@@ -59,7 +60,7 @@
 .calendar-day {
   margin-bottom: 2.4rem;
 
-  h2 {
+  h3 {
     margin: 0 0 0.8rem;
     font-size: 1.9rem;
     color: var(--yatw-text);
@@ -108,57 +109,384 @@
   }
 }
 
-.calendar-list {
-  margin-top: 4rem;
+// "Coming up" and its List / Calendar switch
+.calendar-upcoming-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+  margin-bottom: 1.6rem;
 
   h2 {
-    margin: 0 0 1rem;
-    font-size: 1.6rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--yatw-text-muted);
-  }
-
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
     margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    display: inline-flex;
-    align-items: center;
-    border-radius: 999px;
-    background: #292b34;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-  }
-
-  a {
-    padding: 0.6rem 0.4rem 0.6rem 1.4rem;
-    font-size: 1.4rem;
+    font-size: 2.4rem;
     color: var(--yatw-text);
   }
+}
+
+.calendar-views {
+  display: inline-flex;
+  padding: 0.3rem;
+  gap: 0.2rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
 
   button {
-    display: grid;
-    place-items: center;
-    padding: 0.6rem 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1.4rem;
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--yatw-text-muted);
     background: transparent;
     border-color: transparent;
-    border-radius: 999px;
-    color: var(--yatw-text-muted);
+    border-radius: 9px;
 
     &:hover {
       border-color: transparent;
       color: var(--yatw-text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    &[aria-pressed='true'] {
+      color: var(--yatw-ink);
+      background: var(--yatw-accent);
     }
 
     svg {
       width: 1.6rem;
       height: 1.6rem;
+    }
+  }
+}
+
+// ---- the calendar grid --------------------------------------------------------------------------------------------------------------
+.calendar-grid-wrap {
+  container-type: inline-size; // the layout follows the space the grid has (a phone, or a story)
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.calendar-weekdays {
+  margin-bottom: 0.6rem;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--yatw-text-muted);
+}
+
+.calendar-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calendar-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 9.6rem;
+  min-width: 0;
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: #292b34;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  &[data-outside] {
+    background: rgba(41, 43, 52, 0.55);
+    border-color: rgba(255, 255, 255, 0.05);
+    color: var(--yatw-text-muted);
+  }
+
+  &[data-today] {
+    border-color: var(--yatw-accent);
+    box-shadow: 0 0 0 1px var(--yatw-accent) inset;
+  }
+
+  > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.calendar-cell-date {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--yatw-text-soft);
+
+  .calendar-cell[data-outside] & {
+    color: var(--yatw-text-muted);
+  }
+
+  .calendar-cell[data-today] & {
+    color: var(--yatw-accent-light);
+  }
+}
+
+.calendar-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.4rem;
+  border-radius: 9px;
+  background: rgba(90, 169, 245, 0.14);
+  border: 1px solid rgba(90, 169, 245, 0.3);
+  transition: border-color 0.2s, background-color 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--yatw-accent);
+    background: rgba(90, 169, 245, 0.26);
+  }
+
+  &-poster {
+    flex-shrink: 0;
+    width: 3.2rem;
+    overflow: hidden;
+    border-radius: 5px;
+    background: #1d2029;
+
+    svg,
+    img {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  &-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+
+    strong {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2; // a long name wraps to two lines, then is cut
+      line-clamp: 2;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      font-size: 1.3rem;
+      color: var(--yatw-text);
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 1.1rem;
+      color: var(--yatw-text-soft);
+    }
+  }
+}
+
+// Narrow: seven columns leave no room for names, so the posters stand for the episodes (the names stay, hidden, as the links' text)
+@container (max-width: 680px) {
+  .calendar-weekdays {
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+
+  .calendar-grid,
+  .calendar-weekdays {
+    gap: 0.3rem;
+  }
+
+  .calendar-cell {
+    min-height: 7.6rem;
+    padding: 0.4rem;
+    align-items: center;
+  }
+
+  .calendar-cell-date {
+    font-size: 1.1rem;
+  }
+
+  .calendar-chip {
+    padding: 0.2rem;
+    gap: 0;
+
+    &-poster {
+      width: 3.4rem;
+    }
+
+    &-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+// ---- the watchlist -------------------------------------------------------------------------------------------------------------------
+.calendar-undo {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 0 0 2rem;
+  padding: 1rem 1.4rem;
+  border-radius: 12px;
+  background: #292b34;
+  border: 1px solid rgba(90, 169, 245, 0.5);
+  font-size: 1.5rem;
+  color: var(--yatw-text);
+
+  button {
+    margin-inline-start: auto;
+    padding: 0.4rem 1.2rem;
+    font-weight: 600;
+    color: var(--yatw-accent-light);
+    background: transparent;
+    border-color: rgba(90, 169, 245, 0.5);
+    border-radius: 8px;
+
+    &:hover {
+      border-color: var(--yatw-accent);
+      color: var(--yatw-text);
+    }
+  }
+}
+
+.calendar-list {
+  margin-top: 4rem;
+
+  h2 {
+    margin: 0 0 1.6rem;
+    font-size: 2.4rem;
+    color: var(--yatw-text);
+
+    &:focus-visible {
+      outline: 2px solid var(--yatw-accent);
+      outline-offset: 4px;
+    }
+  }
+}
+
+.watch-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 31rem), 1fr));
+  gap: 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watch-card {
+  display: flex;
+  gap: 1.4rem;
+  padding: 1.2rem;
+  border-radius: 16px;
+  background: #292b34; // opaque: the page's pictures must not show through
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: border-color 0.2s, transform 0.2s;
+
+  &:hover,
+  &:focus-within {
+    border-color: rgba(90, 169, 245, 0.5);
+  }
+
+  &-poster {
+    flex-shrink: 0;
+    width: 8rem;
+    align-self: flex-start;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #1d2029;
+
+    svg,
+    img {
+      display: block;
+      width: 100%;
+    }
+  }
+
+  &-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    flex: 1;
+    min-width: 0;
+
+    h3 {
+      margin: 0;
+      font-size: 1.8rem;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+
+      a {
+        color: var(--yatw-text);
+
+        &:hover {
+          text-decoration: underline;
+          text-underline-offset: 3px;
+        }
+      }
+    }
+  }
+
+  &-next {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    font-size: 1.4rem;
+    line-height: 1.4;
+    color: var(--yatw-text-soft);
+  }
+
+  &-none {
+    color: var(--yatw-text-muted);
+  }
+
+  &-when {
+    padding: 0.1rem 0.8rem;
+    border-radius: 999px;
+    background: rgba(252, 211, 77, 0.14);
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--yatw-warning);
+  }
+
+  &-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding: 0.5rem 1.1rem;
+    font-size: 1.3rem;
+    color: var(--yatw-text-muted);
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+
+    &:hover {
+      color: #f9a8ad;
+      border-color: rgba(240, 113, 120, 0.6);
+      background: rgba(240, 113, 120, 0.1);
+    }
+
+    svg {
+      width: 1.5rem;
+      height: 1.5rem;
     }
   }
 }

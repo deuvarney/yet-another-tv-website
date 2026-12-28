@@ -94,6 +94,11 @@
   gap: 1.6rem;
   padding: 2rem 2.4rem 2.4rem;
   overflow-y: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--yatw-accent);
+    outline-offset: -4px;
+  }
 }
 
 // Shown when the shortcuts are switched off in Settings: the list is still here to read

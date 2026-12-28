@@ -1,6 +1,6 @@
 import { createLocalStore } from './localStore';
 
-export type ShortcutAction = 'search' | 'help' | 'home' | 'previous' | 'next';
+export type ShortcutAction = 'search' | 'help' | 'home' | 'calendar' | 'previous' | 'next';
 
 export type ShortcutGroup = 'general' | 'navigate';
 
@@ -9,6 +9,7 @@ export const SHORTCUTS: ReadonlyArray<{ action: ShortcutAction; group: ShortcutG
     { action: 'search', group: 'general', keys: ['/'] },
     { action: 'help', group: 'general', keys: ['?'] },
     { action: 'home', group: 'navigate', keys: ['g', 'h'] },
+    { action: 'calendar', group: 'navigate', keys: ['g', 'c'] },
     { action: 'previous', group: 'navigate', keys: ['['] },
     { action: 'next', group: 'navigate', keys: [']'] },
 ];
@@ -43,7 +44,9 @@ interface KeyInput { key: string; ctrlKey?: boolean; metaKey?: boolean; altKey?:
 export function actionFor(event: KeyInput, pending: string | null): { action?: ShortcutAction; pending: string | null } {
     if (event.ctrlKey || event.metaKey || event.altKey) { return { pending: null }; }
     if (pending === 'g') {
-        return event.key === 'h' ? { action: 'home', pending: null } : { pending: event.key === 'g' ? 'g' : null };
+        if (event.key === 'h') { return { action: 'home', pending: null }; }
+        if (event.key === 'c') { return { action: 'calendar', pending: null }; }
+        return { pending: event.key === 'g' ? 'g' : null };
     }
     switch (event.key) {
         case '/': return { action: 'search', pending: null };

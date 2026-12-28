@@ -21,6 +21,10 @@ describe('keyboard shortcuts', () => {
         // "g" then a shortcut key does not also run that shortcut
         expect(actionFor(press('/'), 'g').action).toBeUndefined();
     });
+    it('opens the calendar on "g" then "c"', () => {
+        expect(actionFor(press('c'), 'g')).toEqual({ action: 'calendar', pending: null });
+        expect(actionFor(press('c'), null).action).toBeUndefined();
+    });
     it('leaves the browser\'s own combinations alone', () => {
         for (const modifier of ['ctrlKey', 'metaKey', 'altKey']) {
             expect(actionFor(press('/', { [modifier]: true }), null)).toEqual({ pending: null });
