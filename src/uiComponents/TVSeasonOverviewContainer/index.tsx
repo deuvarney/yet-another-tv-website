@@ -23,6 +23,7 @@ import PageHero from '../base/PageHero';
 import { HeroMenu, HeroTrail, SeasonSwitcher } from '../base/PageHero/trail';
 import { useHeaderPage } from '../HeaderTrail';
 import { HeroSkeleton, PanelSkeleton, SidebarSkeleton } from '../base/Skeletons';
+import { LoadFailedNotice } from '../LoadFailedNotice';
 import { Poster, TvSeasonImagesResponse, Video, VideosResponse } from '@/modules/moviedb-promise-main/src';
 import BackgroundPageImages from '../base/BackgroundPageImages';
 import { useScreenWidth } from '@/hooks/useScreenWidth';
@@ -31,7 +32,7 @@ import VideosDialogListContent from '../SharedComponents';
 import VideosOptInNotice from '../SharedComponents/VideosOptInNotice';
 import useTheMovieDB from '@/hooks/useTheMovieDB';
 import { useAppSelector } from '@/hooks/redux';
-import { selectIsSeasonRatingsEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
+import { selectIsDemoMode, selectIsSeasonRatingsEnabled, selectIsYoutubeEnabled } from '../AppContainer/selectors';
 import usePrevious from '@/hooks/usePrevious';
 import { useGridColumns } from '@/hooks/useGridColumns';
 import SeasonRatings from '../base/SeasonRatings';
@@ -124,6 +125,10 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const [expandedKey, setExpandedKey] = useState('');
     // Which season the data on screen belongs to: until it matches the route, the page shows its loading state
     const [loadedKey, setLoadedKey] = useState('');
+    // The season (or its show) could not be loaded: the page says so instead of staying a skeleton. `attempt` asks again
+    const [failedKey, setFailedKey] = useState('');
+    const [attempt, setAttempt] = useState(0);
+    const isDemoMode = useAppSelector(selectIsDemoMode);
     const [api, setApi] = React.useState<CarouselApi>();
 
     const [movieDbApi] = useTheMovieDB();
@@ -190,17 +195,17 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
                 setSelectedEpisode((season?.episodes && season.episodes[0]) || {});
                 setSeason(season);
                 setLoadedKey(`${showId}/${seasonNumber}`);
-            });
+            }).catch(() => setFailedKey(`${showId}/${seasonNumber}`));
 
             movieDbApi?.tvInfo({ id: showId }).then((tvShow: ShowResponse) => {
                 setTvShow(tvShow);
-            })
+            }).catch(() => setFailedKey(`${showId}/${seasonNumber}`));
 
             movieDbApi?.seasonImages({ id: showId, season_number: seasonNumber }).then((resp: TvSeasonImagesResponse) => {
                 if (resp.posters) { setSeasonImages(resp.posters); }
-            });
+            }).catch(() => undefined); // The posters are a bonus
         },
-        [movieDbApi, showId, seasonNumber], // Run Only Once?
+        [movieDbApi, showId, seasonNumber, attempt], // Run Only Once?
     );
 
     // Videos are opt-in (Settings > Youtube Integration) and fetched separately so toggling the setting doesn't reload the season
@@ -233,6 +238,7 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
     const lastEpisode = season?.episodes?.at(-1);
     const statusText = getStatusText(season, currentDate, lastEpisode)
     const isLoading = loadedKey !== `${showId}/${seasonNumber}` || !tvShow.name;
+    const loadFailed = isLoading && failedKey === `${showId}/${seasonNumber}` && !isDemoMode;
 
     // Once the title below has scrolled away, the header names the show and season
     const headingRef = useHeaderPage(isLoading ? null : { showId, showName: tvShow.name, seasonNumber, seasonName });
@@ -265,7 +271,9 @@ function TVSeasonOverviewContainer(props: TVSeasonContainerPropsType) {
             }
 
             <TVContentMainContainer>
-                {isLoading ? (
+                {loadFailed ? (
+                    <LoadFailedNotice onRetry={() => { setFailedKey(''); setAttempt((n) => n + 1); }} />
+                ) : isLoading ? (
                     <>
                         <HeroSkeleton />
                         <PanelSkeleton lines={4} />

@@ -311,5 +311,14 @@
   "countdown.inWeeks": "{count, plural, zero {هذا الأسبوع} one {بعد أسبوع} two {بعد أسبوعين} few {بعد # أسابيع} many {بعد # أسبوعًا} other {بعد # أسبوع}}",
   "countdown.inMonths": "{count, plural, zero {هذا الشهر} one {بعد شهر} two {بعد شهرين} few {بعد # أشهر} many {بعد # شهرًا} other {بعد # شهر}}",
   "common.carousel": "شريط دوّار",
-  "common.slide": "شريحة"
+  "common.slide": "شريحة",
+  "loadFailed.title": "تعذّر التحميل",
+  "loadFailed.text": "تعذّر الوصول إلى TMDB. تحقّق من اتصالك وحاول مرة أخرى.",
+  "loadFailed.pageOffline": "لم تُحفظ هذه الصفحة على هذا الجهاز بعد. ستُحمَّل عند عودة الاتصال.",
+  "loadFailed.listOffline": "لم تُحفظ هذه القائمة على هذا الجهاز بعد. ستُحمَّل عند عودة الاتصال.",
+  "loadFailed.searchOffline": "يحتاج البحث إلى اتصال. سيُعاد تشغيله عند عودة الاتصال.",
+  "loadFailed.retry": "حاول مرة أخرى",
+  "searchResults.titleFailed": "تعذّر البحث عن: <em>\"{query}\"</em>",
+  "search.failed": "تعذّر إجراء البحث. يحتاج البحث إلى اتصال.",
+  "video.offline": "تحتاج المقاطع الدعائية إلى اتصال."
 }

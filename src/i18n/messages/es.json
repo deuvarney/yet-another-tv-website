@@ -311,5 +311,14 @@
   "countdown.inWeeks": "En {count, plural, one {# semana} other {# semanas}}",
   "countdown.inMonths": "En {count, plural, one {# mes} other {# meses}}",
   "common.carousel": "carrusel",
-  "common.slide": "diapositiva"
+  "common.slide": "diapositiva",
+  "loadFailed.title": "No se pudo cargar",
+  "loadFailed.text": "No se pudo conectar con TMDB. Revisa tu conexión e inténtalo de nuevo.",
+  "loadFailed.pageOffline": "Esta página aún no se ha guardado en este dispositivo. Se cargará cuando vuelvas a tener conexión.",
+  "loadFailed.listOffline": "Esta lista aún no se ha guardado en este dispositivo. Se cargará cuando vuelvas a tener conexión.",
+  "loadFailed.searchOffline": "Buscar necesita conexión. Se repetirá cuando vuelvas a tener conexión.",
+  "loadFailed.retry": "Reintentar",
+  "searchResults.titleFailed": "No se pudo buscar: <em>\"{query}\"</em>",
+  "search.failed": "No se pudo hacer la búsqueda. Buscar necesita conexión.",
+  "video.offline": "Los tráilers necesitan conexión."
 }

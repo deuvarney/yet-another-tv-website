@@ -6,6 +6,7 @@ import { Helmet } from 'react-helmet-async';
 
 import { useDynamicScrollExec } from '@/hooks/useScrollPosition';
 import { DemoEndNotice } from '../DemoMode';
+import { LoadFailedNotice } from '../LoadFailedNotice';
 import { useStickyToolbar } from '@/hooks/useScrollReveal';
 import MovieItem from '../MovieItem';
 import BackdropMosaic from '../base/BackdropMosaic';
@@ -15,10 +16,10 @@ import { useGridColumns } from '@/hooks/useGridColumns';
 import { revealedUpTo, useFirstNearCard } from '@/hooks/useFirstNearCard';
 
 // import action Creators
-import { updateSelectedShowType, getShowTypeShows } from './actionCreators';
+import { updateSelectedShowType, getShowTypeShows, retryShows } from './actionCreators';
 
 // import selectors
-import { selectCurrentShowType, selectFilteredShows } from './selectors';
+import { selectCurrentListFailed, selectCurrentShowType, selectFilteredShows } from './selectors';
 
 import './styles.scss';
 import { SHOW_FILTER_TYPE, type Show } from '@/types/themoviedbTypes';
@@ -120,6 +121,7 @@ function PopularTvShowsContainer(/*props*/) {
     const popularTvShows = useAppSelector(selectFilteredShows);
     const showType = useAppSelector(selectCurrentShowType);
     const showHomeFilters = useAppSelector(selectIsHomeFiltersEnabled);
+    const listFailed = useAppSelector(selectCurrentListFailed);
     const [theMovieDB] = useTheMovieDB();
     const dispatch = useAppDispatch();
     const { t } = useI18n();
@@ -153,6 +155,10 @@ function PopularTvShowsContainer(/*props*/) {
         }));
     }, [dispatch, theMovieDB]);
 
+    const onRetry = useCallback(() => {
+        if (theMovieDB) { dispatch(retryShows(theMovieDB)); }
+    }, [dispatch, theMovieDB]);
+
     const isTrendingSelected = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
     const isPopularSelected = !isTrendingSelected;
     const isTrending = showType === SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
@@ -173,6 +179,7 @@ function PopularTvShowsContainer(/*props*/) {
                 isTrendingSelected={isTrendingSelected}
                 showHomeFilters={showHomeFilters}
             />
+            {listFailed && <LoadFailedNotice variant="list" onRetry={onRetry} />}
             {!!popularTvShows.length && <DemoEndNotice />}
         </>
     );

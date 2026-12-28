@@ -311,5 +311,14 @@
   "countdown.inWeeks": "{count, plural, one {# सप्ताह} other {# सप्ताह}} में",
   "countdown.inMonths": "{count, plural, one {# महीने} other {# महीनों}} में",
   "common.carousel": "कैरोसेल",
-  "common.slide": "स्लाइड"
+  "common.slide": "स्लाइड",
+  "loadFailed.title": "यह लोड नहीं हो सका",
+  "loadFailed.text": "TMDB तक नहीं पहुँचा जा सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
+  "loadFailed.pageOffline": "यह पेज अभी इस डिवाइस पर सहेजा नहीं गया है। ऑनलाइन होते ही यह लोड हो जाएगा।",
+  "loadFailed.listOffline": "यह सूची अभी इस डिवाइस पर सहेजी नहीं गई है। ऑनलाइन होते ही यह लोड हो जाएगी।",
+  "loadFailed.searchOffline": "खोजने के लिए कनेक्शन चाहिए। ऑनलाइन होते ही खोज फिर चलेगी।",
+  "loadFailed.retry": "फिर कोशिश करें",
+  "searchResults.titleFailed": "खोज नहीं हो सकी: <em>\"{query}\"</em>",
+  "search.failed": "खोज नहीं हो सकी। खोजने के लिए कनेक्शन चाहिए।",
+  "video.offline": "ट्रेलर देखने के लिए कनेक्शन चाहिए।"
 }

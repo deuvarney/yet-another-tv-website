@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Maximize2, Play, X } from "lucide-react";
+import { Maximize2, Play, WifiOff, X } from "lucide-react";
 import {
     Dialog,
     DialogContent,
@@ -11,6 +11,7 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Button } from "@/components/ui/button";
 import { Video } from "@/modules/moviedb-promise-main/dist";
 import { useI18n, type MessageKey } from "@/i18n";
+import { useOnline } from "../../Pwa/useOnline";
 
 import './styles.scss';
 
@@ -60,6 +61,8 @@ function getPlayableVideos(videos: Video[]) {
  */
 export default function VideoDialogList(props: VideoDialogListProps) {
     const { t } = useI18n();
+    // The list is saved with the page, but YouTube's thumbnails and player are not: offline they would be broken boxes and an empty frame
+    const online = useOnline();
     const typeLabel = (type: Video['type']) => (type && TYPE_LABELS[type] ? t(TYPE_LABELS[type]) : type ?? '');
     const videos = useMemo(() => getPlayableVideos(props.videos), [props.videos]);
     const [showAll, setShowAll] = useState(false);
@@ -78,6 +81,7 @@ export default function VideoDialogList(props: VideoDialogListProps) {
 
     return (
         <div className="VideoDialogList-cont">
+            {!online && <p className="VideoDialogList-offline" role="status"><WifiOff aria-hidden="true" />{t('video.offline')}</p>}
             <div className="VideoDialogList-grid">
                 {visibleVideos.map((video, idx) => {
                     const isPlaying = playingKey === video.key;
@@ -104,6 +108,7 @@ export default function VideoDialogList(props: VideoDialogListProps) {
                                         type="button"
                                         className="VideoDialogList-thumb-button"
                                         onClick={() => setPlayingKey(video.key)}
+                                        disabled={!online}
                                         aria-label={video.type ? t('video.playTyped', { type: typeLabel(video.type), name: video.name }) : t('video.play', { name: video.name })}
                                     >
                                         <img
@@ -131,6 +136,7 @@ export default function VideoDialogList(props: VideoDialogListProps) {
                                         className="VideoDialogList-icon-button"
                                         // The dialog gets its own player, so stop the inline one rather than playing both
                                         onClick={() => { setPlayingKey(null); setDialogKey(video.key); }}
+                                        disabled={!online}
                                         aria-label={t('video.largerNamed', { name: video.name })}
                                         title={t('video.larger')}
                                     >

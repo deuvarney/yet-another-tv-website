@@ -7,6 +7,8 @@ const PAGES = 12;
 
 /** A trending list of PAGES pages of 20 shows each (the made-up snapshot has three) */
 async function longList(page: Page) {
+    // The snapshot says how many pages it has, and the list stops there
+    await page.route('**/demo-data/meta.json', (route) => route.fulfill({ json: { version: 1, generatedAt: '2026-12-01T12:00:00.000Z', showCount: PAGES * 20, popularPages: PAGES, trendingPages: PAGES } }));
     const base = (snapshot()['trending/1.json'] as { results: Json[] }).results[0];
     await page.route('**/demo-data/trending/*.json', (route) => {
         const number = Number(route.request().url().match(/trending\/(\d+)\.json/)![1]);

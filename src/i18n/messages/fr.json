@@ -311,5 +311,14 @@
   "countdown.inWeeks": "Dans {count, plural, one {# semaine} other {# semaines}}",
   "countdown.inMonths": "Dans {count, plural, one {# mois} other {# mois}}",
   "common.carousel": "carrousel",
-  "common.slide": "diapositive"
+  "common.slide": "diapositive",
+  "loadFailed.title": "Le chargement a échoué",
+  "loadFailed.text": "TMDB est injoignable. Vérifiez votre connexion et réessayez.",
+  "loadFailed.pageOffline": "Cette page n'est pas encore enregistrée sur cet appareil. Elle se chargera dès le retour de la connexion.",
+  "loadFailed.listOffline": "Cette liste n'est pas encore enregistrée sur cet appareil. Elle se chargera dès le retour de la connexion.",
+  "loadFailed.searchOffline": "La recherche nécessite une connexion. Elle se relancera dès le retour de la connexion.",
+  "loadFailed.retry": "Réessayer",
+  "searchResults.titleFailed": "Impossible de rechercher : <em>\"{query}\"</em>",
+  "search.failed": "La recherche n'a pas pu aboutir. Elle nécessite une connexion.",
+  "video.offline": "Les bandes-annonces nécessitent une connexion."
 }

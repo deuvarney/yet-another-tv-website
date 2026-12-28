@@ -1,6 +1,6 @@
-import {selectShowsContentLanguage, selectCurrentShowType, selectIsPopularShowsLoading, selectIsTrendingShowsLoading, selectPopularShows, selectPopularShowsLoadedPages, selectTrendingShows, selectTrendingShowsLoadedPages} from './selectors';
+import {selectIsPopularShowsFailed, selectIsTrendingShowsFailed, selectShowsContentLanguage, selectCurrentShowType, selectIsPopularShowsLoading, selectIsTrendingShowsLoading, selectPopularShows, selectPopularShowsLoadedPages, selectTrendingShows, selectTrendingShowsLoadedPages} from './selectors';
 import {SHOW_FILTER_TYPE} from '@/types/themoviedbTypes';
-import {resetShowsForLanguage, fetchPopularShows, fetchPopularShowsSuccess, fetchTrendingShows, fetchTrendingShowsSuccess, setCurrentShow, setGenresFilter, setOriginalLanguagesFilter, setOriginCountriesFilter, setShowType} from './reducer';
+import {clearShowsFailure, fetchPopularShowsFailure, fetchTrendingShowsFailure, resetShowsForLanguage, fetchPopularShows, fetchPopularShowsSuccess, fetchTrendingShows, fetchTrendingShowsSuccess, setCurrentShow, setGenresFilter, setOriginalLanguagesFilter, setOriginCountriesFilter, setShowType} from './reducer';
 import type {DispatchThunk} from '@/hooks/redux';
 import { MovieDb } from '@/services/theMovieDbApi';
 import { languageOf } from '@/services/tmdbLanguage';
@@ -44,7 +44,8 @@ export const getPopularShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) =
         dispatch(startOverForLanguage(language));
         const loadedPagesCount = selectPopularShowsLoadedPages(getState());
 
-        if (selectIsPopularShowsLoading(getState())) {
+        // After a failure nothing is asked again by itself (scrolling would repeat the request): see retryShows
+        if (selectIsPopularShowsLoading(getState()) || selectIsPopularShowsFailed(getState())) {
             return;
         }
         dispatch(fetchPopularShows());
@@ -60,6 +61,9 @@ export const getPopularShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) =
                 return !showAlreadyLoaded
             }).filter(n=>n);
             dispatch(fetchPopularShowsSuccess(newShows));
+        }).catch(() => {
+            if (selectShowsContentLanguage(getState()) !== language) { return; }
+            dispatch(fetchPopularShowsFailure());
         });
     }
 );
@@ -69,7 +73,7 @@ export const getTrendingShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) 
         const language = languageOf(tmdbInstance);
         dispatch(startOverForLanguage(language));
         const loadedPagesCount = selectTrendingShowsLoadedPages(getState());
-        if (selectIsTrendingShowsLoading(getState())) {
+        if (selectIsTrendingShowsLoading(getState()) || selectIsTrendingShowsFailed(getState())) {
             return;
         }
         dispatch(fetchTrendingShows());
@@ -89,6 +93,9 @@ export const getTrendingShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) 
                 return !showAlreadyLoaded
             }).filter(n=>n);
             dispatch(fetchTrendingShowsSuccess(newShows));
+        }).catch(() => {
+            if (selectShowsContentLanguage(getState()) !== language) { return; }
+            dispatch(fetchTrendingShowsFailure());
         });
     }
 );
@@ -103,12 +110,20 @@ export const getShowTypeShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) 
 );
 
 
-export const getCurrentShowInfo: DispatchThunk<{showId:number, tmdbInstance: MovieDb}> = ({showId, tmdbInstance}) => (
+/** Ask again for the list on show, after it failed to load (the retry button, or the connection coming back) */
+export const retryShows: DispatchThunk<MovieDb> = (tmdbInstance: MovieDb) => (
+    (dispatch) => {
+        dispatch(clearShowsFailure());
+        dispatch(getShowTypeShows(tmdbInstance));
+    }
+);
+
+export const getCurrentShowInfo: DispatchThunk<{showId:number, tmdbInstance: MovieDb, onError?: () => void}> = ({showId, tmdbInstance, onError}) => (
     (dispatch/*, getState*/) => {
         tmdbInstance.tvInfo({id: showId}).then((tvShow) => {
         // this.setState({tvShow});
             dispatch(setCurrentShow(tvShow));
-        });
+        }).catch(() => onError?.());
     }
 );
 

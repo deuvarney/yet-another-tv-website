@@ -10,6 +10,8 @@ export type PopularTvShowsType = {
     popularShows: Show[],
     isPopularShowsLoading: boolean,
     isPopularShowsLoaded: boolean,
+    /** The last request for a page of Popular failed (offline, TMDB down): nothing more is asked until the visitor retries or the connection returns */
+    isPopularShowsFailed: boolean,
     loadedPopularPages: number,
 
     apiKey: string,
@@ -22,6 +24,7 @@ export type PopularTvShowsType = {
     // TODO: Abstract this logic with TypeScript
     isTrendingShowsLoading: boolean,
     isTrendingShowsLoaded: boolean,
+    isTrendingShowsFailed: boolean,
     trendingShows: Show[],
     // error: null, // no case for this yet
     loadedTrendingPages: number,
@@ -40,6 +43,7 @@ const initialState: PopularTvShowsType = {
     popularShows: [],
     isPopularShowsLoading: false,
     isPopularShowsLoaded: false,
+    isPopularShowsFailed: false,
     loadedPopularPages: 0,
 
     apiKey: '',
@@ -51,6 +55,7 @@ const initialState: PopularTvShowsType = {
     // TODO: Abstract this logic with TypeScript
     isTrendingShowsLoading: false,
     isTrendingShowsLoaded: false,
+    isTrendingShowsFailed: false,
     trendingShows: [],
     // error: null, // no case for this yet
 
@@ -72,10 +77,24 @@ const popularTvShowsSlice = createSlice({
         fetchPopularShows(state, /*action*/) {
             state.showType = SHOW_FILTER_TYPE.SHOW_TYPE_POPULAR;
             state.isPopularShowsLoading = true;
+            state.isPopularShowsFailed = false;
         },
         fetchTrendingShows(state, /*action*/) {
             state.showType= SHOW_FILTER_TYPE.SHOW_TYPE_TRENDING;
             state.isTrendingShowsLoading= true;
+            state.isTrendingShowsFailed = false;
+        },
+        fetchPopularShowsFailure(state) {
+            state.isPopularShowsLoading = false;
+            state.isPopularShowsFailed = true;
+        },
+        fetchTrendingShowsFailure(state) {
+            state.isTrendingShowsLoading = false;
+            state.isTrendingShowsFailed = true;
+        },
+        clearShowsFailure(state) {
+            state.isPopularShowsFailed = false;
+            state.isTrendingShowsFailed = false;
         },
         fetchPopularShowsSuccess(state, action) {
             state.isPopularShowsLoaded = true;
@@ -95,6 +114,8 @@ const popularTvShowsSlice = createSlice({
             state.isPopularShowsLoading = false;
             state.isPopularShowsLoaded = false;
             state.loadedPopularPages = 0;
+            state.isPopularShowsFailed = false;
+            state.isTrendingShowsFailed = false;
             state.trendingShows = [];
             state.isTrendingShowsLoading = false;
             state.isTrendingShowsLoaded = false;
@@ -127,6 +148,9 @@ export const {
     fetchTrendingShows,
     fetchPopularShowsSuccess,
     fetchTrendingShowsSuccess,
+    fetchPopularShowsFailure,
+    fetchTrendingShowsFailure,
+    clearShowsFailure,
     setShowType,
     setCurrentShow,
     setOriginCountriesFilter,

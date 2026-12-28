@@ -14,7 +14,9 @@ import { DemoSearchNote } from "../DemoMode";
 import { useStickyToolbar } from "@/hooks/useScrollReveal";
 import { useAppDispatch, useAppSelector } from "@/hooks/redux";
 import { languageOf } from "@/services/tmdbLanguage";
-import { selectSearchContentLanguage, selectSearchedTVShowsListPageCanLoadMorePages, selectSearchedTVShowsListPageLoadedCount, selectSearchedTVShowsListPageResults, selectSearchListRequestIsLoading } from "../SearchContainer/selectors";
+import { LoadFailedNotice } from '../LoadFailedNotice';
+import { selectIsDemoMode } from '../AppContainer/selectors';
+import { selectSearchListFailed, selectSearchContentLanguage, selectSearchedTVShowsListPageCanLoadMorePages, selectSearchedTVShowsListPageLoadedCount, selectSearchedTVShowsListPageResults, selectSearchListRequestIsLoading } from "../SearchContainer/selectors";
 import { queryMoreSearchListResults } from "../SearchContainer/actionCreators";
 import { useScrollPositionExec } from '@/hooks/useScrollPosition';
 import { Helmet } from 'react-helmet-async';
@@ -31,11 +33,12 @@ const FILTER_AUTOLOAD_MAX_PAGES = 8;
 const decadeOf = (date?: string) => (date && date.length >= 4 ? `${date.slice(0, 3)}0s` : '');
 
 /** The results for one query, with filters over what's loaded so far. Keyed by query, so filters reset for a new search. */
-function FilteredResults(props: { query: string; results: TvResult[]; canLoadMore: boolean; isLoading: boolean; loadedPages: number; onLoadMore: () => void }) {
+function FilteredResults(props: { query: string; results: TvResult[]; canLoadMore: boolean; isLoading: boolean; loadedPages: number; failed: boolean; onLoadMore: () => void; onRetry: () => void }) {
     // The filters stay reachable while scrolling: tucked away on the way down, back as soon as you scroll up a bit
     const toolbarProps = useStickyToolbar();
     const { t, rich, formatLocale } = useI18n();
-    const { query, canLoadMore, isLoading, loadedPages, onLoadMore } = props;
+    const isDemoMode = useAppSelector(selectIsDemoMode);
+    const { query, canLoadMore, isLoading, loadedPages, failed, onLoadMore, onRetry } = props;
     // TMDB's pages can overlap when results shift between requests, which would repeat a show (and its React key)
     const results = useMemo(() => Array.from(new Map(props.results.map((show) => [show.id, show])).values()), [props.results]);
     const [genres, setGenres] = useState<Set<string>>(new Set());
@@ -96,6 +99,17 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
         setSort(DEFAULT_SORT);
     }
 
+    // The search could not be done (offline, TMDB down): that is not "no results"
+    if (failed && !results.length) {
+        return (
+            <div className="search-results-page">
+                <h1 className="text-4xl text-center my-4">{rich('searchResults.titleFailed', { query }, { em: (text) => <em>{text}</em> })}</h1>
+                {/* In demo mode the demo notice already explains (and loads the page again when the connection returns) */}
+                {!isDemoMode && <LoadFailedNotice variant="search" onRetry={onRetry} />}
+            </div>
+        );
+    }
+
     return (
         <div className="search-results-page">
             <h1 className="text-4xl text-center my-4">{rich(results.length ? 'searchResults.title' : 'searchResults.titleNone', { query }, { em: (text) => <em>{text}</em> })}</h1>
@@ -152,6 +166,7 @@ function SearchListContainer(props: SearchListContainerProps) {
     const isLoading = useAppSelector(selectSearchListRequestIsLoading);
     const searchQuery = props.query.trim();
     const resultsLanguage = useAppSelector(selectSearchContentLanguage);
+    const failed = useAppSelector(selectSearchListFailed);
 
     useEffect(() => {
         // Deep link / reload: nothing has been loaded yet, so fetch the first page once the client is ready.
@@ -164,6 +179,11 @@ function SearchListContainer(props: SearchListContainerProps) {
     const loadMore = useCallback(() => {
         if (!movieDbApi) { return; }
         dispatch(queryMoreSearchListResults({ tmdbInstance: movieDbApi, searchQuery }));
+    }, [dispatch, movieDbApi, searchQuery]);
+
+    const retry = useCallback(() => {
+        if (!movieDbApi) { return; }
+        dispatch(queryMoreSearchListResults({ tmdbInstance: movieDbApi, searchQuery, retry: true }));
     }, [dispatch, movieDbApi, searchQuery]);
 
     useScrollPositionExec(.75, loadMore);
@@ -180,7 +200,9 @@ function SearchListContainer(props: SearchListContainerProps) {
                 canLoadMore={canLoadMore}
                 isLoading={isLoading}
                 loadedPages={loadedSearchResultsPagesCount}
+                failed={failed}
                 onLoadMore={loadMore}
+                onRetry={retry}
             />
         </>
     );

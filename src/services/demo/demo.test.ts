@@ -99,6 +99,23 @@ describe('demo client: lists', () => {
         ]);
         expect(outcome).toBe('still waiting');
     });
+    it('rejects for a list page that could not be fetched offline, so the list can say so (it is not the end of the list)', async () => {
+        vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
+        vi.stubGlobal('window', { location: { pathname: '/' } });
+        vi.stubGlobal('navigator', { onLine: false });
+        const { data, client } = await load();
+        await expect(client.trending({ page: 2 })).rejects.toBeInstanceOf(data.DemoMissingError);
+    });
+    it('knows the end of the list from meta.json, without asking for a page that is not there', async () => {
+        const fetchMock = serve({ 'meta.json': { version: 1, generatedAt: '2026-12-01', showCount: 3, popularPages: 1, trendingPages: 1 } });
+        const { client } = await load();
+        const outcome = await Promise.race([
+            client.tvPopular({ page: 2 }).then(() => 'settled', () => 'settled'),
+            new Promise((resolve) => setTimeout(() => resolve('still waiting'), 50)),
+        ]);
+        expect(outcome).toBe('still waiting');
+        expect(fetchMock.mock.calls.map(([url]) => String(url)).some((url) => url.includes('popular/2.json'))).toBe(false);
+    });
 });
 
 describe('demo client: search', () => {

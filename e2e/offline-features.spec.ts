@@ -153,7 +153,54 @@ test.describe('offline, feature by feature', () => {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expect(page.getByRole('alert')).toHaveCount(0);
         ignoreOfflineErrors(problems);
-        // The search logs the failed request it is about to explain (#137)
-        problems.splice(0, problems.length, ...problems.filter((problem) => !problem.includes('Not part of the demo data: index.json')));
+    });
+
+    test('a search that could not be made does not claim there are no results (#137)', async ({ page, context, problems }) => {
+        await prime(page);
+        await goOffline(context);
+
+        await page.goto('search?q=bakery');
+        await expect(page.getByRole('heading', { level: 1, name: /Couldn't search for/ })).toBeVisible();
+        await expect(page.getByText('No Search Results')).toHaveCount(0);
+        ignoreOfflineErrors(problems);
+    });
+
+    test('a page of the home list that was never saved says so inside the list, and loads by itself when the connection is back (#136)', async ({ page, context, problems }) => {
+        // The snapshot has a second page of Trending (the list asks for it as soon as the first is short), which was never opened
+        await context.route('**/demo-data/meta.json', (route) => route.fulfill({ json: { version: 1, generatedAt: '2026-12-01T12:00:00.000Z', showCount: 3, popularPages: 2, trendingPages: 2 } }));
+        await prime(page);
+        const comeBack = await goOffline(context);
+        await page.reload();
+
+        const notice = page.getByTestId('load-failed');
+        await expect(notice.getByRole('heading', { name: OFFLINE_TITLE })).toBeVisible();
+        await expect(notice).toContainText("This list hasn't been saved on this device yet");
+        // The shows that did load are still there, and no retry button is offered without a connection
+        await expect(page.getByRole('link', { name: /Moonlit Bakery/ })).toBeVisible();
+        await expect(notice.getByRole('button')).toHaveCount(0);
+        await expectNoViolations(page);
+
+        await comeBack();
+        await expect(page.getByTestId('load-failed')).toHaveCount(0);
+        ignoreOfflineErrors(problems);
+    });
+
+    test('trailers say they need a connection, and cannot be played, while offline (#138)', async ({ page, context, problems }) => {
+        await page.addInitScript(() => localStorage.setItem('isYoutubeEnabled', '1'));
+        await prime(page);
+        await page.goto('show/9001/season/1');
+        const play = page.getByRole('button', { name: /Play.*Official Trailer/ });
+        await expect(play).toBeEnabled();
+        await expect(page.getByText('Trailers need a connection.')).toHaveCount(0);
+
+        const comeBack = await goOffline(context);
+        await expect(page.getByText('Trailers need a connection.')).toBeVisible();
+        await expect(play).toBeDisabled();
+        await expect(page.getByRole('button', { name: 'Open Official Trailer in a larger view' })).toBeDisabled();
+
+        await comeBack();
+        await expect(page.getByText('Trailers need a connection.')).toHaveCount(0);
+        await expect(play).toBeEnabled();
+        ignoreOfflineErrors(problems);
     });
 });

@@ -1,7 +1,7 @@
 import type { MovieDb } from '@/services/theMovieDbApi';
 import type { LocaleCode } from '@/i18n/locales';
 import { tagLanguage, tmdbLanguage } from '@/services/tmdbLanguage';
-import { DemoMissingError, fetchDemo, reportDemoMiss } from './demoData';
+import { DemoMissingError, fetchDemo, loadDemoMeta, reportDemoMiss } from './demoData';
 import { loadDemoTranslations, translated, type DemoTranslations } from './demoTranslations';
 
 /**
@@ -67,11 +67,16 @@ async function searchTv(params: { query: string; page?: number }, translations: 
 }
 
 async function snapshotList(kind: 'popular' | 'trending', page: number, translations: DemoTranslations) {
+    // The snapshot says how many pages it has: past them the list is over (no request: offline, it would look like a failure)
+    const meta = await loadDemoMeta();
+    if (meta && page > (kind === 'popular' ? meta.popularPages : meta.trendingPages)) { return neverSettles<DemoPage>(); }
     try {
         const list = await fetchDemo<DemoPage>(`${kind}/${page}.json`);
         return { ...list, results: list.results.map((show) => translated(show, translations)) };
     } catch (error) {
         if (!(error instanceof DemoMissingError)) { throw error; }
+        // No connection: the page was not saved on this device, which is not the end of the list (the list shows a notice and retries)
+        if (error.reason === 'offline') { throw error; }
         // Past the end of the snapshot (the app asks for the next page while scrolling)
         return neverSettles<DemoPage>();
     }
