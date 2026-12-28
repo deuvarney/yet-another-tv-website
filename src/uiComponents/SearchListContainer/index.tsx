@@ -1,5 +1,6 @@
 import useTheMovieDB from "@/hooks/useTheMovieDB";
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useSearchParams } from "react-router-dom";
 import { ArrowUpDown, CalendarDays, Filter, Languages, Star, Tag, X } from "lucide-react";
 import type { TvResult } from "@/modules/moviedb-promise-main/src";
 import { genreName } from "@/constants/tvGenreMappings";
@@ -8,6 +9,7 @@ import { languageLabel } from "@/utils/languageLabel";
 import { ShowListFilterOption } from "../PopularTvShowsContainer/ShowListFilters";
 import ChoiceFilter from "./ChoiceFilter";
 import { DEFAULT_MIN_RATING, DEFAULT_SORT, hasCustomChoices, ratingChoices, sortChoices, type SortOrder } from "@/utils/searchChoices";
+import { parseSearchFilters, writeSearchFilters } from "@/utils/filterLinks";
 import "./styles.scss";
 import { SearchedBarItem } from "../SearchContainer";
 import { DemoSearchNote } from "../DemoMode";
@@ -41,46 +43,62 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
     const { query, canLoadMore, isLoading, loadedPages, failed, onLoadMore, onRetry } = props;
     // TMDB's pages can overlap when results shift between requests, which would repeat a show (and its React key)
     const results = useMemo(() => Array.from(new Map(props.results.map((show) => [show.id, show])).values()), [props.results]);
-    const [genres, setGenres] = useState<Set<string>>(new Set());
-    const [decades, setDecades] = useState<Set<string>>(new Set());
-    const [languages, setLanguages] = useState<Set<string>>(new Set());
-    const [minRating, setMinRating] = useState(DEFAULT_MIN_RATING);
-    const [sort, setSort] = useState<SortOrder>(DEFAULT_SORT);
+    // The filters live in the address too (?genres=18&decade=2020s&lang=en&rating=7&sort=rating): a link opens the list filtered.
+    // They are kept as ids and codes (the same in every language of the site); the chips show their names.
+    const [params, setParams] = useSearchParams();
+    const [initial] = useState(() => parseSearchFilters(params));
+    const [genreIds, setGenreIds] = useState<Set<number>>(() => new Set(initial.genres));
+    const [decades, setDecades] = useState<Set<string>>(() => new Set(initial.decades));
+    const [languageCodes, setLanguageCodes] = useState<Set<string>>(() => new Set(initial.languages));
+    const [minRating, setMinRating] = useState(initial.minRating);
+    const [sort, setSort] = useState<SortOrder>(initial.sort);
 
     // Options come from what's actually in the results, so every choice matches something
     const options = useMemo(() => {
-        const genreSet = new Set<string>();
+        const genreSet = new Map<string, number>();
         const decadeSet = new Set<string>();
-        const languageSet = new Set<string>();
+        const languageSet = new Map<string, string>();
         for (const show of results) {
-            show.genre_ids?.forEach((id) => { const name = genreName(id, t); if (name) { genreSet.add(name); } });
+            show.genre_ids?.forEach((id) => { const name = genreName(id, t); if (name) { genreSet.set(name, id); } });
             const decade = decadeOf(show.first_air_date);
             if (decade) { decadeSet.add(decade); }
-            if (show.original_language) { languageSet.add(languageLabel(show.original_language, formatLocale)); }
+            if (show.original_language) { languageSet.set(languageLabel(show.original_language, formatLocale), show.original_language); }
         }
+        const byName = (a: string, b: string) => a.localeCompare(b, formatLocale);
         return {
-            genres: new Set(Array.from(genreSet).sort((a, b) => a.localeCompare(b, formatLocale))),
+            // What the chips list (names), and the id or code each name stands for
+            genres: new Set(Array.from(genreSet.keys()).sort(byName)),
+            genreIdOf: genreSet,
             decades: new Set(Array.from(decadeSet).sort().reverse()),
-            languages: new Set(Array.from(languageSet).sort((a, b) => a.localeCompare(b, formatLocale))),
+            languages: new Set(Array.from(languageSet.keys()).sort(byName)),
+            languageCodeOf: languageSet,
         };
     }, [results, t, formatLocale]);
+    const genreNames = useMemo(() => new Set(Array.from(genreIds).map((id) => genreName(id, t) ?? String(id))), [genreIds, t]);
+    const languageNames = useMemo(() => new Set(Array.from(languageCodes).map((code) => languageLabel(code, formatLocale))), [languageCodes, formatLocale]);
 
     const filtered = useMemo(() => {
         const list = results.filter((show) => {
-            if (genres.size && !show.genre_ids?.some((id) => genres.has(genreName(id, t) ?? ''))) { return false; }
+            if (genreIds.size && !show.genre_ids?.some((id) => genreIds.has(id))) { return false; }
             if (decades.size && !decades.has(decadeOf(show.first_air_date))) { return false; }
-            if (languages.size && !languages.has(languageLabel(show.original_language || '', formatLocale))) { return false; }
+            if (languageCodes.size && !languageCodes.has(show.original_language || '')) { return false; }
             if (minRating && (show.vote_average || 0) < minRating) { return false; }
             return true;
         });
         if (sort === 'rating') { return [...list].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0)); }
         if (sort === 'newest') { return [...list].sort((a, b) => (b.first_air_date || '').localeCompare(a.first_air_date || '')); }
         return list;
-    }, [results, genres, decades, languages, minRating, sort, t, formatLocale]);
+    }, [results, genreIds, decades, languageCodes, minRating, sort]);
 
     // Filters hide shows; the sort order only reorders them. The Clear button resets both
-    const hasActiveFilters = genres.size > 0 || decades.size > 0 || languages.size > 0 || minRating > DEFAULT_MIN_RATING;
-    const isCustomised = hasCustomChoices({ genres: genres.size, decades: decades.size, languages: languages.size, minRating, sort });
+    const hasActiveFilters = genreIds.size > 0 || decades.size > 0 || languageCodes.size > 0 || minRating > DEFAULT_MIN_RATING;
+    const isCustomised = hasCustomChoices({ genres: genreIds.size, decades: decades.size, languages: languageCodes.size, minRating, sort });
+
+    // Keep the address in step with the choices (replacing the entry: Back should leave the page, not step through each choice)
+    useEffect(() => {
+        const next = writeSearchFilters(params, { genres: Array.from(genreIds), decades: Array.from(decades), languages: Array.from(languageCodes), minRating, sort });
+        if (next.toString() !== params.toString()) { setParams(next, { replace: true }); }
+    }, [params, setParams, genreIds, decades, languageCodes, minRating, sort]);
     const ratingOptions = useMemo(() => ratingChoices(t), [t]);
     const sortOptions = useMemo(() => sortChoices(t), [t]);
 
@@ -92,9 +110,9 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
     }, [hasActiveFilters, filtered.length, canLoadMore, isLoading, loadedPages, onLoadMore]);
 
     function clearAll() {
-        setGenres(new Set());
+        setGenreIds(new Set());
         setDecades(new Set());
-        setLanguages(new Set());
+        setLanguageCodes(new Set());
         setMinRating(DEFAULT_MIN_RATING);
         setSort(DEFAULT_SORT);
     }
@@ -119,9 +137,9 @@ function FilteredResults(props: { query: string; results: TvResult[]; canLoadMor
                 <div className="sticky-toolbar search-filters-bar" {...toolbarProps}>
                 <div className="search-filters" role="group" aria-label={t('searchResults.filterLabel')}>
                     <span className="show-filters-label"><Filter aria-hidden="true" />{t('searchResults.filter')}</span>
-                    <ShowListFilterOption title={t('filters.genres')} icon={Tag} listSet={options.genres} activeItems={genres} onApply={setGenres} />
+                    <ShowListFilterOption title={t('filters.genres')} icon={Tag} listSet={options.genres} activeItems={genreNames} onApply={(names) => setGenreIds(new Set(Array.from(names).flatMap((name) => options.genreIdOf.get(name) ?? [])))} />
                     <ShowListFilterOption title={t('searchResults.decade')} icon={CalendarDays} listSet={options.decades} activeItems={decades} onApply={setDecades} />
-                    <ShowListFilterOption title={t('filters.language')} icon={Languages} listSet={options.languages} activeItems={languages} onApply={setLanguages} />
+                    <ShowListFilterOption title={t('filters.language')} icon={Languages} listSet={options.languages} activeItems={languageNames} onApply={(names) => setLanguageCodes(new Set(Array.from(names).flatMap((name) => options.languageCodeOf.get(name) ?? [])))} />
                     <ChoiceFilter title={t('searchResults.rating')} icon={Star} options={ratingOptions} value={String(minRating)} defaultValue={String(DEFAULT_MIN_RATING)} onChange={(value) => setMinRating(Number(value))} />
                     <ChoiceFilter title={t('searchResults.sort')} icon={ArrowUpDown} options={sortOptions} value={sort} defaultValue={DEFAULT_SORT} onChange={(value) => setSort(value as SortOrder)} />
                     {isCustomised && <button type="button" className="search-filters-clear" onClick={clearAll}><X aria-hidden="true" /><span className="search-filters-clear-text">{t('common.clear')}</span></button>}
