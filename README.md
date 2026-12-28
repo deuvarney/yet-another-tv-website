@@ -174,11 +174,14 @@ The site picks its language from the browser's list of preferred languages (an e
 Messages live in `src/i18n/messages/<code>.json`, one flat file per language, with English (`en.json`) as the source. English is part of the app; the others are fetched the first time they are used (about 6 kB each compressed; the service worker saves them with the rest of the app, so every language works offline). The small message layer in `src/i18n` supports `{name}` values, plurals (`{count, plural, one {# season} other {# seasons}}`, with every form a language needs) and `<tag>` rich text, using the browser's `Intl`.
 
 **Add or change a string**
-1. Add the key to `en.json`, then the same key to every other file (copy the English text if you cannot translate it yet, but then the test below will say it is still English).
+1. Add the key to `en.json` only. English is the fallback: until a language has the key, the site shows the English text. Translating is done once, right before a release (below), not in every feature pull request.
 2. In a component: `const { t } = useI18n();` then `t('some.key', { count })`. Never write visible text, `aria-label`, `alt` or `title` text in JSX: a test scans for it.
-3. `yarn test` checks that every language has exactly the keys, values, tags and plural forms of English, that no English key is unused, and that no text is hard-coded.
+3. If you change the wording or the placeholders of an existing English message, delete its key from the other files (English is shown meanwhile) or update it there: a translation that no longer matches English fails the test.
+4. `yarn test` checks that what the other languages have is valid (the same values, tags and plural forms as English, nothing empty), that no English key is unused, and that no text is hard-coded. A language may lack keys.
 
-**Add a language**: add a row to `src/i18n/locales.ts` (tag, its own name for itself, direction), a loader in `src/i18n/loaders.ts`, and `messages/<tag>.json` with every key of `en.json`. For a right-to-left language, also look at every page in the browser: the layout uses logical CSS properties, but check anything new.
+**Before a release**: `yarn i18n:missing` lists the messages each language lacks (`yarn i18n:missing --json` gives them with their English text, ready to translate from). Add them to every file, in the order of `en.json`, then run `yarn test:i18n`: it fails unless every language has exactly the keys of English and no sentence is still English. Do this in its own pull request before tagging.
+
+**Add a language**: add a row to `src/i18n/locales.ts` (tag, its own name for itself, direction), a loader in `src/i18n/loaders.ts`, and `messages/<tag>.json` with every key of `en.json` (a new language is the exception to "English only": until it is complete, `yarn test:i18n` fails, so finish it before a release). For a right-to-left language, also look at every page in the browser: the layout uses logical CSS properties, but check anything new.
 
 **Review wanted**: all eight non-English files were machine-translated. A native speaker should go through them, starting with the Terms of Service text.
 
