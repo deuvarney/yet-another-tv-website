@@ -354,5 +354,7 @@
   "calendar.nothingText": "Aucune série de votre liste n'a d'épisode annoncé dans les {days} prochains jours.",
   "calendar.someFailed": "{count, plural, one {# série n'a pas pu être chargée} other {# séries n'ont pas pu être chargées}} : leurs prochains épisodes peuvent manquer.",
   "calendar.listTitle": "Votre liste",
-  "calendar.remove": "Retirer {name} de votre liste"
+  "calendar.remove": "Retirer {name} de votre liste",
+  "shortcuts.group.general": "Général",
+  "shortcuts.group.navigate": "Se déplacer"
 }

@@ -354,5 +354,7 @@
   "calendar.nothingText": "Für keine Serie auf deiner Merkliste ist in den nächsten {days} Tagen eine Folge angekündigt.",
   "calendar.someFailed": "{count, plural, one {# Serie konnte} other {# Serien konnten}} nicht geladen werden, daher fehlen möglicherweise die nächsten Folgen.",
   "calendar.listTitle": "Deine Merkliste",
-  "calendar.remove": "{name} von der Merkliste entfernen"
+  "calendar.remove": "{name} von der Merkliste entfernen",
+  "shortcuts.group.general": "Allgemein",
+  "shortcuts.group.navigate": "Navigation"
 }

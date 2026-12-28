@@ -354,5 +354,7 @@
   "calendar.nothingText": "ウォッチリストの番組に、今後 {days} 日間で予定されているエピソードはありません。",
   "calendar.someFailed": "{count, plural, other {# 件の番組を読み込めなかった}}ため、次のエピソードが表示されていない場合があります。",
   "calendar.listTitle": "ウォッチリスト",
-  "calendar.remove": "{name} をウォッチリストから削除"
+  "calendar.remove": "{name} をウォッチリストから削除",
+  "shortcuts.group.general": "一般",
+  "shortcuts.group.navigate": "移動"
 }

@@ -354,5 +354,7 @@
   "calendar.nothingText": "关注列表中的剧集在未来 {days} 天内都没有已公布的新一集。",
   "calendar.someFailed": "{count, plural, other {有 # 部剧集}}无法加载，因此它们的下一集可能没有显示。",
   "calendar.listTitle": "你的关注列表",
-  "calendar.remove": "从关注列表中移除 {name}"
+  "calendar.remove": "从关注列表中移除 {name}",
+  "shortcuts.group.general": "常规",
+  "shortcuts.group.navigate": "页面跳转"
 }

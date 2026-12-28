@@ -354,5 +354,7 @@
   "calendar.nothingText": "لا يوجد أي مسلسل في قائمة المتابعة لديه حلقة معلنة خلال الأيام الـ {days} القادمة.",
   "calendar.someFailed": "{count, plural, zero {لم يتعذّر تحميل أي مسلسل} one {تعذّر تحميل مسلسل واحد} two {تعذّر تحميل مسلسلين} few {تعذّر تحميل # مسلسلات} many {تعذّر تحميل # مسلسلًا} other {تعذّر تحميل # مسلسل}}، لذا قد تكون حلقاتها القادمة غير ظاهرة.",
   "calendar.listTitle": "قائمة المتابعة",
-  "calendar.remove": "إزالة {name} من قائمة المتابعة"
+  "calendar.remove": "إزالة {name} من قائمة المتابعة",
+  "shortcuts.group.general": "عام",
+  "shortcuts.group.navigate": "التنقل"
 }

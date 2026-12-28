@@ -26,6 +26,22 @@ test.describe('keyboard shortcuts', () => {
 
     });
 
+    test('the list is in the app\'s dialog design: grouped in cards, and it fits a phone (#155)', async ({ page }) => {
+        await page.goto('./');
+        await page.keyboard.press('?');
+        const dialog = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+        await expect(dialog.getByRole('region', { name: 'General' }).locator('kbd')).toHaveText(['/', '?']);
+        await expect(dialog.getByRole('region', { name: 'Getting around' }).locator('kbd')).toHaveText(['g', 'h', '[', ']']);
+
+        // Nothing sticks out of the panel (a narrow phone stacks the keys above the sentence)
+        const viewport = page.viewportSize()!;
+        await expect.poll(async () => {
+            const box = (await dialog.boundingBox())!; // it slides in, so wait until it has settled
+            return box.x >= 0 && box.x + box.width <= viewport.width;
+        }).toBe(true);
+        expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    });
+
     test('the footer button opens the same list, for people who do not know the key', async ({ page, isMobile }) => {
         test.skip(isMobile, 'a touch screen has no keyboard: the button is not shown');
         await page.goto('./');
