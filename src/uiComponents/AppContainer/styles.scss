@@ -133,6 +133,17 @@ body {
     text-align: center;
     color: var(--yatw-text-muted);
   }
+
+  // Their own row: buttons that appear or wrap must not move the text above (layout shift)
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem 1.6rem;
+    min-height: 3.6rem;
+    padding: 0 1.6rem 1.2rem;
+  }
 }
 
 // Global element defaults live in the base layer so Tailwind utilities (underline, text-primary...) can override them.

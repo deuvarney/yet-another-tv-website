@@ -183,7 +183,8 @@ function AppContainerContent(props: AppContainerContentProps) {
                 <DemoMissNotice />
             </main>
             <footer className="footer">
-                <p className="footer-text">{rich('footer.tmdb', {}, { link: (text) => <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">{text}</a> })}<KeyboardShortcuts /></p>
+                <p className="footer-text">{rich('footer.tmdb', {}, { link: (text) => <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline">{text}</a> })}</p>
+                <div className="footer-actions"><KeyboardShortcuts /></div>
             </footer>
             <OfflineNotice />
             {/* The service worker only exists in a production build */}
