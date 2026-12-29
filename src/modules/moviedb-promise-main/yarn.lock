@@ -608,9 +608,9 @@ prettier@^3.0.0:
   integrity sha512-e9MewbtFo+Fevyuxn/4rrcDAaq0IYxPGLvObpQjiZBMAzB9IGmzlnG9RZy3FFas+eBMu2vA0CszMeduow5dIuQ==
 
 promise-throttle@^2.1.0:
-  version "2.1.0"
-  resolved "https://registry.yarnpkg.com/promise-throttle/-/promise-throttle-2.1.0.tgz#c86e88a734cd2f329d85ea79077d4d6aedc55a03"
-  integrity sha512-DTRVUZeBHzxQLcsay35jX8R5VSPyNrVIq3iUYEHRBi7yLv7+Sn3f0DoOz2ZiHgLrd9ByAu6b13TmzYwF5KFOZA==
+  version "2.2.1"
+  resolved "https://registry.yarnpkg.com/promise-throttle/-/promise-throttle-2.2.1.tgz#2275c5ef21be04972ce0dc0ac8aa72c905bb0fe8"
+  integrity sha512-BKbSliMmIHoWRgHzMDkvCsfSx4ljP+QTS63y+T/2qt/moiRE/L1ouud12q6xiiNtkUtIemcwOFyGuDn+40nUOA==
 
 readdirp@~3.6.0:
   version "3.6.0"
