@@ -373,5 +373,22 @@
   "watchlist.demoOn": "Na lista de acompanhamento da demo",
   "watchlist.demoNote": "Na demo, a lista de acompanhamento é um exemplo fixo.",
   "calendar.demoNote": "Na demo, a lista de acompanhamento é um exemplo fixo, escolhido do instantâneo salvo, e não pode ser alterada. Adicione sua própria chave do TMDB para criar a sua.",
-  "calendar.demoListTitle": "Lista de acompanhamento de exemplo"
+  "calendar.demoListTitle": "Lista de acompanhamento de exemplo",
+  "whatsNew.open": "Novidades",
+  "whatsNew.title": "Novidades",
+  "whatsNew.description": "Versão {version} · {date}",
+  "whatsNew.changelog": "Registro de alterações completo",
+  "whatsNew.close": "Entendi",
+  "whatsNew.v1.watchlist.title": "Lista e calendário",
+  "whatsNew.v1.watchlist.text": "Salve séries e veja quais episódios vão ao ar nas próximas duas semanas, em uma lista por dia ou em um calendário. Você encontra em «Lista» no cabeçalho.",
+  "whatsNew.v1.demo.title": "Experimente sem chave",
+  "whatsNew.v1.demo.text": "Sem chave de API, o site abre uma lista de exemplo a partir de um instantâneo salvo, para você ver como tudo funciona antes de adicionar a sua própria chave.",
+  "whatsNew.v1.offline.title": "Funciona offline",
+  "whatsNew.v1.offline.text": "Instale como um aplicativo. As páginas que você já abriu continuam disponíveis sem conexão, e o site avisa com clareza quando algo não está.",
+  "whatsNew.v1.languages.title": "Nove idiomas",
+  "whatsNew.v1.languages.text": "Títulos e descrições também seguem o seu idioma. O árabe é lido da direita para a esquerda.",
+  "whatsNew.v1.navigate.title": "Mais rápido para navegar",
+  "whatsNew.v1.navigate.text": "As pesquisas recentes lembram o que você procurou, e os atalhos de teclado estão a uma tecla: pressione ? para ver a lista.",
+  "whatsNew.v1.calm.title": "Modo calmo",
+  "whatsNew.v1.calm.text": "Interrompe tudo o que se mexe sozinho. Até você escolher, ele segue a configuração de reduzir movimento do seu dispositivo."
 }

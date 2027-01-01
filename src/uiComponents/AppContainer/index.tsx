@@ -37,6 +37,7 @@ import { useApplyCalmMotion } from '@/hooks/useCalmMotion';
 import { selectAPIKey, selectDemoState, selectIsInitialStateLoaded } from './selectors';
 import { DemoBanner, DemoMissNotice, DemoPill } from '../DemoMode';
 import KeyboardShortcuts from '../KeyboardShortcuts';
+import WhatsNew from '../WhatsNew';
 import WatchlistLink from '../WatchlistLink';
 import { CalendarDays } from 'lucide-react';
 import basePath from '@/config/basePath';
@@ -191,6 +192,7 @@ function AppContainerContent(props: AppContainerContentProps) {
                 <div className="footer-actions">
                     <Link className="footer-action" to="/calendar"><CalendarDays aria-hidden="true" />{t('calendar.navLink')}</Link>
                     <KeyboardShortcuts />
+                    <WhatsNew />
                 </div>
             </footer>
             <OfflineNotice />

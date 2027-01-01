@@ -1,7 +1,11 @@
 import path from "path"
+import { readFileSync } from "node:fs"
 import { defineConfig, loadEnv } from 'vite'
 import reactPlugin from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// The site's version (package.json), available to the app as __APP_VERSION__ (src/utils/version.ts)
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
 
 // https://vite.dev/config/
 export default defineConfig((config) => {
@@ -12,6 +16,7 @@ export default defineConfig((config) => {
 
   return {
     base: basepath,
+    define: { __APP_VERSION__: JSON.stringify(version) },
     plugins: [
       reactPlugin(),
       // Installable and usable offline: the worker is src/sw.ts, which this plugin builds and gives the list of files to save

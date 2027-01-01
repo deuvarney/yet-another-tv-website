@@ -373,5 +373,22 @@
   "watchlist.demoOn": "在演示关注列表中",
   "watchlist.demoNote": "演示中的关注列表是固定的示例。",
   "calendar.demoNote": "演示中的关注列表是从已保存的快照中挑选的固定示例，无法修改。添加你自己的 TMDB 密钥即可创建自己的列表。",
-  "calendar.demoListTitle": "示例关注列表"
+  "calendar.demoListTitle": "示例关注列表",
+  "whatsNew.open": "新功能",
+  "whatsNew.title": "新功能",
+  "whatsNew.description": "版本 {version} · {date}",
+  "whatsNew.changelog": "完整更新日志",
+  "whatsNew.close": "知道了",
+  "whatsNew.v1.watchlist.title": "关注列表与日历",
+  "whatsNew.v1.watchlist.text": "保存剧集，查看未来两周将播出的剧集，可按天列表或日历显示。在页眉的“关注列表”中即可找到。",
+  "whatsNew.v1.demo.title": "无需密钥即可体验",
+  "whatsNew.v1.demo.text": "没有 API 密钥时，网站会从已保存的快照中打开一个示例关注列表，让你在添加自己的密钥之前先看看一切如何运作。",
+  "whatsNew.v1.offline.title": "可离线使用",
+  "whatsNew.v1.offline.text": "可以将它安装为应用。已打开过的页面在没有网络时仍可查看，有内容无法显示时，网站会明确告知。",
+  "whatsNew.v1.languages.title": "九种语言",
+  "whatsNew.v1.languages.text": "标题和简介也会跟随你的语言。阿拉伯语从右向左显示。",
+  "whatsNew.v1.navigate.title": "浏览更快捷",
+  "whatsNew.v1.navigate.text": "“最近搜索”会记住你搜过的内容，键盘快捷键一键即达：按 ? 查看列表。",
+  "whatsNew.v1.calm.title": "平静模式",
+  "whatsNew.v1.calm.text": "停止一切自动移动的内容。在你选择之前，它会跟随设备的“减少动态效果”设置。"
 }

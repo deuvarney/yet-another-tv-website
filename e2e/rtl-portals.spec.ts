@@ -70,6 +70,12 @@ for (const language of LANGUAGES) {
             await expectStartSide(menu, 'span[lang]', language);
         });
 
+        test("the What's new dialog", async ({ page }) => {
+            await page.goto('./');
+            await page.getByRole('button', { name: text['whatsNew.open'] }).click();
+            await expectStartSide(page.getByRole('dialog'), 'h2', language);
+        });
+
         test('the home filter popover', async ({ page }) => {
             await page.goto('./');
             await page.locator('.filter-chip').first().click();

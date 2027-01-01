@@ -373,5 +373,22 @@
   "watchlist.demoOn": "Auf der Demo-Merkliste",
   "watchlist.demoNote": "In der Demo ist die Merkliste ein festes Beispiel.",
   "calendar.demoNote": "In der Demo ist die Merkliste ein festes Beispiel aus dem gespeicherten Schnappschuss und kann nicht geändert werden. Füge deinen eigenen TMDB-Schlüssel hinzu, um eine eigene zu erstellen.",
-  "calendar.demoListTitle": "Beispiel-Merkliste"
+  "calendar.demoListTitle": "Beispiel-Merkliste",
+  "whatsNew.open": "Neuigkeiten",
+  "whatsNew.title": "Neuigkeiten",
+  "whatsNew.description": "Version {version} vom {date}",
+  "whatsNew.changelog": "Vollständiges Änderungsprotokoll",
+  "whatsNew.close": "Verstanden",
+  "whatsNew.v1.watchlist.title": "Merkliste und Kalender",
+  "whatsNew.v1.watchlist.text": "Speichere Serien und sieh, welche Folgen in den nächsten zwei Wochen laufen – als Liste nach Tagen oder als Kalender. Du findest sie in der Kopfzeile unter „Merkliste“.",
+  "whatsNew.v1.demo.title": "Ohne Schlüssel ausprobieren",
+  "whatsNew.v1.demo.text": "Ohne API-Schlüssel öffnet die Seite eine Beispiel-Merkliste aus einem gespeicherten Abbild, damit du alles ausprobieren kannst, bevor du deinen eigenen Schlüssel einträgst.",
+  "whatsNew.v1.offline.title": "Funktioniert offline",
+  "whatsNew.v1.offline.text": "Installiere die Seite als App. Bereits geöffnete Seiten bleiben ohne Verbindung verfügbar, und wenn etwas fehlt, sagt die Seite das klar.",
+  "whatsNew.v1.languages.title": "Neun Sprachen",
+  "whatsNew.v1.languages.text": "Auch Titel und Beschreibungen richten sich nach deiner Sprache. Arabisch wird von rechts nach links gelesen.",
+  "whatsNew.v1.navigate.title": "Schneller unterwegs",
+  "whatsNew.v1.navigate.text": "Die letzten Suchen merken sich, wonach du gesucht hast, und Tastenkürzel sind nur eine Taste entfernt: Drücke ? für die Liste.",
+  "whatsNew.v1.calm.title": "Ruhemodus",
+  "whatsNew.v1.calm.text": "Hält alles an, was sich von selbst bewegt. Solange du nichts wählst, folgt er der Einstellung „Bewegung reduzieren“ deines Geräts."
 }

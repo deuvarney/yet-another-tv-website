@@ -373,5 +373,22 @@
   "watchlist.demoOn": "デモのウォッチリストに入っています",
   "watchlist.demoNote": "デモのウォッチリストは固定のサンプルです。",
   "calendar.demoNote": "デモのウォッチリストは、保存されたスナップショットから選んだ固定のサンプルなので、変更できません。自分のリストを作るには、ご自身の TMDB キーを追加してください。",
-  "calendar.demoListTitle": "サンプルのウォッチリスト"
+  "calendar.demoListTitle": "サンプルのウォッチリスト",
+  "whatsNew.open": "新機能",
+  "whatsNew.title": "新機能",
+  "whatsNew.description": "バージョン {version} · {date}",
+  "whatsNew.changelog": "変更履歴をすべて見る",
+  "whatsNew.close": "了解",
+  "whatsNew.v1.watchlist.title": "ウォッチリストとカレンダー",
+  "whatsNew.v1.watchlist.text": "番組を保存して、今後2週間に放送されるエピソードを日ごとのリストやカレンダーで確認できます。ヘッダーのウォッチリストから開けます。",
+  "whatsNew.v1.demo.title": "キーなしで試せます",
+  "whatsNew.v1.demo.text": "APIキーがなくても、保存したスナップショットのサンプルのウォッチリストが開くので、ご自身のキーを追加する前に使い方を確かめられます。",
+  "whatsNew.v1.offline.title": "オフラインでも使えます",
+  "whatsNew.v1.offline.text": "アプリとしてインストールできます。すでに開いたページは接続がなくても表示でき、表示できないものがあるときはそのことをはっきりお知らせします。",
+  "whatsNew.v1.languages.title": "9つの言語",
+  "whatsNew.v1.languages.text": "タイトルと説明もお使いの言語で表示されます。アラビア語は右から左へ表示されます。",
+  "whatsNew.v1.navigate.title": "すばやく移動",
+  "whatsNew.v1.navigate.text": "最近の検索で以前の検索を思い出せます。キーボードショートカットもワンキーで使えます。? キーで一覧を表示します。",
+  "whatsNew.v1.calm.title": "静かなモード",
+  "whatsNew.v1.calm.text": "ひとりでに動くものをすべて止めます。選ぶまでは、お使いの端末の「視差効果を減らす」設定に従います。"
 }
