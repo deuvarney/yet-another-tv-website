@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
 import { snapshot, TODAY } from './snapshot';
+
+// The site's version (package.json): a visitor who has seen it is not greeted by the "What's new" dialog
+const VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
 
 // A 1x1 transparent PNG, so images "load" without touching the TMDB image CDN
 const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
@@ -11,8 +15,10 @@ const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQ
  *   app (TMDB, YouTube...) is refused, so a test can't quietly depend on the network;
  * - the test fails on uncaught errors and console errors in the page.
  */
-export const test = base.extend<{ problems: string[] }>({
-    problems: [async ({ page }, use) => {
+export const test = base.extend<{ problems: string[]; whatsNewSeen: boolean }>({
+    // Tests start as someone who has already seen this version's "What's new" (it would be over every page otherwise); e2e/whats-new.spec.ts turns it off
+    whatsNewSeen: [true, { option: true }],
+    problems: [async ({ page, whatsNewSeen }, use) => {
         const problems: string[] = [];
         page.on('pageerror', (error) => {
             // The demo client rejects for a show that isn't in the snapshot; the page shows a notice, but nothing catches the
@@ -30,6 +36,10 @@ export const test = base.extend<{ problems: string[] }>({
             if (message.text().includes('404') && (url.includes('/demo-data/') || isAddress)) { return; }
             problems.push(`console error: ${message.text()}`);
         });
+
+        if (whatsNewSeen) {
+            await page.addInitScript((version) => { try { if (localStorage.getItem('lastSeenVersion') === null) { localStorage.setItem('lastSeenVersion', JSON.stringify(version)); } } catch { /* a frame without storage */ } }, VERSION);
+        }
 
         // An installed clock starts at TODAY and keeps running; tests can jump it forward (page.clock.runFor) to reach timers
         await page.clock.install({ time: new Date(TODAY) });

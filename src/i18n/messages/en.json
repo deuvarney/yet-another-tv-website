@@ -373,5 +373,22 @@
   "watchlist.demoOn": "On the demo watchlist",
   "watchlist.demoNote": "In the demo, the watchlist is a fixed example.",
   "calendar.demoNote": "In the demo the watchlist is a fixed example, picked from the saved snapshot, so it can't be changed. Add your own TMDB key to build your own.",
-  "calendar.demoListTitle": "Example watchlist"
+  "calendar.demoListTitle": "Example watchlist",
+  "whatsNew.open": "What's new",
+  "whatsNew.title": "What's new",
+  "whatsNew.description": "Version {version} · {date}",
+  "whatsNew.changelog": "Full changelog",
+  "whatsNew.close": "Got it",
+  "whatsNew.v1.watchlist.title": "Watchlist and calendar",
+  "whatsNew.v1.watchlist.text": "Save shows and see which episodes air in the next two weeks, as a list by day or as a calendar. Find it under Watchlist in the header.",
+  "whatsNew.v1.demo.title": "Try it without a key",
+  "whatsNew.v1.demo.text": "With no API key the site opens an example watchlist from a saved snapshot, so you can see how everything works before adding your own key.",
+  "whatsNew.v1.offline.title": "Works offline",
+  "whatsNew.v1.offline.text": "Install it as an app. Pages you have already opened stay available without a connection, and the site says so plainly when something isn't.",
+  "whatsNew.v1.languages.title": "Nine languages",
+  "whatsNew.v1.languages.text": "Titles and descriptions follow your language too. Arabic reads right to left.",
+  "whatsNew.v1.navigate.title": "Quicker to get around",
+  "whatsNew.v1.navigate.text": "Recent searches remember what you looked for, and keyboard shortcuts are one key away: press ? for the list.",
+  "whatsNew.v1.calm.title": "Calm mode",
+  "whatsNew.v1.calm.text": "Stops anything that moves by itself. Until you choose, it follows your device's reduce-motion setting."
 }

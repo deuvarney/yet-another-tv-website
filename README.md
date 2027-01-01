@@ -35,6 +35,7 @@ On a phone (home, show, season, settings):
 - **Calm mode** (Settings > Accessibility): stops animation and anything that moves by itself. Until you choose, it follows your device's "reduce motion" setting.
 - **Nine languages** (English, Spanish, Simplified Chinese, Hindi, Arabic, Brazilian Portuguese, French, German, Japanese), chosen from your browser's language settings, with a switcher in the header and in Settings. Arabic lays the page out right-to-left. **The translations are machine-made and have not been reviewed by native speakers.** **Show titles and descriptions follow the language too**: with your own key the site asks TMDB for it, and the demo carries translated titles and descriptions for its shows; where TMDB has no translation the English text is shown. Cast, trailers and posters stay as TMDB provides them, and in the demo seasons and episodes stay in English.
 - **Installable and offline**: a service worker makes it installable as an app and lets pages you have already seen open without a connection.
+- **What's new**: a dialog with the highlights of the current version (opens by itself once after an update, and from the footer), and [CHANGELOG.md](CHANGELOG.md) with every change.
 - **Demo mode**: with no API key the site reads a saved TMDB snapshot instead (a few hundred popular shows, searchable). Add a free key in Settings and it switches to live data.
 
 ## How it works
@@ -166,6 +167,15 @@ Contributing: every new feature must also work in demo mode and offline, or say 
 - Trailers are off by default. Turning them on loads thumbnails from, and plays videos in, YouTube's player, which may set cookies or store data (Google).
 - Anything in the browser, such as extensions, can read the key from `localStorage`. The site's own [terms page](https://deuvarney.github.io/yet-another-tv-website/tos) says more.
 - Demo mode makes no request to TMDB's API: it reads the snapshot from this site (posters still come from TMDB's image CDN).
+
+## Releases
+
+The site is deployed from `main` on every merge. A **release** is a version number, a changelog entry, a tag and a GitHub release, so visitors (and you) can say what changed since last time.
+
+- **While working**: a change a visitor would notice gets one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) (Added, Changed, Fixed), with the pull request number. Tests, tooling and refactors go under "Under the hood", or nowhere.
+- **Cutting a release** (its own pull request, "Release x.y.z"): 1) translate what is missing (below, "Before a release"); 2) set `version` in `package.json` ([semantic versioning](https://semver.org/): a fix is a patch, a new feature a minor, a change that breaks saved data or addresses a major); 3) rename `[Unreleased]` in CHANGELOG.md to `[x.y.z] - date` and add the link at the bottom; 4) add the highlights (a handful of things a visitor would notice, not the whole list) to `src/utils/changelog.ts` as the newest entry, with their texts in every language: the "What's new" dialog opens by itself once for everyone who had an earlier version, and `src/utils/changelog.test.ts` fails if the entry, `package.json` and CHANGELOG.md disagree. A patch with nothing to say needs no entry (no dialog, then).
+- **After it merges**: tag the merge commit and publish the release with that version's section of CHANGELOG.md as its notes: `git tag -a vX.Y.Z -m "vX.Y.Z" <commit> && git push origin vX.Y.Z`, then `gh release create vX.Y.Z --title vX.Y.Z --notes-file <the section>`. The tag does not deploy anything (the merge already did). Issues and pull requests that went into it get the `vX.Y.Z` milestone, which is then closed.
+- The version is shown nowhere else than in the dialog ("Version x.y.z"); `__APP_VERSION__` (vite.config.ts, `src/utils/version.ts`) is where code reads it.
 
 ## Translations
 

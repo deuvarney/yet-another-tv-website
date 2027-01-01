@@ -120,6 +120,11 @@ The site has three modes: live data with a key, **demo mode** (the saved snapsho
 
 The status of every existing feature against this list, and the open gaps, is in [docs/offline-audit.md](docs/offline-audit.md): update its table when a feature is added or changed.
 
+## Releases and the changelog
+- A change a visitor would notice adds one line under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md) (with the pull request number). The release procedure (version, changelog, the "What's new" highlights in `src/utils/changelog.ts`, translations, tag, GitHub release, milestone) is in the README, "Releases": follow it only when asked to cut a release.
+- The "What's new" dialog (`src/uiComponents/WhatsNew`) opens by itself once per version for someone who had saved things here before or saw an earlier version, never for a first visit. The e2e fixture marks every test as "already seen" (`whatsNewSeen` in `e2e/support/test.ts`), so a new overlay never hides the page from other tests; `e2e/whats-new.spec.ts` turns it off. Keep it that way: **no dialog may open by itself over a page in the other tests**.
+- `src/utils/changelog.ts` and `version.ts` live in `src/utils`, not `src/config`: `src/config` is compiled by `tsconfig.node.json` too, which has neither the `@/` alias nor the Vite globals.
+
 ## CI and pull requests
 - `main` is protected: the `check` job (`.github/workflows/ci.yml`) must pass. It runs lint, typecheck, unit tests, build, browser tests, Lighthouse and `yarn audit` of production dependencies.
 - The `skip-e2e` label skips only the browser tests and Lighthouse. **Only a person adds it**: never add it to get your own change through. Skipped pull requests are marked `e2e-not-run`.

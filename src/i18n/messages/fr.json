@@ -373,5 +373,22 @@
   "watchlist.demoOn": "Dans la liste de suivi de la démo",
   "watchlist.demoNote": "Dans la démo, la liste de suivi est un exemple fixe.",
   "calendar.demoNote": "Dans la démo, la liste de suivi est un exemple fixe, choisi dans l’instantané enregistré, et ne peut pas être modifiée. Ajoutez votre propre clé TMDB pour créer la vôtre.",
-  "calendar.demoListTitle": "Liste de suivi d’exemple"
+  "calendar.demoListTitle": "Liste de suivi d’exemple",
+  "whatsNew.open": "Nouveautés",
+  "whatsNew.title": "Nouveautés",
+  "whatsNew.description": "Version {version} du {date}",
+  "whatsNew.changelog": "Journal des modifications complet",
+  "whatsNew.close": "Compris",
+  "whatsNew.v1.watchlist.title": "Liste et calendrier",
+  "whatsNew.v1.watchlist.text": "Enregistrez des séries et voyez quels épisodes sortent dans les deux prochaines semaines, en liste par jour ou en calendrier. Vous la trouverez sous « Liste » dans l'en-tête.",
+  "whatsNew.v1.demo.title": "Essayez sans clé",
+  "whatsNew.v1.demo.text": "Sans clé d'API, le site ouvre une liste d'exemple issue d'un instantané enregistré, pour que vous voyiez comment tout fonctionne avant d'ajouter votre propre clé.",
+  "whatsNew.v1.offline.title": "Fonctionne hors ligne",
+  "whatsNew.v1.offline.text": "Installez-le comme une application. Les pages déjà ouvertes restent disponibles sans connexion, et le site vous le dit clairement quand ce n'est pas le cas.",
+  "whatsNew.v1.languages.title": "Neuf langues",
+  "whatsNew.v1.languages.text": "Les titres et les descriptions suivent aussi votre langue. L'arabe se lit de droite à gauche.",
+  "whatsNew.v1.navigate.title": "Plus rapide à parcourir",
+  "whatsNew.v1.navigate.text": "Les recherches récentes se souviennent de ce que vous avez cherché, et les raccourcis clavier sont à portée d'une touche : appuyez sur ? pour la liste.",
+  "whatsNew.v1.calm.title": "Mode calme",
+  "whatsNew.v1.calm.text": "Arrête tout ce qui bouge tout seul. Tant que vous n'avez pas choisi, il suit le réglage « réduire les animations » de votre appareil."
 }
